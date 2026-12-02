@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة — Madinah Guide</title>
+  <link rel="stylesheet" href="/styles.css?v=1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" onclick="location.href='/'">
+        <div class="brand-badge">MG</div>
+        <div>
+          <div class="brand-title">لوحة إدارة Madinah Guide</div>
+          <div class="brand-sub">إدارة المحتوى والمراجعات وقوائم الطعام (لفريق العمل فقط)</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-outline" href="/">الموقع العام ↗</a>
+        <button class="btn btn-gold" id="logoutBtn" style="display:none" onclick="doLogout()">خروج</button>
+      </div>
+    </div>
+  </header>
+  <div class="container" style="padding-top:16px">
+      <div class="card" style="background:#fffbeb;border:1.5px solid #f59e0b;color:#78350f;margin-bottom:0">
+        <b>ℹ️ ملاحظة عن نسخة المعاينة على Firebase Hosting:</b>
+        هذه النسخة المستضافة على <code>firebaseapp.com</code> مخصصة لتجربة ومشاركة الموقع العام بسرعة ومجاناً. لتسجيل دخول فريق العمل وحفظ تعديلات لوحة الإدارة (تغيير الفيديوهات، إضافة الأماكن، اعتماد التقييمات)، شغّل الخادم المحلي (<code>npm start</code>) أو اربط المشروع بخادم Node.js / Firebase Blaze.
+      </div>
+    </div>
+    <main class="container" style="padding-top:20px" id="adminApp"></main>
+  <script src="/admin.js?v=4"></script>
+</body>
+</html>

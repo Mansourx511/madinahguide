@@ -1,0 +1,291 @@
+'use strict';
+/* Taibah Guide — Core State, i18n Helpers, Leaflet Loader & Place Cards */
+
+const LANG_PREF_KEY = 'mg_lang_pref_v1';
+const MG_I18N = window.MG_I18N;
+const I18N = MG_I18N.I18N;
+
+let langPreference = 'auto';
+try {
+  langPreference = localStorage.getItem(LANG_PREF_KEY) || 'auto';
+} catch (_) {}
+
+let currentLang = langPreference === 'auto'
+  ? MG_I18N.detectDeviceLang()
+  : MG_I18N.normalizeLangTag(langPreference);
+window.currentLang = currentLang;
+
+let categoriesCache = [];
+let allPlacesCache = [];
+let homeMap = null;
+let placeMap = null;
+
+function toggleMobileNav() {
+  const nav = document.getElementById('mainNav');
+  if (nav) nav.classList.toggle('open');
+}
+
+function closeMobileNav() {
+  const nav = document.getElementById('mainNav');
+  if (nav) nav.classList.remove('open');
+}
+
+function jumpToSection(sectionId) {
+  closeMobileNav();
+  const scrollTarget = () => {
+    const el = document.getElementById(sectionId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  if (location.hash && location.hash !== '#/' && location.hash !== '#') {
+    navigateTo('#/');
+    setTimeout(scrollTarget, 350);
+  } else {
+    scrollTarget();
+  }
+}
+
+function openPrivacyModal() {
+  const existing = document.getElementById('privacyModal');
+  if (existing) { existing.remove(); }
+  const modal = document.createElement('div');
+  modal.id = 'privacyModal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(7,31,23,.65);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;';
+  modal.innerHTML = `
+    <div style="background:#fff;border-radius:18px;max-width:520px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid #e6dfd1;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;color:#0f3d2e">${currentLang === 'ar' ? 'سياسة الخصوصية والتواصل' : 'Privacy & Contact'}</h3>
+        <button class="btn btn-soft" onclick="document.getElementById('privacyModal').remove()">✕</button>
+      </div>
+      <p style="color:#4b5563;font-size:14px;line-height:1.8;margin:0 0 14px">
+        ${currentLang === 'ar'
+          ? 'دليل المدينة المنورة هو دليل سياحي وخدمي تعريفي للأماكن والمعالم في المدينة المنورة. تخضع تعليقات الزوار للمراجعة قبل النشر، وتُفتح روابط الخرائط مباشرة عبر Google Maps.'
+          : 'Madinah Guide is a curated tourism and visitor directory for Al-Madinah Al-Munawwarah. Visitor reviews are moderated prior to publication, and external map links open directly on Google Maps.'}
+      </p>
+      <div style="text-align:end">
+        <button class="btn btn-green" onclick="document.getElementById('privacyModal').remove()">${currentLang === 'ar' ? 'إغلاق' : 'Close'}</button>
+      </div>
+    </div>`;
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  document.body.appendChild(modal);
+}
+
+function t(k) {
+  return (I18N[currentLang] && I18N[currentLang][k])
+    || (I18N.en && I18N.en[k])
+    || (I18N.ar && I18N.ar[k])
+    || k;
+}
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const CATEGORY_THUMBS = {
+  'seerah-mosques': '/images/cat-seerah-mosques.webp',
+  'central-area': '/images/cat-central-area.webp',
+  restaurants: '/images/cat-restaurants.webp',
+  cafes: '/images/cat-cafes.webp',
+  hotels: '/images/cat-hotels.webp',
+  'dates-gifts': '/images/cat-dates-gifts.webp',
+  markets: '/images/cat-markets.webp',
+  'tourist-attractions': '/images/cat-attractions.webp',
+  'parks-gardens': '/images/cat-zoo.webp',
+  entertainment: '/images/cat-entertainment.webp',
+  'services-other': '/images/cat-supermarket.webp',
+  'health-medical': '/images/cat-health.webp',
+};
+
+let homePayloadCache = null;
+const categoryQueryCache = new Map();
+let leafletLoadPromise = null;
+
+function ensureLeafletLoaded() {
+  if (typeof L !== 'undefined' && L.markerClusterGroup) return Promise.resolve();
+  if (leafletLoadPromise) return leafletLoadPromise;
+  leafletLoadPromise = new Promise((resolve) => {
+    const addCss = (href) => {
+      if (document.querySelector(`link[href="${href}"]`)) return;
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = href;
+      document.head.appendChild(l);
+    };
+    const addJs = (src) => new Promise((res) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = res;
+      s.onerror = res;
+      document.body.appendChild(s);
+    });
+    addCss('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+    addCss('https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css');
+    addCss('https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css');
+    addJs('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
+      .then(() => addJs('https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'))
+      .then(resolve);
+  });
+  return leafletLoadPromise;
+}
+
+function renderLanguageSelector() {
+  const sel = document.getElementById('langSelect');
+  if (!sel) return;
+  const detected = MG_I18N.detectDeviceLang();
+  const autoLabel = `${t('autoLangLabel')} (${MG_I18N.getLanguageDisplayName(detected, currentLang).replace(/^🌐\s*/, '')})`;
+  const options = [{ code: 'auto', label: autoLabel }, ...MG_I18N.SUPPORTED_LANGS];
+  if (!options.some(o => o.code === detected)) {
+    options.splice(1, 0, { code: detected, label: MG_I18N.getLanguageDisplayName(detected, currentLang) });
+  }
+  if (!options.some(o => o.code === currentLang)) {
+    options.splice(1, 0, { code: currentLang, label: MG_I18N.getLanguageDisplayName(currentLang, currentLang) });
+  }
+  sel.innerHTML = options
+    .map(o => `<option value="${esc(o.code)}" ${langPreference === o.code ? 'selected' : ''}>${esc(o.label)}</option>`)
+    .join('');
+}
+
+function applyDocumentLanguageState() {
+  window.currentLang = currentLang;
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = MG_I18N.isRtlLang(currentLang) ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  renderLanguageSelector();
+}
+
+async function setAppLanguage(pref) {
+  langPreference = pref || 'auto';
+  try { localStorage.setItem(LANG_PREF_KEY, langPreference); } catch (_) {}
+  currentLang = langPreference === 'auto'
+    ? MG_I18N.detectDeviceLang()
+    : MG_I18N.normalizeLangTag(langPreference);
+  applyDocumentLanguageState();
+  if (!I18N[currentLang]) {
+    await MG_I18N.ensureLanguagePack(currentLang);
+    applyDocumentLanguageState();
+  }
+  renderRoute();
+  MG_I18N.scheduleDomTranslation(currentLang);
+}
+
+function toggleLang() {
+  setAppLanguage(currentLang === 'ar' ? 'en' : 'ar');
+}
+
+function navigateTo(hash) {
+  location.hash = hash;
+}
+
+async function apiGet(url) {
+  const r = await fetch(url);
+  return r.json();
+}
+
+function priceLabel(lvl) {
+  const map = {
+    free: t('priceFree'),
+    low: t('priceLow'),
+    medium: t('priceMedium'),
+    high: t('priceHigh'),
+  };
+  return map[lvl] || lvl || t('priceMedium');
+}
+
+function buildGoogleMapsPlaceUrl(p) {
+  const raw = String(p.google_maps_url || '').trim();
+  const branch = String(p.branch_name || '').trim();
+  if (raw && (!branch || raw.toLowerCase().includes(branch.toLowerCase()) || raw.includes('place_id:'))) {
+    return raw;
+  }
+  const parts = [p.name_en || p.name_ar, branch, p.area, p.address_ar, 'Madinah Saudi Arabia']
+    .map(v => String(v || '').trim())
+    .filter(Boolean);
+  if (parts.length) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(' '))}`;
+  }
+  if (p.latitude != null && p.longitude != null) {
+    return `https://www.google.com/maps/search/?api=1&query=${p.latitude},${p.longitude}`;
+  }
+  return 'https://www.google.com/maps/search/?api=1&query=Al-Madinah+Al-Munawwarah+Saudi+Arabia';
+}
+
+function getPlacePhoto(p, size = 'thumb') {
+  if (p.images && p.images[0]) {
+    const first = p.images[0];
+    return typeof first === 'string' ? first : (first.image_url || '');
+  }
+  const en = String(p.name_en || '').toLowerCase().trim();
+  const slug = String(p.slug || '').toLowerCase().trim();
+  const suf = size === 'full' ? '-full.webp' : '.webp';
+  if (/al-masjid an-nabawi/.test(en) || slug === 'al-masjid-an-nabawi') return `/images/landmark-nabawi${suf}`;
+  if (/quba mosque/.test(en) || slug === 'masjid-quba') return `/images/landmark-quba${suf}`;
+  if (/mount uhud/.test(en) || slug === 'mount-uhud') return `/images/landmark-uhud${suf}`;
+  if (/qiblatain/.test(en) || slug === 'masjid-al-qiblatain') return `/images/landmark-qiblatain${suf}`;
+  if (/prophet.*biography|dar al madinah|hejaz railway/.test(en)) return `/images/landmark-museum${suf}`;
+  if (/dates market|mustazil dates/.test(en)) return `/images/landmark-dates${suf}`;
+  if (/quba walkway|shaded courtyards/.test(en)) return `/images/cat-central-area.webp`;
+  return '';
+}
+
+function renderPlaceThumbFallback(p, catName) {
+  const svg = (typeof CATEGORY_SVG_ICONS !== 'undefined' && CATEGORY_SVG_ICONS[p.category_slug])
+    ? CATEGORY_SVG_ICONS[p.category_slug]
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+  return `<div class="place-thumb-svg">${svg}</div><span class="place-thumb-label">${esc(catName)}</span>`;
+}
+
+function renderPlaceCard(p) {
+  window.__placeCardCache = window.__placeCardCache || {};
+  if (p && p.id) window.__placeCardCache[Number(p.id)] = p;
+  const fav = p && p.id ? isPlaceFavorited(p.id) : false;
+  const name = currentLang === 'ar' ? p.name_ar : (p.name_en || p.name_ar);
+  const catName = MG_I18N.translateCategoryName(p.category_slug, p.category_name_ar, p.category_name_en, currentLang);
+  const photoUrl = getPlacePhoto(p);
+  const img = photoUrl
+    ? `<img src="${esc(photoUrl)}" alt="${esc(name)}" width="640" height="400" loading="lazy" decoding="async" data-cat="${esc(p.category_slug || '')}" data-label="${esc(catName)}" onerror="this.outerHTML=renderPlaceThumbFallback({category_slug:this.dataset.cat},this.dataset.label)" />`
+    : renderPlaceThumbFallback(p, catName);
+  const catTheme = (typeof CATEGORY_THEME !== 'undefined' && CATEGORY_THEME[p.category_slug])
+    ? CATEGORY_THEME[p.category_slug].accent
+    : '#0f5132';
+  const catSvg = (typeof CATEGORY_SVG_ICONS !== 'undefined' && CATEGORY_SVG_ICONS[p.category_slug])
+    ? CATEGORY_SVG_ICONS[p.category_slug]
+    : '';
+  const reviewCount = Number(p.review_count || 0);
+  const ratingPill = reviewCount > 0
+    ? `<span class="place-rating-pill"><span style="color:#eab308">★</span> ${esc(p.avg_rating)} <span style="color:#6b7280;font-weight:600">(${reviewCount})</span></span>`
+    : (p.star_rating ? `<span class="place-rating-pill">${'⭐'.repeat(Number(p.star_rating))}</span>` : '');
+  return `<div class="place-card ${photoUrl ? '' : 'place-card-compact'}" onclick="navigateTo('#/place/${esc(p.slug)}')">
+    <div class="place-thumb">
+      <span class="place-cat-float" style="--cat-pill-bg:${esc(catTheme)}">${catSvg}<span>${esc(catName)}</span></span>
+      <button type="button" class="place-fav-float ${fav ? 'is-fav' : ''}" data-fav-id="${Number(p.id)}" onclick="event.stopPropagation();toggleFavoritePlace(${Number(p.id)})" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${fav ? (currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites') : (currentLang === 'ar' ? 'إضافة إلى المفضلة' : 'Add to favorites')}">${fav ? '♥' : '♡'}</button>
+      ${img}
+      <svg class="place-thumb-wave" viewBox="0 0 400 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,8 Q200,34 400,6 L400,32 L0,32 Z" fill="#d8b454"/>
+        <path d="M0,12 Q200,38 400,10 L400,32 L0,32 Z" fill="#fffdf8"/>
+      </svg>
+    </div>
+    <div class="place-body">
+      <div class="place-head-row">
+        <div>
+          <div class="place-title">${esc(name)}</div>
+          ${p.name_en && currentLang === 'ar' ? `<div class="place-en">${esc(p.name_en)}</div>` : ''}
+        </div>
+        ${ratingPill}
+      </div>
+      <div class="place-meta-row" onclick="event.stopPropagation()">
+        <div class="place-loc">📍 ${esc(MG_I18N.translateAreaName(p.area, currentLang) || (currentLang === 'ar' ? (p.address_ar || 'المدينة المنورة') : (p.address_en || p.address_ar || 'Al-Madinah')))}${p.distance_km != null ? ` · ${p.distance_km} ${currentLang === 'ar' ? 'كم' : 'km'}` : ''}${p.branch_name ? ` · ${esc(p.branch_name)}` : ''}</div>
+        ${Number(p.video_count || 0) > 0 ? `<span class="badge badge-gold" title="${currentLang === 'ar' ? 'تجارب فيديو متوفرة' : 'YouTube experiences'}">🎬 ${Number(p.video_count)}</span>` : ''}
+        ${p.menu_url ? `<a class="menu-chip-link" href="${esc(p.menu_url)}" target="_blank" rel="noopener">🍽️ ${currentLang === 'ar' ? 'المنيو ↗' : 'Menu ↗'}</a>` : ''}
+      </div>
+      <div class="place-desc">${esc(currentLang === 'ar' ? p.description_ar : (p.description_en || p.description_ar))}</div>
+      <div class="place-actions" onclick="event.stopPropagation()">
+        <a class="btn btn-pill-green" href="#/place/${esc(p.slug)}">${esc(t('moreBtn'))}</a>
+        <button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px;border-radius:999px" data-planner-slug="${esc(p.slug)}" onclick="MG_PLANNER && MG_PLANNER.addItemToPlanner(window.__placeCardCache[${Number(p.id)}])">${(window.MG_PLANNER && window.MG_PLANNER.isInPlanner(p.slug)) ? (currentLang === 'ar' ? '✓ في مساري' : '✓ In Trip') : (currentLang === 'ar' ? '+ لمساري' : '+ Trip')}</button>
+        ${(p.google_maps_url || p.name_en || p.name_ar) ? `<a class="btn btn-pill-maps" href="${esc(buildGoogleMapsPlaceUrl(p))}" target="_blank" rel="noopener" title="${currentLang === 'ar' ? 'فتح الموقع على Google Maps' : 'Open on Google Maps'}" aria-label="${currentLang === 'ar' ? 'فتح الموقع على Google Maps' : 'Open on Google Maps'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Z" fill="#34A853"/><path d="M12 2c-3.87 0-7 3.13-7 7 0 1.74.63 3.33 1.67 4.56L12 9V2Z" fill="#EA4335"/><path d="M12 9 6.67 13.56C8.1 15.27 10.35 17.9 12 22V9Z" fill="#FBBC04"/><circle cx="12" cy="9" r="2.7" fill="#fff"/></svg><span>Google Maps</span></a>` : ''}
+      </div>
+    </div>
+  </div>`;
+}

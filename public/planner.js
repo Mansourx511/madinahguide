@@ -1,0 +1,854 @@
+'use strict';
+
+(function (global) {
+  const PLANNER_STORAGE_KEY = 'mg_planner_trips_v1';
+
+  /* ================= Madinah Prayer Times (Umm al-Qura) ================= */
+  function toRad(d) { return (d * Math.PI) / 180; }
+  function toDeg(r) { return (r * 180) / Math.PI; }
+  function fixAngle(a) { return a - 360 * Math.floor(a / 360); }
+  function fixHour(h) { return h - 24 * Math.floor(h / 24); }
+
+  function julianDate(y, m, d) {
+    if (m <= 2) { y -= 1; m += 12; }
+    const A = Math.floor(y / 100);
+    const B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  }
+
+  function sunPosition(jd) {
+    const D = jd - 2451545.0;
+    const g = fixAngle(357.529 + 0.98560028 * D);
+    const q = fixAngle(280.459 + 0.98564736 * D);
+    const L = fixAngle(q + 1.915 * Math.sin(toRad(g)) + 0.020 * Math.sin(toRad(2 * g)));
+    const e = 23.439 - 0.00000036 * D;
+    const RA = toDeg(Math.atan2(Math.cos(toRad(e)) * Math.sin(toRad(L)), Math.cos(toRad(L)))) / 15;
+    const decl = toDeg(Math.asin(Math.sin(toRad(e)) * Math.sin(toRad(L))));
+    const eqT = q / 15 - fixHour(RA);
+    return { decl, eqT };
+  }
+
+  function sunAngleTime(jd, lat, angle, ccw) {
+    const { decl, eqT } = sunPosition(jd);
+    const noon = fixHour(12 - eqT);
+    const t = toDeg(Math.acos(
+      (-Math.sin(toRad(angle)) - Math.sin(toRad(decl)) * Math.sin(toRad(lat))) /
+      (Math.cos(toRad(decl)) * Math.cos(toRad(lat)))
+    )) / 15;
+    return noon + (ccw ? -t : t);
+  }
+
+  function asrTime(jd, lat) {
+    const { decl, eqT } = sunPosition(jd);
+    const noon = fixHour(12 - eqT);
+    const angle = -toDeg(Math.atan(1 / (1 + Math.tan(Math.abs(toRad(lat - decl))))));
+    const t = toDeg(Math.acos(
+      (-Math.sin(toRad(angle)) - Math.sin(toRad(decl)) * Math.sin(toRad(lat))) /
+      (Math.cos(toRad(decl)) * Math.cos(toRad(lat)))
+    )) / 15;
+    return noon + t;
+  }
+
+  function formatHours(h) {
+    if (!Number.isFinite(h)) return '--:--';
+    const totalMins = Math.round(fixHour(h) * 60) % (24 * 60);
+    const hh = Math.floor(totalMins / 60);
+    const mm = totalMins % 60;
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+
+  function computeMadinahPrayerTimes(dateObj = new Date()) {
+    // Madinah UTC+3 time
+    const utcMs = dateObj.getTime() + dateObj.getTimezoneOffset() * 60000;
+    const madinahNow = new Date(utcMs + 3 * 3600000);
+    const lat = 24.4672;
+    const lng = 39.6112;
+    const tz = 3;
+    const jd = julianDate(madinahNow.getFullYear(), madinahNow.getMonth() + 1, madinahNow.getDate()) - lng / (15 * 24);
+    const { eqT } = sunPosition(jd + 0.5);
+    const shift = tz - lng / 15;
+    const dhuhr = fixHour(12 - eqT) + shift + 2 / 60;
+    const fajr = sunAngleTime(jd + 0.2, lat, 18.5, true) + shift;
+    const sunrise = sunAngleTime(jd + 0.25, lat, 0.833, true) + shift;
+    const asr = asrTime(jd + 0.6, lat) + shift;
+    const maghrib = sunAngleTime(jd + 0.75, lat, 0.833, false) + shift;
+    const isha = maghrib + 1.5; // Umm al-Qura 90 mins after Maghrib
+
+    const nowH = madinahNow.getHours() + madinahNow.getMinutes() / 60;
+    const list = [
+      { key: 'fajr', ar: 'الفجر', en: 'Fajr', h: fajr, time: formatHours(fajr) },
+      { key: 'sunrise', ar: 'الشروق', en: 'Sunrise', h: sunrise, time: formatHours(sunrise) },
+      { key: 'dhuhr', ar: 'الظهر', en: 'Dhuhr', h: dhuhr, time: formatHours(dhuhr) },
+      { key: 'asr', ar: 'العصر', en: 'Asr', h: asr, time: formatHours(asr) },
+      { key: 'maghrib', ar: 'المغرب', en: 'Maghrib', h: maghrib, time: formatHours(maghrib) },
+      { key: 'isha', ar: 'العشاء', en: 'Isha', h: isha, time: formatHours(isha) },
+    ];
+    let nextKey = 'fajr';
+    for (const p of list) {
+      if (fixHour(p.h) > nowH) { nextKey = p.key; break; }
+    }
+    return { times: list, nextKey };
+  }
+
+  function renderMadinahEssentialsBar() {
+    const isAr = global.currentLang === 'ar';
+    const { times, nextKey } = computeMadinahPrayerTimes();
+    const escFn = global.esc || (v => String(v || ''));
+    return `
+      <section class="madinah-essentials-bar">
+        <div class="essentials-prayer-wrap">
+          <div class="essentials-title">🕌 ${escFn(isAr ? 'مواقيت الصلاة في المدينة المنورة' : 'Madinah Prayer Times')}</div>
+          <div class="prayer-pills">
+            ${times.map(p => `
+              <div class="prayer-pill ${p.key === nextKey ? 'is-next' : ''}">
+                <span class="prayer-name">${escFn(isAr ? p.ar : p.en)}</span>
+                <span class="prayer-time">${escFn(p.time)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="essentials-quick-links">
+          <a class="btn btn-gold" href="#/planner">🗓️ ${escFn(global.t ? global.t('plannerNav').replace(/^[^\w\u0600-\u06FF]+\s*/, '') : (isAr ? 'خطط رحلتك' : 'Trip Planner'))}</a>
+          <a class="btn btn-green" href="#/transport">🚌 ${escFn(global.t ? global.t('transportNav').replace(/^[^\w\u0600-\u06FF]+\s*/, '') : (isAr ? 'خارطة النقل' : 'Transit Map'))}</a>
+          <a class="btn btn-soft" href="#/apps">📱 ${escFn(global.t ? global.t('appsNav').replace(/^[^\w\u0600-\u06FF]+\s*/, '') : (isAr ? 'تطبيقات الزائرين والفيديوهات' : 'Apps & Videos'))}</a>
+          <a class="btn btn-soft" href="https://www.nusuk.sa/" target="_blank" rel="noopener">🕋 ${escFn(isAr ? 'نسك (الروضة الشريفة) ↗' : 'Nusuk (Rawdah) ↗')}</a>
+        </div>
+        <div id="madinahWeatherCard" class="madinah-weather-box madinah-weather-dark">
+          <span style="font-size:12.5px;opacity:.85">🌤️ ${escFn(isAr ? 'جاري تحميل الطقس المباشر ونصيحة المشي في المدينة المنورة...' : 'Loading live Madinah weather & walking advisor...')}</span>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderWeatherCardHtml(w, opts = {}) {
+    const isAr = (global.currentLang || 'ar') === 'ar';
+    const escFn = global.esc || (v => String(v || ''));
+    const cur = w.current || {};
+    const walk = w.walking || {};
+    const dark = Boolean(opts.dark);
+    const statusCls = `weather-verdict-${walk.status || 'good'}`;
+    const slots = Array.isArray(walk.upcoming_slots) ? walk.upcoming_slots : [];
+    const bestLabel = walk.best_window ? (walk.best_window.label || (isAr ? walk.best_window.label_ar : walk.best_window.label_en)) : '';
+    return `
+      <div class="madinah-weather-inner ${dark ? 'is-dark' : 'is-light'}">
+        <div class="weather-main-row">
+          <div class="weather-temp-block">
+            <span class="weather-icon-big">${escFn(cur.icon || '☀️')}</span>
+            <div>
+              <div class="weather-temp-val">${escFn(cur.temperature_c)}°C <span class="weather-cond-label">${escFn(cur.condition || '')}</span></div>
+              <div class="weather-meta-line">
+                ${escFn(isAr ? `المحسوسة ${cur.apparent_c}° · رطوبة ${cur.humidity}% · رياح ${cur.wind_kmh} كم/س` : `Feels ${cur.apparent_c}° · Humidity ${cur.humidity}% · Wind ${cur.wind_kmh} km/h`)}
+              </div>
+            </div>
+          </div>
+          <div class="weather-walk-verdict ${escFn(statusCls)}">
+            ${escFn(walk.verdict || '')}
+          </div>
+        </div>
+        <div class="weather-advice-text">
+          🚶 ${escFn(walk.advice || '')}
+        </div>
+        ${bestLabel ? `
+          <div class="weather-best-window">
+            🕒 <b>${escFn(isAr ? 'أنسب وقت للمشي اليوم:' : 'Best time to walk today:')}</b> ${escFn(bestLabel)}
+          </div>
+        ` : ''}
+        ${slots.length ? `
+          <div class="weather-slots-row">
+            ${slots.map(s => `
+              <div class="weather-slot-chip ${s.status === 'ideal' ? 'is-ideal' : ''}">
+                <span>${escFn(s.hour)}</span>
+                <span>${escFn(s.icon)} ${escFn(s.temp)}°</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  async function loadMadinahWeather(containerId, opts = {}) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const lang = global.currentLang || 'ar';
+    const lat = Number.isFinite(Number(opts.lat)) ? Number(opts.lat).toFixed(3) : '24.467';
+    const lon = Number.isFinite(Number(opts.lon)) ? Number(opts.lon).toFixed(3) : '39.611';
+    const cacheKey = `${lang}:${lat},${lon}`;
+    global.__weatherCache = global.__weatherCache || {};
+    const cached = global.__weatherCache[cacheKey];
+    if (cached && Date.now() - cached.ts < 5 * 60 * 1000) {
+      el.innerHTML = renderWeatherCardHtml(cached.data, opts);
+      return;
+    }
+    try {
+      const r = await fetch(`/api/weather?lang=${encodeURIComponent(lang)}&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
+      const d = await r.json();
+      if (!r.ok || !d?.ok) throw new Error('weather_err');
+      global.__weatherCache[cacheKey] = { data: d, ts: Date.now() };
+      const curEl = document.getElementById(containerId);
+      if (curEl) curEl.innerHTML = renderWeatherCardHtml(d, opts);
+    } catch (_) {
+      const curEl = document.getElementById(containerId);
+      if (curEl) curEl.style.display = 'none';
+    }
+  }
+
+  /* ================= Shared Helpers ================= */
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function downloadIcsEvent({ title, description, location, startsAt, endsAt, filename }) {
+    const toIcsUtc = (iso) => {
+      const d = new Date(iso || Date.now());
+      return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    };
+    const startStr = toIcsUtc(startsAt);
+    const endStr = toIcsUtc(endsAt || new Date(new Date(startsAt || Date.now()).getTime() + 2 * 3600000).toISOString());
+    const clean = (s) => String(s || '').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Madinah Guide//madinah-guide//AR',
+      'BEGIN:VEVENT',
+      `UID:${Date.now()}-${Math.random().toString(36).slice(2, 8)}@madinah-guide`,
+      `DTSTAMP:${toIcsUtc(new Date().toISOString())}`,
+      `DTSTART:${startStr}`,
+      `DTEND:${endStr}`,
+      `SUMMARY:${clean(title)}`,
+      `DESCRIPTION:${clean(description)}`,
+      `LOCATION:${clean(location)}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename || 'madinah-event.ics';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+
+  /* ================= Guest-First Trip Planner (#/planner) ================= */
+  function loadPlannerState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PLANNER_STORAGE_KEY) || 'null');
+      if (raw && Array.isArray(raw.trips) && raw.trips.length > 0) return raw;
+    } catch (_) {}
+    return {
+      activeTripId: 'trip-1',
+      activeDay: 1,
+      trips: [
+        {
+          id: 'trip-1',
+          name: 'رحلتي إلى المدينة المنورة',
+          days: { 1: [], 2: [], 3: [] },
+        },
+      ],
+    };
+  }
+
+  function savePlannerState(st) {
+    try { localStorage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+
+  function getActiveTrip(st) {
+    return st.trips.find(x => x.id === st.activeTripId) || st.trips[0];
+  }
+
+  function isInPlanner(slugOrId) {
+    const st = loadPlannerState();
+    const trip = getActiveTrip(st);
+    const key = String(slugOrId || '');
+    for (const items of Object.values(trip.days || {})) {
+      if (Array.isArray(items) && items.some(x => String(x.slug) === key || String(x.id) === key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function addItemToPlanner(item) {
+    if (!item) return;
+    const st = loadPlannerState();
+    const trip = getActiveTrip(st);
+    const day = Number(st.activeDay || 1);
+    trip.days[day] = Array.isArray(trip.days[day]) ? trip.days[day] : [];
+    const exists = trip.days[day].some(x => String(x.slug) === String(item.slug || item.id));
+    if (!exists) {
+      trip.days[day].push({
+        id: item.id || item.slug,
+        slug: item.slug || String(item.id),
+        name_ar: item.name_ar || item.title || '',
+        name_en: item.name_en || item.title || '',
+        area: item.area || item.location_name || '',
+        category_slug: item.category_slug || 'tourist-attractions',
+        latitude: item.latitude != null ? Number(item.latitude) : null,
+        longitude: item.longitude != null ? Number(item.longitude) : null,
+        google_maps_url: item.google_maps_url || item.maps_url || '',
+        kind: item.kind || 'place',
+      });
+      savePlannerState(st);
+    }
+    syncPlannerButtonsUI();
+    showPlannerToast(global.currentLang === 'ar' ? `تمت إضافة «${item.name_ar || item.title}» إلى خطة اليوم ${day}` : `Added "${item.name_en || item.title}" to Day ${day}`);
+  }
+
+  function showPlannerToast(msg) {
+    const prev = document.getElementById('mgPlannerToast');
+    if (prev) prev.remove();
+    const div = document.createElement('div');
+    div.id = 'mgPlannerToast';
+    div.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#09271d;color:#fde68a;border:1.5px solid #c9a227;padding:10px 18px;border-radius:999px;font-weight:800;font-size:13.5px;z-index:1200;box-shadow:0 10px 28px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;';
+    div.innerHTML = `<span>✅ ${global.esc(msg)}</span><a href="#/planner" style="background:#c9a227;color:#09271d;padding:4px 10px;border-radius:999px;font-size:12px">${global.currentLang === 'ar' ? 'عرض المسار' : 'View Trip'}</a>`;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 3400);
+  }
+
+  function syncPlannerButtonsUI() {
+    document.querySelectorAll('[data-planner-slug]').forEach(btn => {
+      const sl = btn.getAttribute('data-planner-slug');
+      const added = isInPlanner(sl);
+      const isAr = global.currentLang === 'ar';
+      btn.textContent = added ? (isAr ? '✓ في مساري' : '✓ In Trip') : (isAr ? '+ أضف لمساري' : '+ Add to Trip');
+      btn.classList.toggle('is-planned', added);
+    });
+  }
+
+  let plannerMap = null;
+  let plannerMapLayer = null;
+  let allPlannerPlacesCache = null;
+
+  async function ensurePlannerPlaces() {
+    if (allPlannerPlacesCache) return allPlannerPlacesCache;
+    try {
+      const res = await fetch('/api/places?limit=200').then(r => r.json());
+      if (res && res.ok && Array.isArray(res.places)) {
+        allPlannerPlacesCache = res.places;
+        return allPlannerPlacesCache;
+      }
+    } catch (_) {}
+    allPlannerPlacesCache = global.allPlacesCache || [];
+    return allPlannerPlacesCache;
+  }
+
+  async function renderPlannerPage(qs = '') {
+    const app = document.getElementById('app');
+    const isAr = global.currentLang === 'ar';
+    const esc = global.esc;
+    const params = new URLSearchParams(qs || '');
+    const initialTab = params.get('tab') || 'builder';
+
+    app.innerHTML = `<div class="container" style="padding:28px 16px"><div class="card">${isAr ? 'جاري تجهيز مخطط رحلتك إلى المدينة المنورة...' : 'Loading Madinah Trip Planner...'}</div></div>`;
+
+    const [places] = await Promise.all([
+      ensurePlannerPlaces(),
+      global.ensureLeafletLoaded ? global.ensureLeafletLoaded() : Promise.resolve(),
+    ]);
+
+    const st = loadPlannerState();
+    const trip = getActiveTrip(st);
+    const activeDay = Number(st.activeDay || 1);
+    const dayItems = Array.isArray(trip.days[activeDay]) ? trip.days[activeDay] : [];
+
+    // Compute route distance & time
+    let totalKm = 0;
+    const coordsList = dayItems.filter(x => x.latitude != null && x.longitude != null);
+    for (let i = 1; i < coordsList.length; i++) {
+      totalKm += haversineKm(coordsList[i - 1].latitude, coordsList[i - 1].longitude, coordsList[i].latitude, coordsList[i].longitude);
+    }
+    const estHours = (dayItems.length * 0.75 + totalKm / 25).toFixed(1);
+
+    const gmapsMultiUrl = coordsList.length >= 2
+      ? `https://www.google.com/maps/dir/${coordsList.map(c => `${c.latitude},${c.longitude}`).join('/')}`
+      : (coordsList.length === 1 ? `https://www.google.com/maps/search/?api=1&query=${coordsList[0].latitude},${coordsList[0].longitude}` : '');
+
+    const suggested = (global.MG_TRANSPORT && global.MG_TRANSPORT.SUGGESTED_ITINERARIES) || [];
+
+    app.innerHTML = `
+      <div class="container" style="padding:20px 16px 40px">
+        <div class="card" style="background:linear-gradient(135deg,#072017 0%,#0f3d2e 70%,#195843 100%);color:#fff;border:1.5px solid #c9a227;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <div style="display:inline-block;background:rgba(201,162,39,0.2);color:#fde68a;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:6px">
+                ${isAr ? 'مفتوح للجميع دون تسجيل دخول' : 'No Login Required · Saved Locally'}
+              </div>
+              <h1 style="margin:0 0 4px;color:#fff;font-size:24px">🗓️ ${isAr ? 'ابنِ مسارك ومخطط رحلتك في المدينة المنورة' : 'Madinah Trip Planner & Itineraries'}</h1>
+              <p style="margin:0;color:#d1fae5;font-size:13.5px">
+                ${isAr ? 'رتّب زيارتك يوماً بيوم، اختر من المسارات المقترحة أو أضف من الخريطة مباشرة، وصدّر مسارك إلى Google Maps أو التقويم.' : 'Build your day-by-day Madinah itinerary from curated trails or map pins, and export directly to Google Maps or Calendar.'}
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn btn-gold" href="#/transport">🚌 ${isAr ? 'خارطة النقل وحافلات المدينة' : 'Madinah Transit Map'}</a>
+              <button type="button" class="btn btn-outline" onclick="MG_PLANNER.createNewTrip()">➕ ${isAr ? 'رحلة جديدة' : 'New Trip'}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="planner-split-grid">
+          <div class="planner-panel card" style="margin:0">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="chip ${initialTab !== 'suggested' ? 'active' : ''}" id="tabBuilderBtn" onclick="MG_PLANNER.switchPlannerTab('builder')">📝 ${isAr ? 'مسار رحلتي' : 'My Itinerary'}</button>
+                <button type="button" class="chip ${initialTab === 'suggested' ? 'active' : ''}" id="tabSuggestedBtn" onclick="MG_PLANNER.switchPlannerTab('suggested')">✨ ${isAr ? 'مسارات مقترحة' : 'Suggested Routes'} (${suggested.length})</button>
+              </div>
+              <select class="input" style="width:auto;min-width:170px;padding:6px 10px;font-size:13px" onchange="MG_PLANNER.selectTrip(this.value)">
+                ${st.trips.map(tr => `<option value="${esc(tr.id)}" ${tr.id === trip.id ? 'selected' : ''}>${esc(tr.name)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div id="plannerBuilderPane" style="display:${initialTab === 'suggested' ? 'none' : 'block'}">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+                ${[1, 2, 3].map(d => {
+                  const cnt = (trip.days[d] || []).length;
+                  return `<button type="button" class="chip ${activeDay === d ? 'active' : ''}" onclick="MG_PLANNER.selectDay(${d})">${isAr ? `اليوم ${d}` : `Day ${d}`} (${cnt})</button>`;
+                }).join('')}
+                <span style="font-size:12px;color:#4b5563;margin-inline-start:auto">
+                  📏 ${totalKm.toFixed(1)} ${isAr ? 'كم' : 'km'} · ⏱️ ~${estHours} ${isAr ? 'ساعة' : 'hrs'}
+                </span>
+              </div>
+
+              <div style="display:flex;gap:6px;margin-bottom:12px">
+                <select class="input" id="plannerQuickAddSel" style="font-size:13px">
+                  <option value="">${isAr ? 'اختر مكاناً لإضافته إلى هذا اليوم...' : 'Choose a place to add to this day...'}</option>
+                  ${places.map(p => `<option value="${esc(p.slug)}">${esc(isAr ? p.name_ar : (p.name_en || p.name_ar))} — ${esc(p.area || '')}</option>`).join('')}
+                </select>
+                <button type="button" class="btn btn-green" onclick="MG_PLANNER.addSelectedQuickPlace()">+ ${isAr ? 'أضف' : 'Add'}</button>
+              </div>
+
+              ${dayItems.length === 0 ? `
+                <div style="background:#fcfaf5;border:1px dashed #c9a227;border-radius:14px;padding:22px;text-align:center;color:#4b5563">
+                  <div style="font-size:28px;margin-bottom:6px">🧭</div>
+                  <div style="font-weight:800;color:#0f3d2e;margin-bottom:4px">${isAr ? `لا توجد محطات في اليوم ${activeDay} بعد` : `No stops in Day ${activeDay} yet`}</div>
+                  <div style="font-size:13px;margin-bottom:12px">${isAr ? 'اضغط على أي معلم في الخريطة أو اختر من القائمة أعلاه أو استورد مساراً جاهزاً.' : 'Tap any pin on the map, pick from the dropdown above, or load a suggested route.'}</div>
+                  <button type="button" class="btn btn-gold" onclick="MG_PLANNER.switchPlannerTab('suggested')">✨ ${isAr ? 'استعراض المسارات المقترحة' : 'Browse Suggested Routes'}</button>
+                </div>
+              ` : `
+                <div class="planner-stops-list">
+                  ${dayItems.map((it, idx) => `
+                    <div class="planner-stop-row">
+                      <div class="planner-stop-num">${idx + 1}</div>
+                      <div style="flex:1;min-width:0">
+                        <div style="font-weight:800;font-size:14px;color:#09271d">${esc(isAr ? it.name_ar : (it.name_en || it.name_ar))}</div>
+                        <div style="font-size:12px;color:#6b7280">${esc(it.area || '')}</div>
+                      </div>
+                      <div style="display:flex;gap:4px">
+                        <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="MG_PLANNER.moveStop(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                        <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="MG_PLANNER.moveStop(${idx}, 1)" ${idx === dayItems.length - 1 ? 'disabled' : ''}>↓</button>
+                        <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:12px" onclick="MG_PLANNER.removeStop(${idx})">✕</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+                  ${gmapsMultiUrl ? `<a class="btn btn-green" href="${esc(gmapsMultiUrl)}" target="_blank" rel="noopener">🧭 ${isAr ? 'فتح المسار الكامل في Google Maps ↗' : 'Open Full Route in Google Maps ↗'}</a>` : ''}
+                  <button type="button" class="btn btn-gold" onclick="MG_PLANNER.exportDayIcs()">📅 ${isAr ? 'حفظ في التقويم (.ics)' : 'Export Calendar (.ics)'}</button>
+                  <button type="button" class="btn btn-soft" onclick="MG_PLANNER.clearDay()">🗑️ ${isAr ? 'مسح اليوم' : 'Clear Day'}</button>
+                </div>
+              `}
+            </div>
+
+            <div id="plannerSuggestedPane" style="display:${initialTab === 'suggested' ? 'block' : 'none'}">
+              <div style="display:flex;flex-direction:column;gap:12px">
+                ${suggested.map(route => {
+                  const routePlaces = route.slugs.map(sl => places.find(p => p.slug === sl)).filter(Boolean);
+                  return `
+                    <div style="border:1px solid #e5dbc7;border-radius:14px;padding:14px;background:#fcfaf5">
+                      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+                        <span class="badge badge-gold">✨ ${esc(isAr ? route.badge_ar : route.badge_en)}</span>
+                        <span style="font-size:12px;color:#4b5563">⏱️ ${esc(isAr ? route.duration_ar : route.duration_en)} · ${routePlaces.length} ${isAr ? 'محطات' : 'stops'}</span>
+                      </div>
+                      <h3 style="margin:0 0 8px;color:#0f3d2e;font-size:16px">${esc(isAr ? route.title_ar : route.title_en)}</h3>
+                      <div style="font-size:12.5px;color:#374151;line-height:1.7;margin-bottom:10px">
+                        ${routePlaces.map(p => esc(isAr ? p.name_ar : (p.name_en || p.name_ar))).join(isAr ? ' ← ' : ' → ')}
+                      </div>
+                      <button type="button" class="btn btn-green" onclick="MG_PLANNER.applySuggestedRoute('${esc(route.id)}')">
+                        ⚡ ${isAr ? `استخدم هذا المسار في اليوم ${activeDay}` : `Use Route in Day ${activeDay}`}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="planner-map-wrap card" style="padding:0;overflow:hidden;min-height:480px;position:relative">
+            <div id="plannerMap" style="width:100%;height:100%;min-height:480px"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Mount Leaflet map
+    if (plannerMap) { plannerMap.remove(); plannerMap = null; plannerMapLayer = null; }
+    if (typeof L !== 'undefined' && document.getElementById('plannerMap')) {
+      plannerMap = L.map('plannerMap').setView([24.4672, 39.6112], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(plannerMap);
+      plannerMapLayer = L.layerGroup().addTo(plannerMap);
+
+      // Draw active day route polyline
+      if (coordsList.length >= 2) {
+        L.polyline(coordsList.map(c => [c.latitude, c.longitude]), {
+          color: '#c9a227', weight: 4, dashArray: '8, 6', opacity: 0.9,
+        }).addTo(plannerMapLayer);
+      }
+
+      // Draw all places pins with "+ أضف لمساري"
+      for (const p of places) {
+        if (p.latitude == null || p.longitude == null) continue;
+        const plannedIdx = dayItems.findIndex(x => String(x.slug) === String(p.slug));
+        const isPlanned = plannedIdx !== -1;
+        const pinHtml = isPlanned
+          ? `<div style="background:#c9a227;color:#09271d;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2.5px solid #09271d;font-weight:900;font-size:13px;box-shadow:0 3px 8px rgba(0,0,0,.35)">${plannedIdx + 1}</div>`
+          : `<div style="background:${esc(p.marker_color || '#0f3d2e')};color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(p.category_icon || '📍')}</div>`;
+        const icon = L.divIcon({ className: 'custom-pin', html: pinHtml, iconSize: [30, 30], iconAnchor: [15, 15] });
+        const m = L.marker([Number(p.latitude), Number(p.longitude)], { icon }).addTo(plannerMapLayer);
+        const title = isAr ? p.name_ar : (p.name_en || p.name_ar);
+        m.bindPopup(`
+          <div style="min-width:190px;font-family:inherit">
+            <div style="font-weight:800;font-size:14px;color:#09271d;margin-bottom:4px">${esc(title)}</div>
+            <div style="font-size:12px;color:#6b7280;margin-bottom:8px">📍 ${esc(p.area || '')}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" style="flex:1;background:#0f3d2e;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer" onclick="MG_PLANNER.addBySlug('${esc(p.slug)}')">+ ${isAr ? 'أضف للمسار' : 'Add'}</button>
+              <a href="#/place/${esc(p.slug)}" style="background:#c9a227;color:#09271d;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800">${isAr ? 'التفاصيل' : 'Details'}</a>
+            </div>
+          </div>
+        `);
+      }
+
+      if (coordsList.length > 0) {
+        try {
+          const bounds = L.latLngBounds(coordsList.map(c => [c.latitude, c.longitude]));
+          plannerMap.fitBounds(bounds.pad(0.25));
+        } catch (_) {}
+      }
+      setTimeout(() => plannerMap && plannerMap.invalidateSize(), 180);
+    }
+  }
+
+  /* ================= Madinah Transport Map (#/transport) ================= */
+  let transportMap = null;
+  let transportLayer = null;
+  let transportState = { mode: 'all', routeId: 'all', dir: 'both', q: '' };
+
+  async function renderTransportPage() {
+    const app = document.getElementById('app');
+    const isAr = global.currentLang === 'ar';
+    const esc = global.esc;
+    const T = global.MG_TRANSPORT;
+    if (!T) return;
+
+    app.innerHTML = `<div class="container" style="padding:28px 16px"><div class="card">${isAr ? 'جاري تحميل خارطة النقل وحافلات المدينة...' : 'Loading Madinah Transit Map...'}</div></div>`;
+    if (global.ensureLeafletLoaded) await global.ensureLeafletLoaded();
+
+    const filteredRoutes = T.TRANSPORT_ROUTES.filter(r => {
+      if (transportState.mode !== 'all' && r.mode !== transportState.mode) return false;
+      if (transportState.routeId !== 'all' && r.id !== transportState.routeId) return false;
+      if (transportState.q) {
+        const q = transportState.q.toLowerCase();
+        const hitRoute = `${r.code} ${r.name_ar} ${r.name_en}`.toLowerCase().includes(q);
+        const hitStop = r.stops.some(s => `${s.name_ar} ${s.name_en}`.toLowerCase().includes(q));
+        if (!hitRoute && !hitStop) return false;
+      }
+      return true;
+    });
+
+    const activeRoute = transportState.routeId !== 'all'
+      ? T.TRANSPORT_ROUTES.find(r => r.id === transportState.routeId)
+      : null;
+
+    app.innerHTML = `
+      <div class="container" style="padding:20px 16px 40px">
+        <div class="card" style="background:linear-gradient(135deg,#072017 0%,#0f3d2e 65%,#115e59 100%);color:#fff;border:1.5px solid #c9a227;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <h1 style="margin:0 0 4px;color:#fff;font-size:24px">🚌 ${isAr ? 'خارطة النقل وحافلات المدينة المنورة' : 'Madinah Transport & Bus Network Map'}</h1>
+              <p style="margin:0;color:#d1fae5;font-size:13.5px">
+                ${isAr ? 'مسارات حافلات المدينة، قطار الحرمين السريع، خط المطار 400، الباص السياحي، وجادة قباء — بالترتيب الفعلي للمحطات وساعات العمل والتعرفة.' : 'Madinah Bus routes, Haramain High-Speed Rail, Airport Route 400, Sightseeing Loop & Quba Walkway with ordered stops, hours & fares.'}
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-gold" onclick="MG_TRANSPORT_UI.findNearestStop()">📍 ${isAr ? 'أقرب محطة لموقعي' : 'Nearest Stop'}</button>
+              <a class="btn btn-outline" href="https://madinahbus.mda.gov.sa/" target="_blank" rel="noopener">🌐 ${isAr ? 'بوابة حافلات المدينة ↗' : 'Madinah Bus Portal ↗'}</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="transportWeatherCard" style="margin-bottom:12px"></div>
+
+        <div class="chip-row" style="margin-bottom:12px">
+          ${T.TRANSPORT_MODES.map(m => `
+            <button type="button" class="chip ${transportState.mode === m.id ? 'active' : ''}" onclick="MG_TRANSPORT_UI.setMode('${esc(m.id)}')">
+              ${esc(m.icon)} ${esc(isAr ? m.name_ar : m.name_en)}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="planner-split-grid">
+          <div class="planner-panel card" style="margin:0">
+            <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
+              <input class="input" id="transportSearchInput" value="${esc(transportState.q)}" placeholder="${isAr ? 'ابحث عن رقم مسار أو محطة (مثل: المطار، قباء، 400)...' : 'Search route or stop (e.g. Airport, Quba, 400)...'}" oninput="MG_TRANSPORT_UI.setQuery(this.value)" />
+              <select class="input" style="width:auto" onchange="MG_TRANSPORT_UI.setDir(this.value)">
+                <option value="both" ${transportState.dir === 'both' ? 'selected' : ''}>${isAr ? 'الذهاب والعودة' : 'Both Ways'}</option>
+                <option value="forward" ${transportState.dir === 'forward' ? 'selected' : ''}>${isAr ? 'اتجاه الذهاب ←' : 'Outbound →'}</option>
+                <option value="reverse" ${transportState.dir === 'reverse' ? 'selected' : ''}>${isAr ? 'اتجاه العودة →' : 'Return ←'}</option>
+              </select>
+            </div>
+
+            <div id="nearestStopBanner"></div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;max-height:540px;overflow-y:auto">
+              ${filteredRoutes.map(r => {
+                const orderedStops = transportState.dir === 'reverse' ? r.stops.slice().reverse() : r.stops;
+                const isSel = transportState.routeId === r.id;
+                return `
+                  <div style="border:1.5px solid ${isSel ? r.color : '#e5dbc7'};border-radius:14px;padding:12px;background:${isSel ? '#f0fdf4' : '#fcfaf5'};cursor:pointer" onclick="MG_TRANSPORT_UI.toggleRoute('${esc(r.id)}')">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+                      <span class="badge" style="background:${esc(r.color)};color:#fff;font-weight:900">${esc(r.code)}</span>
+                      <span style="font-size:11.5px;color:#4b5563">🕒 ${esc(isAr ? r.frequency_ar : r.frequency_en)}</span>
+                    </div>
+                    <div style="font-weight:900;font-size:14.5px;color:#09271d;margin-bottom:4px">${esc(isAr ? r.name_ar : r.name_en)}</div>
+                    <div style="font-size:12px;color:#374151;margin-bottom:6px">
+                      ⏰ ${esc(isAr ? r.hours_ar : r.hours_en)} · 💳 ${esc(isAr ? r.fare_ar : r.fare_en)}
+                    </div>
+                    ${isSel ? `
+                      <p style="font-size:12.5px;color:#374151;margin:6px 0 8px">${esc(isAr ? r.notes_ar : r.notes_en)}</p>
+                      <div style="display:flex;flex-direction:column;gap:5px;padding-inline-start:6px;border-inline-start:3px solid ${esc(r.color)}">
+                        ${orderedStops.map((s, idx) => `
+                          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px">
+                            <span><b>${idx + 1}.</b> ${esc(isAr ? s.name_ar : s.name_en)} ${s.interchange ? `<span class="badge badge-gold" style="font-size:10px">${isAr ? 'نقطة تبديل' : 'Hub'}</span>` : ''}</span>
+                            <a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:#0369a1;font-weight:700">📍</a>
+                          </div>
+                        `).join('')}
+                      </div>
+                      ${r.official_url ? `<div style="margin-top:8px"><a class="btn btn-soft" style="font-size:12px;padding:5px 10px" href="${esc(r.official_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${isAr ? 'الموقع الرسمي والتذاكر ↗' : 'Official Portal ↗'}</a></div>` : ''}
+                    ` : `
+                      <div style="font-size:12px;color:#6b7280">${orderedStops.length} ${isAr ? 'محطات مرتبة — اضغط لعرض التفاصيل' : 'ordered stops — click for details'}</div>
+                    `}
+                  </div>
+                `;
+              }).join('') || `<div class="card">${isAr ? 'لا توجد مسارات مطابقة.' : 'No matching routes.'}</div>`}
+            </div>
+          </div>
+
+          <div class="planner-map-wrap card" style="padding:0;overflow:hidden;min-height:520px;position:relative">
+            ${activeRoute ? `<button type="button" class="btn btn-soft" style="position:absolute;top:12px;right:12px;z-index:450" onclick="MG_TRANSPORT_UI.toggleRoute('all')">✕ ${isAr ? 'عرض كل المسارات' : 'Show All Routes'}</button>` : ''}
+            <div id="transportMap" style="width:100%;height:100%;min-height:520px"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (transportMap) { transportMap.remove(); transportMap = null; transportLayer = null; }
+    if (typeof L !== 'undefined' && document.getElementById('transportMap')) {
+      transportMap = L.map('transportMap').setView([24.4672, 39.6112], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(transportMap);
+      transportLayer = L.layerGroup().addTo(transportMap);
+
+      const allBounds = [];
+      const currentTransportMap = transportMap;
+      for (const r of filteredRoutes) {
+        const pts = (transportState.dir === 'reverse' ? r.stops.slice().reverse() : r.stops);
+        if (pts.length >= 2) {
+          const line = L.polyline(pts.map(s => [s.lat, s.lng]), {
+            color: r.color,
+            weight: activeRoute ? 6 : 4,
+            opacity: activeRoute ? 0.95 : 0.78,
+            dashArray: r.mode === 'walk' ? '6, 6' : undefined,
+          }).addTo(transportLayer);
+          if (typeof global.fetchStreetGeometry === 'function') {
+            const prof = r.mode === 'walk' ? 'foot' : 'driving';
+            global.fetchStreetGeometry(prof, pts.map(s => [s.lat, s.lng])).then((g) => {
+              if (g && transportMap === currentTransportMap) line.setLatLngs(g.points);
+            });
+          }
+        }
+        pts.forEach((s, idx) => {
+          allBounds.push([s.lat, s.lng]);
+          const icon = L.divIcon({
+            className: 'custom-pin',
+            html: `<div style="background:${s.interchange ? '#c9a227' : r.color};color:${s.interchange ? '#09271d' : '#fff'};width:${s.interchange ? 28 : 22}px;height:${s.interchange ? 28 : 22}px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:11px;box-shadow:0 2px 6px rgba(0,0,0,.35)">${activeRoute ? idx + 1 : (s.interchange ? '⇄' : '•')}</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+          });
+          const mk = L.marker([s.lat, s.lng], { icon }).addTo(transportLayer);
+          mk.bindPopup(`
+            <div style="min-width:190px;font-family:inherit">
+              <div style="font-size:11px;font-weight:800;color:${esc(r.color)}">${esc(r.code)} · ${esc(isAr ? r.name_ar : r.name_en)}</div>
+              <div style="font-weight:900;font-size:14px;color:#09271d;margin:4px 0">${esc(isAr ? s.name_ar : s.name_en)}</div>
+              ${s.interchange ? `<div style="font-size:11.5px;color:#b45309;font-weight:700;margin-bottom:6px">⇄ ${isAr ? 'نقطة تبديل رئيسية' : 'Major Interchange Hub'}</div>` : ''}
+              <a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener" style="display:inline-block;background:#0f3d2e;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700">🧭 ${isAr ? 'الاتجاهات' : 'Directions'} ↗</a>
+            </div>
+          `);
+        });
+      }
+      if (allBounds.length > 1) {
+        try { transportMap.fitBounds(L.latLngBounds(allBounds).pad(0.15)); } catch (_) {}
+      }
+      setTimeout(() => transportMap && transportMap.invalidateSize(), 180);
+    }
+    loadMadinahWeather('transportWeatherCard');
+  }
+
+  global.MG_PLANNER = {
+    renderPlannerPage,
+    renderMadinahEssentialsBar,
+    loadMadinahWeather,
+    renderWeatherCardHtml,
+    addItemToPlanner,
+    isInPlanner,
+    syncPlannerButtonsUI,
+    downloadIcsEvent,
+    switchPlannerTab(tab) {
+      document.getElementById('plannerBuilderPane').style.display = tab === 'builder' ? 'block' : 'none';
+      document.getElementById('plannerSuggestedPane').style.display = tab === 'suggested' ? 'block' : 'none';
+      document.getElementById('tabBuilderBtn').classList.toggle('active', tab === 'builder');
+      document.getElementById('tabSuggestedBtn').classList.toggle('active', tab === 'suggested');
+    },
+    selectDay(d) {
+      const st = loadPlannerState();
+      st.activeDay = Number(d);
+      savePlannerState(st);
+      renderPlannerPage();
+    },
+    selectTrip(tripId) {
+      const st = loadPlannerState();
+      st.activeTripId = tripId;
+      savePlannerState(st);
+      renderPlannerPage();
+    },
+    createNewTrip() {
+      const isAr = global.currentLang === 'ar';
+      const name = prompt(isAr ? 'اسم الرحلة الجديدة:' : 'New trip name:', isAr ? 'رحلة إضافية للمدينة' : 'Another Madinah Trip');
+      if (!name || !name.trim()) return;
+      const st = loadPlannerState();
+      const id = 'trip-' + Date.now();
+      st.trips.push({ id, name: name.trim(), days: { 1: [], 2: [], 3: [] } });
+      st.activeTripId = id;
+      st.activeDay = 1;
+      savePlannerState(st);
+      renderPlannerPage();
+    },
+    async addBySlug(slug) {
+      const places = await ensurePlannerPlaces();
+      const p = places.find(x => x.slug === slug);
+      if (p) {
+        addItemToPlanner(p);
+        renderPlannerPage();
+      }
+    },
+    addSelectedQuickPlace() {
+      const sel = document.getElementById('plannerQuickAddSel');
+      if (sel && sel.value) this.addBySlug(sel.value);
+    },
+    moveStop(idx, delta) {
+      const st = loadPlannerState();
+      const trip = getActiveTrip(st);
+      const arr = trip.days[st.activeDay || 1] || [];
+      const next = idx + delta;
+      if (next < 0 || next >= arr.length) return;
+      const tmp = arr[idx]; arr[idx] = arr[next]; arr[next] = tmp;
+      savePlannerState(st);
+      renderPlannerPage();
+    },
+    removeStop(idx) {
+      const st = loadPlannerState();
+      const trip = getActiveTrip(st);
+      const arr = trip.days[st.activeDay || 1] || [];
+      arr.splice(idx, 1);
+      savePlannerState(st);
+      renderPlannerPage();
+    },
+    clearDay() {
+      const st = loadPlannerState();
+      const trip = getActiveTrip(st);
+      trip.days[st.activeDay || 1] = [];
+      savePlannerState(st);
+      renderPlannerPage();
+    },
+    async applySuggestedRoute(routeId) {
+      const T = global.MG_TRANSPORT;
+      const route = T && T.SUGGESTED_ITINERARIES.find(r => r.id === routeId);
+      if (!route) return;
+      const places = await ensurePlannerPlaces();
+      const st = loadPlannerState();
+      const trip = getActiveTrip(st);
+      const day = st.activeDay || 1;
+      trip.days[day] = route.slugs.map(sl => places.find(p => p.slug === sl)).filter(Boolean).map(p => ({
+        id: p.id,
+        slug: p.slug,
+        name_ar: p.name_ar,
+        name_en: p.name_en,
+        area: p.area || '',
+        category_slug: p.category_slug,
+        latitude: p.latitude,
+        longitude: p.longitude,
+        google_maps_url: p.google_maps_url || '',
+        kind: 'place',
+      }));
+      savePlannerState(st);
+      renderPlannerPage();
+    },
+    exportDayIcs() {
+      const st = loadPlannerState();
+      const trip = getActiveTrip(st);
+      const day = st.activeDay || 1;
+      const items = trip.days[day] || [];
+      if (!items.length) return;
+      const title = `${trip.name} (${global.currentLang === 'ar' ? `اليوم ${day}` : `Day ${day}`})`;
+      const desc = items.map((x, i) => `${i + 1}. ${x.name_ar || x.name_en}`).join(' | ');
+      const start = new Date(Date.now() + (day - 1) * 86400000);
+      start.setHours(9, 0, 0, 0);
+      const end = new Date(start.getTime() + 5 * 3600000);
+      downloadIcsEvent({
+        title,
+        description: desc,
+        location: 'Al-Madinah Al-Munawwarah',
+        startsAt: start.toISOString(),
+        endsAt: end.toISOString(),
+        filename: `madinah-day-${day}.ics`,
+      });
+    },
+  };
+
+  global.MG_TRANSPORT_UI = {
+    renderTransportPage,
+    setMode(m) { transportState.mode = m; transportState.routeId = 'all'; renderTransportPage(); },
+    toggleRoute(id) { transportState.routeId = transportState.routeId === id ? 'all' : id; renderTransportPage(); },
+    setDir(d) { transportState.dir = d; renderTransportPage(); },
+    setQuery(q) { transportState.q = q; renderTransportPage(); },
+    findNearestStop() {
+      const isAr = global.currentLang === 'ar';
+      if (!navigator.geolocation) {
+        alert(isAr ? 'المتصفح لا يدعم تحديد الموقع' : 'Geolocation not supported');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        let best = null;
+        for (const r of global.MG_TRANSPORT.TRANSPORT_ROUTES) {
+          for (const s of r.stops) {
+            const dist = haversineKm(lat, lng, s.lat, s.lng);
+            if (!best || dist < best.dist) best = { dist, stop: s, route: r };
+          }
+        }
+        const box = document.getElementById('nearestStopBanner');
+        if (best && box) {
+          box.innerHTML = `
+            <div style="background:#ecfdf5;border:1px solid #34d399;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px;color:#065f46">
+              📍 <b>${isAr ? 'أقرب محطة إليك:' : 'Nearest stop:'}</b> ${global.esc(isAr ? best.stop.name_ar : best.stop.name_en)} (${best.dist.toFixed(2)} ${isAr ? 'كم' : 'km'})
+              — <b>${global.esc(best.route.code)}</b>
+            </div>
+          `;
+          if (transportMap) transportMap.setView([best.stop.lat, best.stop.lng], 15);
+        }
+      }, () => alert(isAr ? 'تعذر تحديد موقعك الحالي' : 'Unable to determine your location'));
+    },
+  };
+})(window);

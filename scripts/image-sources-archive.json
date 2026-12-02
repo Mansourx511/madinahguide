@@ -1,0 +1,674 @@
+[
+  {
+    "place_slug": "masjid-quba",
+    "image_id": 3,
+    "local_image_url": "/images/places/masjid-quba.webp",
+    "original_source_url": "https://portalcdn.spa.gov.sa/backend/original/202603/DDwYcbVguirQTy4Mgz6IZFSQnXtHJO4bA3ZEmu3X.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "masjid-quba",
+    "image_id": 4,
+    "local_image_url": "/images/places/masjid-quba-2.webp",
+    "original_source_url": "https://gulfmagazine.co/wp-content/uploads/2026/05/Masjid-Quba-3-1536x1152.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-masjid-an-nabawi",
+    "image_id": 1,
+    "local_image_url": "/images/places/al-masjid-an-nabawi.webp",
+    "original_source_url": "http://1.bp.blogspot.com/-ul_mAR4xVpc/TdZ41MCcN4I/AAAAAAAAAbA/xdI8tsO4rfk/s1600/masjid.nabawi.medina.saudi.arabia.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-masjid-an-nabawi",
+    "image_id": 2,
+    "local_image_url": "/images/places/al-masjid-an-nabawi-2.webp",
+    "original_source_url": "https://cdn2.advanceinfotech.org/ksa.directory/1200x675/business/6/al-masjid-an-nabawi-28789-1666261495.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "mount-uhud",
+    "image_id": 5,
+    "local_image_url": "/images/places/mount-uhud.webp",
+    "original_source_url": "https://alraheemgroup.com/wp-content/uploads/2024/02/B.-Madinah-Ziarat-Mount-Uhud.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "mount-uhud",
+    "image_id": 6,
+    "local_image_url": "/images/places/mount-uhud-2.webp",
+    "original_source_url": "https://letsgomelo.com/wp-content/uploads/experiences/Saudi Arabia/Mount Uhud in Medina/Mount Uhud in Medina (1).jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "masjid-al-qiblatain",
+    "image_id": 7,
+    "local_image_url": "/images/places/masjid-al-qiblatain.webp",
+    "original_source_url": "https://almaqamtransport.com/wp-content/uploads/2026/01/Masjid-al-Qiblatain-guide-1024x683.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "masjid-al-qiblatain",
+    "image_id": 8,
+    "local_image_url": "/images/places/masjid-al-qiblatain-2.webp",
+    "original_source_url": "https://static.tildacdn.net/tild3835-3663-4432-a334-313831353865/Qiblatain_10.png",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "seerah-museum-madinah",
+    "image_id": 9,
+    "local_image_url": "/images/places/seerah-museum-madinah.webp",
+    "original_source_url": "https://www.medinahotels.co/blog/posts_images/more_imgs/175392443722-a-comprehensive-guide-to-the-as-safiyyah-museum-park.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "seerah-museum-madinah",
+    "image_id": 10,
+    "local_image_url": "/images/places/seerah-museum-madinah-2.webp",
+    "original_source_url": "https://static.wixstatic.com/media/3466a6_332c00861afe4b7d9ab685902a9611f2~mv2.jpg/v1/fill/w_980,h_980,al_c,q_85,usm_0.66_1.00_0.01,enc_auto/3466a6_332c00861afe4b7d9ab685902a9611f2~mv2.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "quba-walkway-jadeh",
+    "image_id": 27,
+    "local_image_url": "/images/places/quba-walkway-jadeh.webp",
+    "original_source_url": "https://i.ytimg.com/vi/0O-Vj1jdAzY/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "quba-walkway-jadeh",
+    "image_id": 28,
+    "local_image_url": "/images/places/quba-walkway-jadeh-2.webp",
+    "original_source_url": "https://cdn.arabsstock.com/uploads/images/129296/famous-islamic-religious-places-and-preview-129296.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-baqi-cemetery",
+    "image_id": 13,
+    "local_image_url": "/images/places/al-baqi-cemetery.webp",
+    "original_source_url": "https://www.worldhajj.com/wp-content/uploads/2025/12/Jannat-al-Baqi-graveyard-1024x683.png",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-baqi-cemetery",
+    "image_id": 14,
+    "local_image_url": "/images/places/al-baqi-cemetery-2.webp",
+    "original_source_url": "https://globalrescue.com/grcom/Cemetery_Al-Baqi.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "masjid-al-ghamama",
+    "image_id": 15,
+    "local_image_url": "/images/places/masjid-al-ghamama.webp",
+    "original_source_url": "https://madainproject.com/content/media/collect/ghamama_masjid_487701.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "masjid-al-ghamama",
+    "image_id": 16,
+    "local_image_url": "/images/places/masjid-al-ghamama-2.webp",
+    "original_source_url": "https://www.ilamecca.com/uploads/0000/22/2021/10/08/al-ghamamah-g-3.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "albaik-central-area",
+    "image_id": 37,
+    "local_image_url": "/images/places/albaik-central-area.webp",
+    "original_source_url": "https://live.staticflickr.com/223/500814989_26fc335cf0_b.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "albaik-central-area",
+    "image_id": 38,
+    "local_image_url": "/images/places/albaik-central-area-2.webp",
+    "original_source_url": "https://albaik-menu.com/wp-content/uploads/2026/06/albaik-madinah-branch-hero-landscape-1024x576.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "pullman-zamzam-madinah",
+    "image_id": 55,
+    "local_image_url": "/images/places/pullman-zamzam-madinah.webp",
+    "original_source_url": "https://www.ahstatic.com/photos/9245_ho_00_p_1024x768.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "pullman-zamzam-madinah",
+    "image_id": 56,
+    "local_image_url": "/images/places/pullman-zamzam-madinah-2.webp",
+    "original_source_url": "https://dq5r178u4t83b.cloudfront.net/wp-content/uploads/sites/4/2016/04/20101218/2135826_1500_1125.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "the-seven-mosques-khandaq",
+    "image_id": 17,
+    "local_image_url": "/images/places/the-seven-mosques-khandaq.webp",
+    "original_source_url": "https://madainproject.com/content/media/collect/ahzab_mosque_3881.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "the-seven-mosques-khandaq",
+    "image_id": 18,
+    "local_image_url": "/images/places/the-seven-mosques-khandaq-2.webp",
+    "original_source_url": "https://lifeinsaudiarabia.net/wp-content/uploads/2019/01/4929-The-7-Mosques-of-Madina-built-during-the-Battle-of-Khandaq-00.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "taiba-commercial-center",
+    "image_id": 29,
+    "local_image_url": "/images/places/taiba-commercial-center.webp",
+    "original_source_url": "https://cdn2.wingie.com/uploads/f_webp,s_825x620,q_60,fit_cover/Taiba_Commercial_Center_841861cb4d.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "taiba-commercial-center",
+    "image_id": 30,
+    "local_image_url": "/images/places/taiba-commercial-center-2.webp",
+    "original_source_url": "https://tcoa.org.sa/wp-content/uploads/2018/08/TB3.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-romansiah-madinah",
+    "image_id": 33,
+    "local_image_url": "/images/places/al-romansiah-madinah.webp",
+    "original_source_url": "https://i.ytimg.com/vi/9ctUgiQsTug/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-romansiah-madinah",
+    "image_id": 34,
+    "local_image_url": "/images/places/al-romansiah-madinah-2.webp",
+    "original_source_url": "https://marhatahata.com/wp-content/uploads/2024/01/image-40.png",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "kamel-step-roastery-sultana",
+    "image_id": 45,
+    "local_image_url": "/images/places/kamel-step-roastery-sultana.webp",
+    "original_source_url": "https://images.adsttc.com/media/images/61b0/a036/f7cf/d301/644a/9002/large_jpg/img-7279.jpg?1638965333",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "kamel-step-roastery-sultana",
+    "image_id": 46,
+    "local_image_url": "/images/places/kamel-step-roastery-sultana-2.webp",
+    "original_source_url": "https://images.adsttc.com/media/images/61b0/9f37/f7cf/d301/644a/8ff3/medium_jpg/img-7081.jpg?1638965072",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "dar-al-taqwa-hotel-madinah",
+    "image_id": 53,
+    "local_image_url": "/images/places/dar-al-taqwa-hotel-madinah.webp",
+    "original_source_url": "https://luxurylifestyleawards.com/wp-content/uploads/2022/04/Picsart_22-04-13_14-06-14-341.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "dar-al-taqwa-hotel-madinah",
+    "image_id": 54,
+    "local_image_url": "/images/places/dar-al-taqwa-hotel-madinah-2.webp",
+    "original_source_url": "https://taqwatours.co.uk/wp-content/uploads/2026/01/Dar-Al‑Taqwa-Hotel-Madinah.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "anwar-al-madinah-movenpick",
+    "image_id": 57,
+    "local_image_url": "/images/places/anwar-al-madinah-movenpick.webp",
+    "original_source_url": "https://www.ahstatic.com/photos/b4m6_ho_00_p_1024x768.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "anwar-al-madinah-movenpick",
+    "image_id": 58,
+    "local_image_url": "/images/places/anwar-al-madinah-movenpick-2.webp",
+    "original_source_url": "https://arabmls.org/wp-content/uploads/2024/04/anwar6.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "central-dates-market-madinah",
+    "image_id": 11,
+    "local_image_url": "/images/places/central-dates-market-madinah.webp",
+    "original_source_url": "https://lh4.googleusercontent.com/-O9VOugZG8Br-eiCXF9fKCVnqfuV8-dDkzAeJi9iur8_P1Tn4VD_mOddZa6OdSOUiYdx6noOnC3ON1mMFXXZWwis8sbdJ3U8aut9jerfpVhdt87YU4JOoBpwwuIDGD3D0vHf_KXj",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "central-dates-market-madinah",
+    "image_id": 12,
+    "local_image_url": "/images/places/central-dates-market-madinah-2.webp",
+    "original_source_url": "https://portalcdn.spa.gov.sa/backend/original/202407/ok8dI0yMj3KQqUONxoVqCNBP5gVXBder5nrWBJ2L.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "ajwa-al-mustazil-farm",
+    "image_id": 65,
+    "local_image_url": "/images/places/ajwa-al-mustazil-farm.webp",
+    "original_source_url": "https://restaurantwholesale.co.uk/wp-content/uploads/2022/12/111468-scaled.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "ajwa-al-mustazil-farm",
+    "image_id": 66,
+    "local_image_url": "/images/places/ajwa-al-mustazil-farm-2.webp",
+    "original_source_url": "https://down-my.img.susercontent.com/file/my-11134208-7rasb-m4fmrehdzlk88d",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-noor-mall-madinah",
+    "image_id": 69,
+    "local_image_url": "/images/places/al-noor-mall-madinah.webp",
+    "original_source_url": "https://hblimg.mmtcdn.com/content/hubble/img/medinadestimages/mmt/activities/m_Al_Noor_Mall_1_l_360_640.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-noor-mall-madinah",
+    "image_id": 70,
+    "local_image_url": "/images/places/al-noor-mall-madinah-2.webp",
+    "original_source_url": "https://explore.rehlat.ae/static/media/blogs/images/1242/al-nour-mall-in-al-madinah-banner.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-rashid-mega-mall-madinah",
+    "image_id": 71,
+    "local_image_url": "/images/places/al-rashid-mega-mall-madinah.webp",
+    "original_source_url": "https://cdn2.advanceinfotech.org/ksa.directory/1200x675/business/1076/al-rashid-mega-mall-000-1671855554.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-rashid-mega-mall-madinah",
+    "image_id": 72,
+    "local_image_url": "/images/places/al-rashid-mega-mall-madinah-2.webp",
+    "original_source_url": "https://getoccupi.com/cdn-cgi/image/width=1200,quality=85,format=auto/https://static.getoccupi.com/uploads/mall_photo/photo/5210/sgl_img_32.png",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "dar-al-madinah-museum",
+    "image_id": 77,
+    "local_image_url": "/images/places/dar-al-madinah-museum.webp",
+    "original_source_url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/09/a6/2d/ef.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "dar-al-madinah-museum",
+    "image_id": 78,
+    "local_image_url": "/images/places/dar-al-madinah-museum-2.webp",
+    "original_source_url": "https://www.abouther.com/sites/default/files/2020/10/22/dar_madinah_saudi_museums_.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "king-fahd-central-park-madinah",
+    "image_id": 83,
+    "local_image_url": "/images/places/king-fahd-central-park-madinah.webp",
+    "original_source_url": "https://www.medinahotels.co/blog/posts_images/more_imgs/175614712431-top-10-things-to-do-in-king-fahd-central-park.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "king-fahd-central-park-madinah",
+    "image_id": 84,
+    "local_image_url": "/images/places/king-fahd-central-park-madinah-2.webp",
+    "original_source_url": "https://blog.bayut.sa/uploads/2025/07/Blog-Body-1024x640-001-5.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "haramain-railway-station-madinah",
+    "image_id": 91,
+    "local_image_url": "/images/places/haramain-railway-station-madinah.webp",
+    "original_source_url": "https://aimpms.com/wp-content/uploads/2023/01/haramain-high-speed-railway-madinah-station-and-facility-buildings-01.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "haramain-railway-station-madinah",
+    "image_id": 92,
+    "local_image_url": "/images/places/haramain-railway-station-madinah-2.webp",
+    "original_source_url": "https://portal.salambooking.com/wp-content/uploads/2023/09/Haramain-High-Speed-StationPartners.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "masjid-abu-bakr-al-siddiq",
+    "image_id": 19,
+    "local_image_url": "/images/places/masjid-abu-bakr-al-siddiq.webp",
+    "original_source_url": "https://1.bp.blogspot.com/-utNDrqhaJsA/XTMVcqO_F-I/AAAAAAABFlc/0sQp5SxAWJAOe1nMt0XSXDrPMJhPD6aGwCLcBGAs/s1600/Masjid%2BAbu%2BBakar%2BSiddiq%2BMadinah%2B%25281%2529.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "masjid-abu-bakr-al-siddiq",
+    "image_id": 20,
+    "local_image_url": "/images/places/masjid-abu-bakr-al-siddiq-2.webp",
+    "original_source_url": "https://madainproject.com/content/media/collect/abu_bakr_masjid_002373.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "masjid-al-ijabah",
+    "image_id": 21,
+    "local_image_url": "/images/places/masjid-al-ijabah.webp",
+    "original_source_url": "https://madainproject.com/content/media/collect/masjid_ijabah_مسجد_الإجابة_masjid_bani_umaiya_madinah_ejaba_mosque_medina_saudi_arabia_7378217.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "masjid-al-ijabah",
+    "image_id": 22,
+    "local_image_url": "/images/places/masjid-al-ijabah-2.webp",
+    "original_source_url": "https://www.islamiclandmarks.com/wp-content/uploads/2017/01/Front-of-Masjid-Ejabah.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "bir-ghars",
+    "image_id": 23,
+    "local_image_url": "/images/places/bir-ghars.webp",
+    "original_source_url": "https://cdn.siasat.com/wp-content/uploads/2024/06/Al-Ghars-Well.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "bir-ghars",
+    "image_id": 24,
+    "local_image_url": "/images/places/bir-ghars-2.webp",
+    "original_source_url": "https://madainproject.com/content/media/collect/bir_ghars_118392.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "bir-uthman-ibn-affan",
+    "image_id": 25,
+    "local_image_url": "/images/places/bir-uthman-ibn-affan.webp",
+    "original_source_url": "https://www.islamiclandmarks.com/wp-content/uploads/2024/09/Screenshot-2024-09-25-at-10.01.25-1024x612.png",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "bir-uthman-ibn-affan",
+    "image_id": 26,
+    "local_image_url": "/images/places/bir-uthman-ibn-affan-2.webp",
+    "original_source_url": "https://quranclasses.net/wp-content/uploads/2022/01/Quranclasses.net_-2-768x365.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "nabawi-courtyards-umbrellas",
+    "image_id": 31,
+    "local_image_url": "/images/places/nabawi-courtyards-umbrellas.webp",
+    "original_source_url": "https://as1.ftcdn.net/v2/jpg/09/53/49/48/1000_F_953494843_pLizQe4U8jYIX0sdaCa1N4XdQ0yd22dU.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "nabawi-courtyards-umbrellas",
+    "image_id": 32,
+    "local_image_url": "/images/places/nabawi-courtyards-umbrellas-2.webp",
+    "original_source_url": "https://as2.ftcdn.net/v2/jpg/08/98/60/51/1000_F_898605198_VHKzRkQmujE2CZUT0Gvd6f27ajavp7jR.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "arabesque-madinah-oberoi",
+    "image_id": 35,
+    "local_image_url": "/images/places/arabesque-madinah-oberoi.webp",
+    "original_source_url": "https://storagelargeimg.imgix.net/the-oberoi-hotel-al-madinah-saudi-arabia-08.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "arabesque-madinah-oberoi",
+    "image_id": 36,
+    "local_image_url": "/images/places/arabesque-madinah-oberoi-2.webp",
+    "original_source_url": "https://www.creart.com.tr/wp-content/uploads/2024/03/Oberoi_M006.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-qasr-al-arabi-madinah",
+    "image_id": 39,
+    "local_image_url": "/images/places/al-qasr-al-arabi-madinah.webp",
+    "original_source_url": "https://image-tc.galaxy.tf/wipng-3dith1azmgu92345n4w6wk9qo/file.png?width=960",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-qasr-al-arabi-madinah",
+    "image_id": 40,
+    "local_image_url": "/images/places/al-qasr-al-arabi-madinah-2.webp",
+    "original_source_url": "https://www.timeoutdubai.com/cloud/timeoutdubai/2021/09/18/Yowzm4p5-0214_alqasr_base.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "swiss-house-madinah",
+    "image_id": 41,
+    "local_image_url": "/images/places/swiss-house-madinah.webp",
+    "original_source_url": "https://gulfmagazine.co/wp-content/uploads/2026/02/image-606-1024x682.png",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "swiss-house-madinah",
+    "image_id": 42,
+    "local_image_url": "/images/places/swiss-house-madinah-2.webp",
+    "original_source_url": "https://www.medinahotels.co/blog/posts_images/more_imgs/175113953866-best-places-to-eat-in-madinah-near-masjid-an-nabawi.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "hadhramaut-mandi-madinah",
+    "image_id": 43,
+    "local_image_url": "/images/places/hadhramaut-mandi-madinah.webp",
+    "original_source_url": "https://images.deliveryhero.io/image/talabat/MenuItems/Qasr_Hadramout_Mandi_Rest638217290082877292.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "hadhramaut-mandi-madinah",
+    "image_id": 44,
+    "local_image_url": "/images/places/hadhramaut-mandi-madinah-2.webp",
+    "original_source_url": "https://images.sirved.com/ChIJDZ0dI-XN1IkREObDjYRCrII/5c0f66e55093f.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "dose-cafe-sultana",
+    "image_id": 47,
+    "local_image_url": "/images/places/dose-cafe-sultana.webp",
+    "original_source_url": "https://i.ytimg.com/vi/tvNbt3AS_ks/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "dose-cafe-sultana",
+    "image_id": 48,
+    "local_image_url": "/images/places/dose-cafe-sultana-2.webp",
+    "original_source_url": "https://saudicoffeecrafters.com/wp-content/uploads/classified-listing/2026/01/dose3-1-942x530.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "qasr-al-halawiyat-madinah",
+    "image_id": 49,
+    "local_image_url": "/images/places/qasr-al-halawiyat-madinah.webp",
+    "original_source_url": "https://alhalabyasweets.com/wp-content/uploads/2025/03/the-love-for-kunafa-in-the-uae-a-traditional-dessert-with-a-modern-twist-scaled.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "qasr-al-halawiyat-madinah",
+    "image_id": 50,
+    "local_image_url": "/images/places/qasr-al-halawiyat-madinah-2.webp",
+    "original_source_url": "https://image.idntimes.com/post/20251217/img_2898_e07aa981-5b30-4ea4-8c15-94e02a504393.jpeg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "barns-coffee-madinah",
+    "image_id": 51,
+    "local_image_url": "/images/places/barns-coffee-madinah.webp",
+    "original_source_url": "https://curlytales.com/wp-content/uploads/2023/07/Barns.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "barns-coffee-madinah",
+    "image_id": 52,
+    "local_image_url": "/images/places/barns-coffee-madinah-2.webp",
+    "original_source_url": "https://saudicoffeecrafters.com/wp-content/uploads/classified-listing/2026/01/br-398x530.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "the-oberoi-madinah",
+    "image_id": 59,
+    "local_image_url": "/images/places/the-oberoi-madinah.webp",
+    "original_source_url": "https://www.shorthajj.com/wp-content/uploads/2023/04/Oberoi-Madinah-hotel-1200x1473.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "the-oberoi-madinah",
+    "image_id": 60,
+    "local_image_url": "/images/places/the-oberoi-madinah-2.webp",
+    "original_source_url": "https://i.ytimg.com/vi/atxOUKPBJ8Q/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "crowne-plaza-madinah",
+    "image_id": 61,
+    "local_image_url": "/images/places/crowne-plaza-madinah.webp",
+    "original_source_url": "https://image.slidesharecdn.com/crowneplazamadinah-151024144906-lva1-app6891/75/Crowne-plaza-madinah-1-2048.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "crowne-plaza-madinah",
+    "image_id": 62,
+    "local_image_url": "/images/places/crowne-plaza-madinah-2.webp",
+    "original_source_url": "https://digital.ihg.com/is/image/ihg/crowne-plaza-madinah-6906936867-3x2",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "le-meridien-madinah",
+    "image_id": 63,
+    "local_image_url": "/images/places/le-meridien-madinah.webp",
+    "original_source_url": "http://photos.wikimapia.org/p/00/01/31/05/29_big.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "le-meridien-madinah",
+    "image_id": 64,
+    "local_image_url": "/images/places/le-meridien-madinah-2.webp",
+    "original_source_url": "http://photos.wikimapia.org/p/00/01/31/05/30_big.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "bilal-gifts-oud-market",
+    "image_id": 67,
+    "local_image_url": "/images/places/bilal-gifts-oud-market.webp",
+    "original_source_url": "https://i.ytimg.com/vi/9ZNHEuJKTZs/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "bilal-gifts-oud-market",
+    "image_id": 68,
+    "local_image_url": "/images/places/bilal-gifts-oud-market-2.webp",
+    "original_source_url": "https://asset-2.tstatic.net/aceh/foto/bank/images/Market-Bilal-Bin-Rabbah.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-alia-mall-madinah",
+    "image_id": 73,
+    "local_image_url": "/images/places/al-alia-mall-madinah.webp",
+    "original_source_url": "https://kinan.com.sa/wp-content/uploads/2023/08/IMG_1912.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-alia-mall-madinah",
+    "image_id": 74,
+    "local_image_url": "/images/places/al-alia-mall-madinah-2.webp",
+    "original_source_url": "https://explore.rehlat.ae/static/media/blogs/images/1242/alalyah-mall-in-madinah-banner.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "quba-traditional-souq",
+    "image_id": 75,
+    "local_image_url": "/images/places/quba-traditional-souq.webp",
+    "original_source_url": "https://i.ytimg.com/vi/ogzDx6fhGfA/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "quba-traditional-souq",
+    "image_id": 76,
+    "local_image_url": "/images/places/quba-traditional-souq-2.webp",
+    "original_source_url": "https://i.ytimg.com/vi/3pL-zURVIQ0/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "hejaz-railway-museum-madinah",
+    "image_id": 79,
+    "local_image_url": "/images/places/hejaz-railway-museum-madinah.webp",
+    "original_source_url": "https://sp-ao.shortpixel.ai/client/to_auto,q_glossy,ret_img,w_1024,h_533/https://sa-fe.org/wp-content/uploads/2024/05/hijaz-railway-museum-madinah-1024x533.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "hejaz-railway-museum-madinah",
+    "image_id": 80,
+    "local_image_url": "/images/places/hejaz-railway-museum-madinah-2.webp",
+    "original_source_url": "https://d6qyz3em3b312.cloudfront.net/upload/images/media/2022/07/27/50225335098_ed7d2c2718_o.2048x1024.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "wadi-al-aqiq-madinah",
+    "image_id": 81,
+    "local_image_url": "/images/places/wadi-al-aqiq-madinah.webp",
+    "original_source_url": "https://cdn.webane.net/saudinesia/2026/02/e9669ec0-lembah-700x394.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "wadi-al-aqiq-madinah",
+    "image_id": 82,
+    "local_image_url": "/images/places/wadi-al-aqiq-madinah-2.webp",
+    "original_source_url": "https://i.ytimg.com/vi/fvBscfY3jso/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-bayda-wild-park-madinah",
+    "image_id": 85,
+    "local_image_url": "/images/places/al-bayda-wild-park-madinah.webp",
+    "original_source_url": "https://i.ytimg.com/vi/WeAiZIYg_RA/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-bayda-wild-park-madinah",
+    "image_id": 86,
+    "local_image_url": "/images/places/al-bayda-wild-park-madinah-2.webp",
+    "original_source_url": "https://images.moondeveloper.com/attractions/2025/04/05/resized_67f120f782204.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-hokair-time-madinah",
+    "image_id": 87,
+    "local_image_url": "/images/places/al-hokair-time-madinah.webp",
+    "original_source_url": "https://ik.imagekit.io/mecsrweb/images/photos/main/a014d64df7a739e533c14e190910f127.png",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-hokair-time-madinah",
+    "image_id": 88,
+    "local_image_url": "/images/places/al-hokair-time-madinah-2.webp",
+    "original_source_url": "https://getoccupi.com/cdn-cgi/image/width=900,quality=85,format=auto/https://static.getoccupi.com/uploads/mall_photo/photo/2322/07255e23463d7962794abb23321c73ba.JPG",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-hijrah-walkway-madinah",
+    "image_id": 89,
+    "local_image_url": "/images/places/al-hijrah-walkway-madinah.webp",
+    "original_source_url": "https://i.ytimg.com/vi/uMGa9qj1ElY/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "al-hijrah-walkway-madinah",
+    "image_id": 90,
+    "local_image_url": "/images/places/al-hijrah-walkway-madinah-2.webp",
+    "original_source_url": "https://madinahfootsteps.com/wp-content/uploads/2026/01/screen-shot-2026-01-12-at-9.22.00-pm.png",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "bindawood-central-area-madinah",
+    "image_id": 93,
+    "local_image_url": "/images/places/bindawood-central-area-madinah.webp",
+    "original_source_url": "https://i.ytimg.com/vi/Q2oh8EFIvps/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "bindawood-central-area-madinah",
+    "image_id": 94,
+    "local_image_url": "/images/places/bindawood-central-area-madinah-2.webp",
+    "original_source_url": "https://i.ytimg.com/vi/e8HI2geV54k/maxresdefault.jpg",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "danube-al-alia-madinah",
+    "image_id": 95,
+    "local_image_url": "/images/places/danube-al-alia-madinah.webp",
+    "original_source_url": "https://nurseinksa.com/wp-content/uploads/2026/04/danube-1024x683.webp",
+    "source_name": "Web Photo"
+  },
+  {
+    "place_slug": "danube-al-alia-madinah",
+    "image_id": 96,
+    "local_image_url": "/images/places/danube-al-alia-madinah-2.webp",
+    "original_source_url": "https://static.srpcdigital.com/styles/1037xauto/public/2020/09/01/bz1-sep-bindawood-2.jpg",
+    "source_name": "Web Photo"
+  }
+]
