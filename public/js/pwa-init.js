@@ -38,6 +38,7 @@ function renderRoute() {
   } else {
     renderHome();
   }
+  updateIosTabBarState();
 }
 
 /* ================= PWA Install & Independent Service Worker ================= */
@@ -80,23 +81,48 @@ function openInstallGuideModal(platform) {
   const existing = document.getElementById('installGuideModal');
   if (existing) existing.remove();
   const isAr = currentLang === 'ar';
+
+  if (platform === 'ios') {
+    const sheet = document.createElement('div');
+    sheet.id = 'installGuideModal';
+    sheet.className = 'ios-sheet-backdrop';
+    sheet.innerHTML = `
+      <div class="ios-sheet" role="dialog" aria-modal="true" aria-label="${isAr ? 'إضافة دليل طيبة للشاشة الرئيسية' : 'Add Taibah Guide to Home Screen'}">
+        <div class="ios-sheet-handle"></div>
+        <div class="ios-sheet-head">
+          <img src="/icons/icon-192.png" alt="دليل طيبة" width="52" height="52" />
+          <div style="flex:1">
+            <h3 style="margin:0;color:#09271d;font-size:18px">${isAr ? 'تثبيت «دليل طيبة» على آيفونك' : 'Install Taibah Guide on iPhone'}</h3>
+            <div style="color:#5c6b64;font-size:13px;margin-top:2px">${isAr ? 'يعمل كتطبيق مستقل بملء الشاشة مجاناً وبدون متجر' : 'Runs fullscreen like a native iOS app — 100% free'}</div>
+          </div>
+          <button type="button" class="btn btn-soft" style="padding:6px 10px" onclick="document.getElementById('installGuideModal').remove()">✕</button>
+        </div>
+        <div class="ios-sheet-step">
+          <span class="ios-sheet-step-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>
+          </span>
+          <div style="font-size:14px;line-height:1.5;color:#1f2937">
+            <strong style="color:#09271d">${isAr ? 'الخطوة 1:' : 'Step 1:'}</strong>
+            ${isAr ? 'في متصفح <strong>Safari</strong> اضغط أيقونة <strong>المشاركة (Share)</strong> أسفل الشاشة.' : 'In <strong>Safari</strong>, tap the <strong>Share</strong> icon at the bottom.'}
+          </div>
+        </div>
+        <div class="ios-sheet-step">
+          <span class="ios-sheet-step-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+          </span>
+          <div style="font-size:14px;line-height:1.5;color:#1f2937">
+            <strong style="color:#09271d">${isAr ? 'الخطوة 2:' : 'Step 2:'}</strong>
+            ${isAr ? 'مرّر للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> ثم اضغط <strong>«إضافة»</strong>.' : 'Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.'}
+          </div>
+        </div>
+        <button type="button" class="btn btn-green" style="width:100%;margin-top:8px;padding:12px;font-size:15px" onclick="document.getElementById('installGuideModal').remove()">${isAr ? 'فهمت، سأضيفه الآن' : 'Got it'}</button>
+      </div>`;
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.remove(); });
+    document.body.appendChild(sheet);
+    return;
+  }
+
   const guides = {
-    ios: {
-      title: isAr ? 'تثبيت التطبيق على iPhone و iPad' : 'Install on iPhone & iPad',
-      steps: isAr
-        ? [
-            '1. افتح الموقع في متصفح <strong>Safari</strong>.',
-            '2. اضغط على زر <strong>المشاركة (Share) ⬆️</strong> أسفل أو أعلى الشاشة.',
-            '3. اختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong>.',
-            '4. اضغط <strong>«إضافة» (Add)</strong> ليظهر التطبيق بأيقونته المستقلة.'
-          ]
-        : [
-            '1. Open the site in <strong>Safari</strong>.',
-            '2. Tap the <strong>Share ⬆️</strong> button.',
-            '3. Select <strong>Add to Home Screen</strong>.',
-            '4. Tap <strong>Add</strong> to install as a standalone app.'
-          ],
-    },
     android: {
       title: isAr ? 'تثبيت التطبيق على Android' : 'Install on Android',
       steps: isAr
@@ -417,9 +443,105 @@ window.addEventListener('languagechange', async () => {
   }
 });
 
+/* ================= iOS Bottom Tab Bar & Auto-Install Banner ================= */
+let activeTabOverride = null;
+
+function updateIosTabFavBadge() {
+  const badge = document.getElementById('iosTabFavBadge');
+  if (!badge) return;
+  const count = getFavoritesList().length;
+  badge.textContent = count > 99 ? '99+' : String(count);
+  badge.style.display = count > 0 ? 'inline-flex' : 'none';
+}
+
+function updateIosTabBarState() {
+  const hash = location.hash || '#/';
+  let tab = 'home';
+  if (activeTabOverride === 'map' && (hash === '#/' || hash === '')) {
+    tab = 'map';
+  } else if (hash.startsWith('#/planner')) {
+    tab = 'planner';
+  } else if (hash.startsWith('#/favorites')) {
+    tab = 'favorites';
+  } else if (hash.startsWith('#/apps')) {
+    tab = 'apps';
+  } else if (hash.startsWith('#/transport')) {
+    tab = 'map';
+  } else {
+    tab = 'home';
+  }
+  activeTabOverride = null;
+  document.querySelectorAll('#iosTabBar .ios-tab').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-tab') === tab);
+  });
+  document.querySelectorAll('#mainNav [data-nav]').forEach((btn) => {
+    const key = btn.getAttribute('data-nav');
+    const isAct = (key === 'home' && (hash === '#/' || hash === ''))
+      || (key !== 'home' && hash.startsWith('#/' + key));
+    btn.classList.toggle('nav-link-active', isAct);
+  });
+  updateIosTabFavBadge();
+}
+
+function handleTabNav(target) {
+  closeMobileNav();
+  if (window.MG_NATIVE && typeof window.MG_NATIVE.hapticTap === 'function') {
+    window.MG_NATIVE.hapticTap('LIGHT');
+  }
+  if (target === 'map') {
+    activeTabOverride = 'map';
+    jumpToSection('mapSection');
+    document.querySelectorAll('#iosTabBar .ios-tab').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-tab') === 'map');
+    });
+    return;
+  }
+  activeTabOverride = null;
+  navigateTo(target);
+}
+
+function updateIosInstallBannerText() {
+  const isAr = currentLang === 'ar';
+  const titleEl = document.getElementById('iosBannerTitle');
+  const subEl = document.getElementById('iosBannerSub');
+  const btnEl = document.getElementById('iosBannerAction');
+  if (titleEl) titleEl.textContent = isAr ? 'أضف «دليل طيبة» لآيفونك' : 'Add Taibah Guide to iPhone';
+  if (subEl) subEl.textContent = isAr ? 'للتصفح بملء الشاشة كتطبيق آيفون مجاناً' : 'Fullscreen iPhone app experience — free';
+  if (btnEl) btnEl.textContent = isAr ? 'تثبيت' : 'Install';
+}
+
+function dismissIosInstallBanner() {
+  const el = document.getElementById('iosInstallBanner');
+  if (el) el.hidden = true;
+  try { localStorage.setItem('mg_ios_banner_dismiss_v1', String(Date.now())); } catch (_) {}
+}
+
+function initIosInstallBanner() {
+  const el = document.getElementById('iosInstallBanner');
+  if (!el) return;
+  if (isRunningStandalone() || (window.MG_NATIVE && window.MG_NATIVE.isNativeApp)) return;
+  if (detectInstallPlatform() !== 'ios') return;
+  try {
+    const dismissedAt = Number(localStorage.getItem('mg_ios_banner_dismiss_v1') || 0);
+    if (dismissedAt && (Date.now() - dismissedAt) < 7 * 24 * 60 * 60 * 1000) return;
+  } catch (_) {}
+  updateIosInstallBannerText();
+  setTimeout(() => {
+    if (!isRunningStandalone()) el.hidden = false;
+  }, 2200);
+}
+
+window.handleTabNav = handleTabNav;
+window.dismissIosInstallBanner = dismissIosInstallBanner;
+
 window.addEventListener('hashchange', renderRoute);
-initLanguageSystem().then(() => renderRoute());
+initLanguageSystem().then(() => {
+  renderRoute();
+  updateIosTabBarState();
+  initIosInstallBanner();
+});
 updateInstallButtonsVisibility();
+updateIosTabFavBadge();
 initFestivalAlerts();
 trackUniqueVisit();
 checkPendingAnnouncement();

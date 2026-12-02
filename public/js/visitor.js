@@ -274,6 +274,7 @@ function saveFavoritesList(list) {
   try {
     localStorage.setItem('mg_visitor_favorites_v1', JSON.stringify(Array.isArray(list) ? list : []));
   } catch (_) {}
+  if (typeof updateIosTabFavBadge === 'function') updateIosTabFavBadge();
 }
 
 function isPlaceFavorited(placeId) {

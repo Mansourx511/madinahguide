@@ -1,0 +1,63 @@
+name: Build Taibah Guide iOS Test IPA (Unsigned - Free)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-unsigned-ipa:
+    name: Build Unsigned iOS IPA for Sideloadly / AltStore
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Sync Capacitor iOS project (SPM)
+        run: npx cap sync ios
+
+      - name: Generate App Store icons, splash screens, and Info.plist
+        run: node prepare-ios-assets.js
+
+      - name: Resolve Swift Package dependencies
+        run: |
+          xcodebuild \
+            -resolvePackageDependencies \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -derivedDataPath build/DerivedData
+
+      - name: Build unsigned iOS app (.app)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package TaibahGuide-unsigned.ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/App.app build/ipa/Payload/App.app
+          cd build/ipa
+          zip -r -y ../TaibahGuide-unsigned.ipa Payload
+          ls -lh ../TaibahGuide-unsigned.ipa
+
+      - name: Upload TaibahGuide-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TaibahGuide-unsigned-ipa
+          path: build/TaibahGuide-unsigned.ipa
+          retention-days: 14

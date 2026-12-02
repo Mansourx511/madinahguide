@@ -1,0 +1,80 @@
+# Codemagic Cloud macOS Build Pipeline for دليل طيبة (Taibah Guide iOS)
+# Connect https://github.com/Mansourx511/madinahguide to https://codemagic.io
+workflows:
+  ios-taibah-guide-unsigned-test:
+    name: Taibah Guide iOS Test IPA (Free - No Apple Developer Account)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install Node dependencies
+        script: npm install --no-audit --no-fund
+      - name: Sync Capacitor iOS project (SPM)
+        script: npx cap sync ios
+      - name: Ensure App Store icons, splash screens, and Info.plist
+        script: node prepare-ios-assets.js
+      - name: Build unsigned iOS app for Sideloadly / AltStore
+        script: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+      - name: Package TaibahGuide-unsigned.ipa
+        script: |
+          mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/App.app build/ipa/Payload/App.app
+          cd build/ipa
+          zip -r -y ../TaibahGuide-unsigned.ipa Payload
+          ls -lh ../TaibahGuide-unsigned.ipa
+    artifacts:
+      - build/TaibahGuide-unsigned.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+  ios-taibah-guide-release:
+    name: Taibah Guide iOS (App Store & TestFlight)
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.taibahguide.app
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install Node dependencies
+        script: npm install --no-audit --no-fund
+      - name: Sync Capacitor iOS project (SPM)
+        script: npx cap sync ios
+      - name: Ensure App Store icons, splash screens, and Info.plist
+        script: node prepare-ios-assets.js
+      - name: Set up code signing settings on Xcode project
+        script: xcode-project use-profiles
+      - name: Increment build number
+        script: |
+          cd ios/App
+          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          agvtool new-version -all $(($LATEST_BUILD_NUMBER + 1))
+      - name: Build IPA for App Store
+        script: |
+          xcode-project build-ipa \
+            --project "ios/App/App.xcodeproj" \
+            --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false

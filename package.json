@@ -1,0 +1,23 @@
+{
+  "name": "taibah-guide",
+  "version": "1.0.0",
+  "description": "دليل طيبة — Taibah Guide (Al-Madinah Al-Munawwarah PWA & iOS App)",
+  "private": true,
+  "scripts": {
+    "build:ios": "npx cap sync ios && node prepare-ios-assets.js",
+    "deploy:firebase": "firebase deploy --only hosting --project madinah-guide-sa"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/geolocation": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  }
+}

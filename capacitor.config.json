@@ -1,0 +1,40 @@
+{
+  "appId": "com.taibahguide.app",
+  "appName": "دليل طيبة",
+  "webDir": "public",
+  "bundledWebRuntime": false,
+  "server": {
+    "iosScheme": "capacitor",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.youtube.com",
+      "*.youtube-nocookie.com",
+      "*.openstreetmap.org",
+      "routing.openstreetmap.de",
+      "api.open-meteo.com",
+      "api.aladhan.com",
+      "translate.googleapis.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true,
+    "backgroundColor": "#09271d"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1600,
+      "launchAutoHide": true,
+      "backgroundColor": "#09271d",
+      "showSpinner": false,
+      "iosSpinnerStyle": "small",
+      "splashFullScreen": true,
+      "splashImmersive": true
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#09271d"
+    }
+  }
+}

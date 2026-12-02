@@ -1409,7 +1409,24 @@ html[dir="ltr"] .hero {
   .planner-split-grid { grid-template-columns: 1fr; }
 }
 
-/* ================= Native iOS Safe Area & App Store Polish ================= */
+/* ================= Native iOS Safe Area, Lucide Icons & App Store Polish ================= */
+.lucide-ico {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.nav-link,
+.nav-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .topbar {
   padding-top: env(safe-area-inset-top, 0px);
 }
@@ -1417,15 +1434,266 @@ html[dir="ltr"] .hero {
   padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 .is-native-ios #installAppNavBtn,
+.is-native-ios .ios-install-banner,
 .is-native-ios .staff-only-link {
   display: none !important;
+}
+button, a, .place-card, .cat-card, .ios-tab {
+  -webkit-tap-highlight-color: transparent;
 }
 .is-native-ios body {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
 }
 .is-native-ios input,
 .is-native-ios textarea {
   -webkit-user-select: text;
+}
+
+/* iOS Frosted Glass Bottom Tab Bar */
+.ios-tabbar {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 920;
+  background: rgba(255, 253, 248, 0.92);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-top: 1px solid rgba(15, 61, 46, 0.13);
+  box-shadow: 0 -6px 24px rgba(9, 39, 29, 0.08);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+}
+.ios-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #5c6b64;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 4px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease, transform .12s ease;
+}
+.ios-tab:active {
+  transform: scale(0.92);
+}
+.ios-tab-ico {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 26px;
+  border-radius: 999px;
+  transition: background .18s ease;
+}
+.ios-tab-ico .lucide-ico {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.9;
+}
+.ios-tab.is-active {
+  color: #09271d;
+  font-weight: 800;
+}
+.ios-tab.is-active .ios-tab-ico {
+  background: rgba(200, 162, 75, 0.24);
+  color: #0f3d2e;
+}
+.ios-tab.is-active .ios-tab-ico .lucide-ico {
+  stroke-width: 2.3;
+}
+.ios-tab-lbl {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.15;
+}
+.ios-tab-badge {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #fffdf8;
+}
+
+/* iPhone Safari Auto-Install Floating Banner */
+.ios-install-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  z-index: 930;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #09271d, #0f3d2e);
+  color: #fff;
+  border: 1px solid rgba(200, 162, 75, 0.45);
+  box-shadow: 0 12px 30px rgba(9, 39, 29, 0.28);
+  animation: iosSlideUp .28s ease-out;
+}
+.ios-install-banner[hidden] {
+  display: none !important;
+}
+.ios-install-banner-ico {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+.ios-install-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+.ios-install-banner-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8e7b5;
+  line-height: 1.25;
+}
+.ios-install-banner-sub {
+  font-size: 11.5px;
+  color: #d1fae5;
+  line-height: 1.3;
+}
+.ios-install-banner-btn {
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+  border-radius: 10px !important;
+  flex-shrink: 0;
+}
+.ios-install-banner-close {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 13px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* iOS Bottom Sheet for 2-Step Home Screen Install */
+.ios-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 26, 18, 0.62);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: 1050;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+.ios-sheet {
+  width: 100%;
+  max-width: 520px;
+  background: #fffdf8;
+  border-radius: 24px 24px 0 0;
+  padding: 12px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.22);
+  border-top: 2px solid var(--gold);
+  animation: iosSlideUp .25s ease-out;
+}
+.ios-sheet-handle {
+  width: 42px;
+  height: 5px;
+  border-radius: 999px;
+  background: #d6cfc0;
+  margin: 0 auto 14px;
+}
+.ios-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.ios-sheet-head img {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  box-shadow: 0 4px 12px rgba(9, 39, 29, 0.18);
+}
+.ios-sheet-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f7f3e8;
+  border: 1px solid #e6dcc7;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.ios-sheet-step-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #09271d;
+  color: #e9c97b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ios-sheet-step-ico svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes iosSlideUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .ios-tabbar { display: grid; }
+  .footer {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (display-mode: standalone) {
+  .ios-tabbar { display: grid; }
+  .ios-install-banner { display: none !important; }
+  .footer {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.is-native-ios .ios-tabbar {
+  display: grid;
+}
+.is-native-ios .footer {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
 }

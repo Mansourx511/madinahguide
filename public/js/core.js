@@ -151,8 +151,13 @@ function applyDocumentLanguageState() {
   document.documentElement.lang = currentLang;
   document.documentElement.dir = MG_I18N.isRtlLang(currentLang) ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el => {
-    el.textContent = t(el.getAttribute('data-i18n'));
+    let txt = t(el.getAttribute('data-i18n'));
+    if (el.getAttribute('data-strip-emoji') === '1') {
+      txt = String(txt || '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D⊞❖➕❤️ℹ️👤🏠📍🗓️📱🚌📲]+\s*/u, '');
+    }
+    el.textContent = txt;
   });
+  if (typeof updateIosInstallBannerText === 'function') updateIosInstallBannerText();
   renderLanguageSelector();
 }
 
