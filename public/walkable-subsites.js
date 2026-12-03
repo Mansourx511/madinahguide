@@ -705,7 +705,6 @@
               ? (isAr ? '📍 داخل الموقع' : '📍 Inside Site')
               : (isAr ? `🚶 ${s.walk_min} د مشي (~${s.distance_m} م)` : `🚶 ${s.walk_min} min walk (~${s.distance_m}m)`);
             const badgeCls = s.scope === 'inside' ? 'badge-green' : 'badge-gold';
-            const walkUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.lat + ',' + s.lng)}&travelmode=walking`;
             return `
               <article class="mg-subsite-item" data-subsite-idx="${idx}">
                 <div class="mg-subsite-top">
@@ -723,9 +722,9 @@
                   <button type="button" class="btn btn-green" style="padding:5px 10px;font-size:12px" onclick="MG_SUBSITES.focusSubsiteOnMap(${idx})">
                     🗺️ ${escHtml(isAr ? 'على الخريطة' : 'Show on Map')}
                   </button>
-                  <a class="btn btn-soft" style="padding:5px 10px;font-size:12px" href="${escHtml(walkUrl)}" target="_blank" rel="noopener">
-                    🚶 ${escHtml(isAr ? 'اتجاهات المشي ↗' : 'Walk Directions ↗')}
-                  </a>
+                  <button type="button" class="btn btn-gold" style="padding:5px 10px;font-size:12px" onclick="MG_SUBSITES.routeToSubsiteOnMap(${idx})">
+                    🚶 ${escHtml(isAr ? 'ارسم مسار المشي' : 'Draw Walk Route')}
+                  </button>
                   ${s.linked_slug ? `<a class="btn btn-soft" style="padding:5px 10px;font-size:12px" href="#/place/${escHtml(s.linked_slug)}">📖 ${escHtml(isAr ? 'صفحة المعلم' : 'Full Page')}</a>` : ''}
                 </div>
               </article>
@@ -738,9 +737,11 @@
 
   let activeMap = null;
   let activeLayer = null;
+  let activeWalkLayer = null;
   let activeMarkers = [];
   let activeList = [];
   let activePlaceRef = null;
+  let activeLang = 'ar';
 
   function renderSubsitesOnLeafletMap(map, place, lang) {
     if (!map || typeof L === 'undefined') return;
@@ -748,16 +749,22 @@
       try { map.removeLayer(activeLayer); } catch (_) {}
       activeLayer = null;
     }
+    if (activeWalkLayer) {
+      try { map.removeLayer(activeWalkLayer); } catch (_) {}
+      activeWalkLayer = null;
+    }
     activeMarkers = [];
     activeMap = map;
     activePlaceRef = place;
+    activeLang = lang || 'ar';
     const list = getSubsitesForPlace(place);
     activeList = list;
     if (!list.length) return;
 
-    const isAr = (lang || 'ar') === 'ar';
+    const isAr = activeLang === 'ar';
     const loc = (arVal, enVal) => isAr ? (arVal || enVal || '') : (enVal || arVal || '');
     activeLayer = L.layerGroup().addTo(map);
+    activeWalkLayer = L.layerGroup().addTo(map);
 
     list.forEach((s, idx) => {
       const num = idx + 1;
@@ -774,14 +781,13 @@
       const badge = s.scope === 'inside'
         ? (isAr ? '📍 داخل الموقع' : '📍 Inside Site')
         : (isAr ? `🚶 ${s.walk_min} د مشي (~${s.distance_m} م)` : `🚶 ${s.walk_min} min walk (~${s.distance_m}m)`);
-      const walkUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.lat + ',' + s.lng)}&travelmode=walking`;
       const popupHtml = `
         <div style="min-width:200px;max-width:260px;font-family:Tajawal,sans-serif;direction:${isAr ? 'rtl' : 'ltr'};text-align:${isAr ? 'right' : 'left'}">
           <div style="font-size:11px;font-weight:800;color:${bg};margin-bottom:3px">#${num} · ${escHtml(badge)}</div>
           <div style="font-weight:800;font-size:14px;color:#0f3d2e;margin-bottom:4px">${escHtml(title)}</div>
           <div style="font-size:12.5px;color:#374151;line-height:1.5;margin-bottom:8px">${escHtml(desc)}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <a href="${escHtml(walkUrl)}" target="_blank" rel="noopener" style="font-size:11.5px;font-weight:700;color:#0f3d2e;text-decoration:underline">🚶 ${escHtml(isAr ? 'اتجاهات المشي ↗' : 'Walking Directions ↗')}</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button type="button" onclick="MG_SUBSITES.routeToSubsiteOnMap(${idx})" style="border:none;background:#0f3d2e;color:#fff;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:Tajawal,sans-serif">🚶 ${escHtml(isAr ? 'ارسم مسار المشي' : 'Draw Walk Route')}</button>
             ${s.linked_slug ? `<a href="#/place/${escHtml(s.linked_slug)}" style="font-size:11.5px;font-weight:700;color:#7c3aed;text-decoration:underline">📖 ${escHtml(isAr ? 'صفحة المعلم' : 'Open Page')}</a>` : ''}
           </div>
         </div>
@@ -789,6 +795,167 @@
       const marker = L.marker([s.lat, s.lng], { icon, zIndexOffset: 500 }).addTo(activeLayer).bindPopup(popupHtml);
       activeMarkers.push(marker);
     });
+  }
+
+  async function routeToSubsiteOnMap(idx) {
+    const item = activeList[idx];
+    const marker = activeMarkers[idx];
+    if (!item || !activeMap || !activePlaceRef) return;
+    const mapEl = document.getElementById('placeMiniMap');
+    if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (activeWalkLayer) activeWalkLayer.clearLayers();
+
+    const startLat = Number(activePlaceRef.latitude);
+    const startLng = Number(activePlaceRef.longitude);
+    const endLat = Number(item.lat);
+    const endLng = Number(item.lng);
+    let pts = [[startLat, startLng], [endLat, endLng]];
+    let distM = item.distance_m || 120;
+    let walkMin = item.walk_min || 2;
+
+    try {
+      const coords = `${startLng.toFixed(6)},${startLat.toFixed(6)};${endLng.toFixed(6)},${endLat.toFixed(6)}`;
+      const r = await fetch(`/api/route-geometry?profile=foot&coords=${encodeURIComponent(coords)}`);
+      const d = await r.json().catch(() => null);
+      if (r.ok && d && d.ok && Array.isArray(d.points) && d.points.length >= 2) {
+        pts = d.points;
+        if (d.distance_m > 0) {
+          distM = Math.round(d.distance_m);
+          walkMin = Math.max(1, Math.round(distM / 75));
+        }
+      }
+    } catch (_) {}
+
+    if (activeWalkLayer && typeof L !== 'undefined') {
+      L.polyline(pts, {
+        color: '#7c3aed',
+        weight: 5,
+        opacity: 0.92,
+        dashArray: '8 6',
+      }).addTo(activeWalkLayer);
+      try {
+        activeMap.fitBounds(pts, { padding: [44, 44], maxZoom: 17 });
+      } catch (_) {}
+    }
+
+    const isAr = activeLang === 'ar';
+    const title = isAr ? (item.name_ar || item.name_en) : (item.name_en || item.name_ar);
+    const statusEl = document.getElementById('placeOriginStatus');
+    if (statusEl) {
+      statusEl.textContent = isAr
+        ? `🚶 مسار المشي داخل الخريطة إلى «${title}»: ~${distM} م (${walkMin} د مشي)`
+        : `🚶 In-app walking route to "${title}": ~${distM}m (${walkMin} min walk)`;
+    }
+    if (marker) {
+      setTimeout(() => { try { marker.openPopup(); } catch (_) {} }, 350);
+    }
+  }
+
+  function parseCoordsFromUrl(urlStr) {
+    const s = String(urlStr || '');
+    const m = s.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+    if (m) return { lat: Number(m[1]), lng: Number(m[2]) };
+    return null;
+  }
+
+  let modalMapInst = null;
+  async function openInAppMap(opts = {}) {
+    const isAr = (global.currentLang || 'ar') === 'ar';
+    const existing = document.getElementById('mgInAppMapModal');
+    if (existing) existing.remove();
+    if (modalMapInst) { try { modalMapInst.remove(); } catch (_) {} modalMapInst = null; }
+
+    let lat = opts.lat != null && opts.lat !== '' ? Number(opts.lat) : null;
+    let lng = opts.lng != null && opts.lng !== '' ? Number(opts.lng) : null;
+    if ((lat == null || Number.isNaN(lat) || lng == null || Number.isNaN(lng)) && opts.mapsUrl) {
+      const parsed = parseCoordsFromUrl(opts.mapsUrl);
+      if (parsed) { lat = parsed.lat; lng = parsed.lng; }
+    }
+    if (lat == null || Number.isNaN(lat) || lng == null || Number.isNaN(lng)) {
+      lat = 24.4672;
+      lng = 39.6112;
+    }
+
+    const title = opts.title || (isAr ? 'الموقع على خريطة دليل طيبة' : 'Location on Taibah Guide Map');
+    const subtitle = opts.subtitle || '';
+    const modal = document.createElement('div');
+    modal.id = 'mgInAppMapModal';
+    modal.className = 'modal-backdrop';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(9,39,29,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px';
+    modal.innerHTML = `
+      <div class="card" style="max-width:740px;width:100%;max-height:90vh;overflow:auto;padding:16px;margin:0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px">
+          <div>
+            <h3 style="margin:0 0 3px;color:#0f3d2e">🗺️ ${escHtml(title)}</h3>
+            ${subtitle ? `<div style="font-size:12.5px;color:#6b7280">${escHtml(subtitle)}</div>` : ''}
+          </div>
+          <button type="button" class="btn btn-soft" onclick="document.getElementById('mgInAppMapModal').remove()">✕</button>
+        </div>
+        <div id="mgInAppMapCanvas" style="height:360px;width:100%;border-radius:12px;border:1px solid #d1d5db;background:#f3f4f6"></div>
+        <div id="mgInAppMapInfo" style="margin-top:10px;font-size:13px;color:#0f3d2e;font-weight:700">
+          📍 ${escHtml(isAr ? 'جاري رسم المسار داخل التطبيق...' : 'Plotting in-app route...')}
+        </div>
+      </div>
+    `;
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+    document.body.appendChild(modal);
+
+    if (typeof global.ensureLeafletLoaded === 'function') {
+      await global.ensureLeafletLoaded();
+    }
+    if (typeof L === 'undefined' || !document.getElementById('mgInAppMapCanvas')) return;
+
+    modalMapInst = L.map('mgInAppMapCanvas').setView([lat, lng], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+    }).addTo(modalMapInst);
+
+    const destMarker = L.marker([lat, lng]).addTo(modalMapInst).bindPopup(`<b>${escHtml(title)}</b>`).openPopup();
+    const origin = (global.__mgVisitorOrigin && !global.__mgVisitorOrigin.outsideMadinah)
+      ? global.__mgVisitorOrigin
+      : { lat: 24.4672, lng: 39.6112, label_ar: 'المسجد النبوي الشريف', label_en: 'Al-Masjid an-Nabawi' };
+
+    const dKm = Math.hypot((lat - origin.lat) * 111, (lng - origin.lng) * 101);
+    const infoEl = document.getElementById('mgInAppMapInfo');
+    if (dKm < 0.05) {
+      if (infoEl) infoEl.textContent = isAr ? `📍 الإحداثيات: ${lat.toFixed(4)}, ${lng.toFixed(4)}` : `📍 Coordinates: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      return;
+    }
+
+    const profile = dKm <= 1.4 ? 'foot' : 'driving';
+    let pts = [[origin.lat, origin.lng], [lat, lng]];
+    let distText = `${dKm.toFixed(1)} ${isAr ? 'كم' : 'km'}`;
+    let durMin = Math.max(2, Math.round(profile === 'foot' ? dKm * 13 : dKm * 2.5));
+    try {
+      const coords = `${origin.lng.toFixed(6)},${origin.lat.toFixed(6)};${lng.toFixed(6)},${lat.toFixed(6)}`;
+      const r = await fetch(`/api/route-geometry?profile=${profile}&coords=${encodeURIComponent(coords)}`);
+      const d = await r.json().catch(() => null);
+      if (r.ok && d && d.ok && Array.isArray(d.points) && d.points.length >= 2) {
+        pts = d.points;
+        distText = d.distance_m >= 1000
+          ? `${(d.distance_m / 1000).toFixed(1)} ${isAr ? 'كم' : 'km'}`
+          : `${Math.round(d.distance_m)} ${isAr ? 'م' : 'm'}`;
+        durMin = Math.max(1, Math.round((d.duration_s || 120) / 60));
+      }
+    } catch (_) {}
+
+    L.circleMarker([origin.lat, origin.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#2563eb', fillOpacity: 1 })
+      .addTo(modalMapInst)
+      .bindPopup(escHtml(isAr ? (origin.label_ar || 'نقطة الانطلاق') : (origin.label_en || 'Start')));
+    L.polyline(pts, {
+      color: profile === 'foot' ? '#7c3aed' : '#0f766e',
+      weight: 5,
+      opacity: 0.9,
+      dashArray: profile === 'foot' ? '8 6' : null,
+    }).addTo(modalMapInst);
+    try { modalMapInst.fitBounds(pts, { padding: [36, 36], maxZoom: 16 }); } catch (_) {}
+    if (infoEl) {
+      const modeLbl = profile === 'foot' ? (isAr ? '🚶 مشياً' : '🚶 Walking') : (isAr ? '🚗 بالسيارة' : '🚗 Driving');
+      infoEl.textContent = isAr
+        ? `${modeLbl} من ${origin.label_ar || 'المسجد النبوي'}: ${distText} (حوالي ${durMin} دقيقة) — داخل التطبيق`
+        : `${modeLbl} from ${origin.label_en || 'Al-Masjid an-Nabawi'}: ${distText} (~${durMin} min) — In-App`;
+    }
+    setTimeout(() => { try { destMarker.openPopup(); } catch (_) {} }, 250);
   }
 
   function focusSubsiteOnMap(idx) {
@@ -826,6 +993,8 @@
     renderSubsitesSectionHtml,
     renderSubsitesOnLeafletMap,
     focusSubsiteOnMap,
+    routeToSubsiteOnMap,
     fitAllOnMap,
+    openInAppMap,
   };
 })(window);

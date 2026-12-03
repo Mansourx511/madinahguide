@@ -446,7 +446,7 @@
                   `).join('')}
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-                  ${gmapsMultiUrl ? `<a class="btn btn-green" href="${esc(gmapsMultiUrl)}" target="_blank" rel="noopener">🧭 ${isAr ? 'فتح المسار الكامل في Google Maps ↗' : 'Open Full Route in Google Maps ↗'}</a>` : ''}
+                  ${coordsList.length ? `<button type="button" class="btn btn-green" onclick="document.getElementById('plannerMap')&&document.getElementById('plannerMap').scrollIntoView({behavior:'smooth',block:'center'})">🗺️ ${isAr ? 'عرض المسار الكامل على الخريطة' : 'Show Full Route on Map'}</button>` : ''}
                   <button type="button" class="btn btn-gold" onclick="MG_PLANNER.exportDayIcs()">📅 ${isAr ? 'حفظ في التقويم (.ics)' : 'Export Calendar (.ics)'}</button>
                   <button type="button" class="btn btn-soft" onclick="MG_PLANNER.clearDay()">🗑️ ${isAr ? 'مسح اليوم' : 'Clear Day'}</button>
                 </div>
@@ -622,7 +622,7 @@
                         ${orderedStops.map((s, idx) => `
                           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px">
                             <span><b>${idx + 1}.</b> ${esc(isAr ? s.name_ar : s.name_en)} ${s.interchange ? `<span class="badge badge-gold" style="font-size:10px">${isAr ? 'نقطة تبديل' : 'Hub'}</span>` : ''}</span>
-                            <a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:#0369a1;font-weight:700">📍</a>
+                            <button type="button" onclick="event.stopPropagation();MG_SUBSITES&&MG_SUBSITES.openInAppMap({title:${JSON.stringify(isAr ? s.name_ar : s.name_en)},lat:${s.lat},lng:${s.lng}})" style="border:none;background:transparent;color:#0369a1;font-weight:700;cursor:pointer">📍</button>
                           </div>
                         `).join('')}
                       </div>
@@ -682,7 +682,7 @@
               <div style="font-size:11px;font-weight:800;color:${esc(r.color)}">${esc(r.code)} · ${esc(isAr ? r.name_ar : r.name_en)}</div>
               <div style="font-weight:900;font-size:14px;color:#09271d;margin:4px 0">${esc(isAr ? s.name_ar : s.name_en)}</div>
               ${s.interchange ? `<div style="font-size:11.5px;color:#b45309;font-weight:700;margin-bottom:6px">⇄ ${isAr ? 'نقطة تبديل رئيسية' : 'Major Interchange Hub'}</div>` : ''}
-              <a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener" style="display:inline-block;background:#0f3d2e;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700">🧭 ${isAr ? 'الاتجاهات' : 'Directions'} ↗</a>
+              <button type="button" onclick="MG_SUBSITES&&MG_SUBSITES.openInAppMap({title:${JSON.stringify(isAr ? s.name_ar : s.name_en)},lat:${s.lat},lng:${s.lng}})" style="border:none;display:inline-block;background:#0f3d2e;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🧭 ${isAr ? 'رسم المسار داخل التطبيق' : 'In-App Route'}</button>
             </div>
           `);
         });

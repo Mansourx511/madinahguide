@@ -59,7 +59,7 @@ async function renderVisitorPlacesPage() {
                 ${vp.working_hours ? `<div>🕒 ${esc(vp.working_hours)}</div>` : ''}
                 ${vp.pricing_info ? `<div>💵 ${esc(vp.pricing_info)}</div>` : ''}
                 ${vp.phone ? `<div>📞 ${esc(vp.phone)}</div>` : ''}
-                ${vp.google_maps_url ? `<a class="btn btn-soft" style="margin-top:4px;text-align:center" href="${esc(vp.google_maps_url)}" target="_blank" rel="noopener">📍 Google Maps ↗</a>` : ''}
+                ${vp.google_maps_url ? `<button type="button" class="btn btn-soft" style="margin-top:4px;text-align:center" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMap({title:${JSON.stringify(vp.place_name || '')},subtitle:${JSON.stringify(vp.district || '')},mapsUrl:${JSON.stringify(vp.google_maps_url || '')}})">🗺️ ${isAr ? 'عرض على الخريطة داخل التطبيق' : 'View on In-App Map'}</button>` : ''}
               </div>
             </article>
           `).join('')}

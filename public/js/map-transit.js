@@ -55,7 +55,7 @@ function renderMapMarkers(map, places) {
         <div style="font-size:12px;color:#4b5563;margin-bottom:9px">📍 ${esc(p.area || p.address_ar || 'المدينة المنورة')}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <a href="#/place/${esc(p.slug)}" style="flex:1;text-align:center;background:#0f3d2e;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800">${t('detailsBtn')}</a>
-          <a href="${esc(gmaps)}" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#c9a227;color:#09271d;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800">${t('directions')} ↗</a>
+          <a href="#/place/${esc(p.slug)}" style="flex:1;text-align:center;background:#c9a227;color:#09271d;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800">🧭 ${currentLang === 'ar' ? 'المسار والاتجاهات' : 'In-App Route'}</a>
         </div>
       </div>
     `);
@@ -109,7 +109,7 @@ function initMap(places, containerId, center = [24.4672, 39.6112], zoom = 13) {
           <div style="font-size:12px;color:#6b7280;margin-bottom:8px">${esc(p.area || '')}</div>
           <div style="display:flex;gap:6px">
             <a href="#/place/${esc(p.slug)}" style="background:#0f3d2e;color:#fff;padding:4px 8px;border-radius:6px;font-size:12px">${t('detailsBtn')}</a>
-            <a href="${esc(gmaps)}" target="_blank" rel="noopener" style="background:#c9a227;color:#09271d;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700">${t('directions')}</a>
+            <a href="#/place/${esc(p.slug)}" style="background:#c9a227;color:#09271d;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700">🧭 ${currentLang === 'ar' ? 'المسار' : 'Route'}</a>
           </div>
         </div>
       `);
@@ -736,7 +736,7 @@ function renderPlaceTransitGuideCard(place, origin, plan, effectiveMode = 'trans
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
           ${modeSwitcherHtml}
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <a class="btn btn-gold" style="padding:5px 12px;font-size:12px" href="${esc(gmapsWalkUrl)}" target="_blank" rel="noopener">🚶 ${esc(isAr ? 'مسار المشي في Google Maps ↗' : 'Walking Route in Google Maps ↗')}</a>
+            <button type="button" class="btn btn-gold" style="padding:5px 12px;font-size:12px" onclick="document.getElementById('placeMiniMap')&&document.getElementById('placeMiniMap').scrollIntoView({behavior:'smooth',block:'center'})">🗺️ ${esc(isAr ? 'عرض مسار المشي على الخريطة' : 'Show Walking Route on Map')}</button>
             <a class="btn btn-soft" style="padding:5px 10px;font-size:12px" href="#/transport">🗺️ ${esc(isAr ? 'خارطة الحافلات' : 'Bus Network')}</a>
           </div>
         </div>
@@ -879,7 +879,7 @@ function renderPlaceTransitGuideCard(place, origin, plan, effectiveMode = 'trans
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         ${modeSwitcherHtml}
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <a class="btn btn-gold" style="padding:5px 12px;font-size:12px" href="${esc(gmapsTransitUrl)}" target="_blank" rel="noopener">🧭 ${esc(isAr ? 'مسار النقل العام في Google Maps ↗' : 'Transit Route in Google Maps ↗')}</a>
+          <button type="button" class="btn btn-gold" style="padding:5px 12px;font-size:12px" onclick="document.getElementById('placeMiniMap')&&document.getElementById('placeMiniMap').scrollIntoView({behavior:'smooth',block:'center'})">🗺️ ${esc(isAr ? 'عرض مسار النقل على الخريطة' : 'Show Transit Route on Map')}</button>
           <a class="btn btn-soft" style="padding:5px 10px;font-size:12px" href="#/transport">🗺️ ${esc(isAr ? 'خارطة الحافلات الكاملة' : 'Full Bus Network')}</a>
         </div>
       </div>

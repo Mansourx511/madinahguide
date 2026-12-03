@@ -151,7 +151,7 @@ async function renderPlaceDetail(slug) {
             <div><span>${esc(addressText)}</span>${p.area ? ` (<span>${esc(MG_I18N.translateAreaName(p.area, currentLang))}</span>)` : ''}</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <a class="btn btn-soft" href="${esc(gmapsDirectionsUrl)}" target="_blank" rel="noopener">${p.google_maps_url || (p.latitude != null && p.longitude != null) ? (isAr ? '📍 فتح الموقع على الخريطة ↗' : '📍 Open on Map ↗') : (isAr ? '🔍 البحث عن الموقع في خرائط Google ↗' : '🔍 Find on Google Maps ↗')}</a>
+            ${p.latitude != null && p.longitude != null ? `<button type="button" class="btn btn-green" onclick="document.getElementById('placeMiniMap')&&document.getElementById('placeMiniMap').scrollIntoView({behavior:'smooth',block:'center'})">🗺️ ${isAr ? 'عرض الموقع والمسار داخل الخريطة' : 'Show Location & Route on Map'}</button>` : ''}
             ${p.booking_url ? `<a class="btn btn-green" href="${esc(p.booking_url)}" target="_blank" rel="noopener">📅 ${isAr ? 'رابط الحجز ↗' : 'Book Now ↗'}</a>` : ''}
             ${p.menu_url ? `<a class="btn btn-green" href="${esc(p.menu_url)}" target="_blank" rel="noopener">🍽️ ${isAr ? 'عرض المنيو ↗' : 'View Menu ↗'}</a>` : ''}
             ${p.website_url ? `<a class="btn btn-soft" href="${esc(p.website_url)}" target="_blank" rel="noopener">${isAr ? 'الموقع الرسمي ↗' : 'Official Website ↗'}</a>` : ''}
@@ -279,10 +279,7 @@ function buildYouTubeExperienceBlock(videos, searchUrl, containerKey) {
   const list = (Array.isArray(videos) ? videos : []).filter(v => v && v.platform !== 'tiktok' && v.platform !== 'shorts' && !v.is_short);
   if (!list.length) {
     return `
-      <p style="margin:8px 0 12px;color:#4b5563;font-size:14px">${esc(isAr ? 'لم يتم العثور على فيديو محفوظ لهذا العنصر بعد، يمكنك التصفح مباشرة:' : 'No saved video yet. Browse directly:')}</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${searchUrl ? `<a class="btn btn-green" href="${esc(searchUrl)}" target="_blank" rel="noopener">🔎 ${esc(isAr ? 'البحث في يوتيوب ↗' : 'Search on YouTube ↗')}</a>` : ''}
-      </div>
+      <p style="margin:8px 0 4px;color:#4b5563;font-size:14px">${esc(isAr ? 'لا يوجد فيديو محفوظ لهذا المعلم حالياً — يتم تشغيل جميع الفيديوهات داخل التطبيق مباشرة فور إضافتها.' : 'No saved video for this place yet — all videos play directly inside the app.')}</p>
     `;
   }
 
@@ -318,17 +315,18 @@ function renderSingleYouTubeCardHtml(v, list, searchUrl, containerKey, activeIdx
     </div>
   ` : '';
   const playerBoxStyle = 'position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#091f17;margin-bottom:10px';
-  const watchLabel = isAr ? 'مشاهدة على يوتيوب ↗' : 'Watch on YouTube ↗';
+  const iframeId = `${containerKey}_iframe_${activeIdx}`;
+  const inAppEmbedUrl = (v.embed_url || '') + ((v.embed_url || '').includes('?') ? '&' : '?') + 'playsinline=1&modestbranding=1&fs=1';
   return `
     ${chipsHtml}
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${nativeBadge}</div>
-      <span style="font-size:12px;color:#4b5563">${esc(isAr ? `الترجمة الفورية (CC): ${currentLang}` : `YouTube Captions (CC): ${currentLang}`)}</span>
+      <span style="font-size:12px;color:#4b5563">${esc(isAr ? `تشغيل داخل التطبيق · الترجمة (CC): ${currentLang}` : `In-App Player · Captions (CC): ${currentLang}`)}</span>
     </div>
     <div style="${playerBoxStyle}">
-      <iframe src="${esc(v.embed_url)}" title="${esc(title)}"
+      <iframe id="${esc(iframeId)}" src="${esc(inAppEmbedUrl)}" title="${esc(title)}"
               style="position:absolute;inset:0;width:100%;height:100%;border:0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowfullscreen loading="lazy"></iframe>
     </div>
     <h4 style="margin:0 0 6px;font-size:16px">${esc(title)}</h4>
@@ -337,8 +335,7 @@ function renderSingleYouTubeCardHtml(v, list, searchUrl, containerKey, activeIdx
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <span style="font-size:12.5px;color:#6b7280">${v.channel ? `📺 ${esc(v.channel)}` : ''} ${v.duration ? `· ⏱️ ${esc(v.duration)}` : ''}</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="btn btn-soft" style="font-size:12.5px" href="${esc(v.youtube_url)}" target="_blank" rel="noopener">▶️ ${esc(watchLabel)}</a>
-        ${searchUrl ? `<a class="btn btn-soft" style="font-size:12.5px" href="${esc(searchUrl)}" target="_blank" rel="noopener">🔎 ${esc(isAr ? 'المزيد في يوتيوب ↗' : 'More on YouTube ↗')}</a>` : ''}
+        <button type="button" class="btn btn-soft" style="font-size:12.5px" onclick="(function(){var el=document.getElementById('${esc(iframeId)}');if(el&&el.requestFullscreen)el.requestFullscreen();else if(el&&el.webkitRequestFullscreen)el.webkitRequestFullscreen();})()">⛶ ${esc(isAr ? 'ملء الشاشة داخل التطبيق' : 'Fullscreen In-App')}</button>
       </div>
     </div>
   `;
