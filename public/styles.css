@@ -1697,3 +1697,104 @@ button, a, .place-card, .cat-card, .ios-tab {
 .is-native-ios .footer {
   padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
 }
+
+
+/* ---- Walkable Inner & Nearby Sub-Sites ---- */
+.mg-subsites-card {
+  border: 1.5px solid #d1fae5;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fdfb 100%);
+}
+.mg-subsites-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mg-subsites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.mg-subsite-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 13px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.mg-subsite-item:hover {
+  border-color: #10b981;
+  box-shadow: 0 6px 18px rgba(15, 61, 46, 0.08);
+}
+.mg-subsite-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.mg-subsite-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #0f3d2e;
+  color: #fde68a;
+  font-weight: 900;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 61, 46, 0.25);
+}
+.mg-subsite-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f3d2e;
+  line-height: 1.35;
+}
+.mg-subsite-desc {
+  margin: 0;
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.65;
+  flex: 1;
+}
+.mg-subsite-tip {
+  font-size: 12px;
+  color: #78350f;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 6px 8px;
+  line-height: 1.5;
+}
+.mg-subsite-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px dashed #e5e7eb;
+}
+.mg-subsite-pin-wrap {
+  background: transparent;
+  border: none;
+}
+.mg-subsite-pin {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 900;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  font-family: Tajawal, sans-serif;
+}

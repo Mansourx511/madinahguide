@@ -140,6 +140,9 @@ async function renderPlaceDetail(slug) {
         </div>
       </div>
 
+      <!-- 2.5 Walkable Inner & Nearby Sub-Sites -->
+      ${window.MG_SUBSITES ? window.MG_SUBSITES.renderSubsitesSectionHtml(p, currentLang) : ''}
+
       <!-- 3. Address & Map -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
@@ -175,6 +178,7 @@ async function renderPlaceDetail(slug) {
             <span><i style="border-top:3px dashed #2563eb;background:transparent;height:0;width:16px;border-radius:0"></i> ${esc(isAr ? 'مشي للمحطة' : 'Walk to stop')}</span>
             <span><i style="background:#0f766e;height:4px;width:16px;border-radius:2px"></i> ${esc(isAr ? 'مسار النقل العام' : 'Public Bus Route')}</span>
             <span><i style="background:#d97706"></i> ${esc(isAr ? 'محطة تغيير الباص' : 'Bus Transfer')}</span>
+            ${(window.MG_SUBSITES && window.MG_SUBSITES.getSubsitesForPlace(p).length) ? `<span><i style="background:#7c3aed"></i> ${esc(isAr ? 'معالم داخلية / مجاورة (مشي)' : 'Walkable Sub-sites')}</span>` : ''}
             <span style="margin-inline-start:auto;color:#6b7280">💡 ${esc(isAr ? 'انقر على أي نقطة في الخريطة لتغيير موقع الانطلاق' : 'Click anywhere on the map to move your start point')}</span>
           </div>
           <div id="placeTransitGuide" style="margin-top:12px"></div>

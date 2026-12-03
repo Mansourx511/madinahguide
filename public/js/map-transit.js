@@ -261,6 +261,9 @@ function initPlaceTransitMap(place) {
     attribution: '&copy; OpenStreetMap',
   }).addTo(placeMap);
   placeRouteLayer = L.layerGroup().addTo(placeMap);
+  if (window.MG_SUBSITES && window.MG_SUBSITES.renderSubsitesOnLeafletMap) {
+    window.MG_SUBSITES.renderSubsitesOnLeafletMap(placeMap, place, currentLang);
+  }
 
   placeMap.on('click', (ev) => {
     if (!ev || !ev.latlng || !activePlaceForRoute) return;

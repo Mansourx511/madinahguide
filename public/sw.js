@@ -1,5 +1,5 @@
 /* Madinah Guide Independent PWA Service Worker */
-const CACHE_VERSION = 'mg-pwa-fb-v20';
+const CACHE_VERSION = 'mg-pwa-fb-v21';
 const CORE_ASSETS = [
   '/',
   '/styles.css?v=18',
