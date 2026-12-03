@@ -1,0 +1,73 @@
+name: Build Taibah Guide iOS Simulator (Appetize.io)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-ios-simulator-appetize.yml'
+
+jobs:
+  build-ios-simulator:
+    name: Build iOS Simulator App (.zip for Appetize.io)
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Sync Capacitor iOS project (SPM)
+        run: npx cap sync ios
+
+      - name: Generate App Store icons, splash screens, and Info.plist
+        run: node prepare-ios-assets.js
+
+      - name: Resolve Swift Package dependencies
+        run: |
+          xcodebuild \
+            -resolvePackageDependencies \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -derivedDataPath build/DerivedData
+
+      - name: Build iOS Simulator app (App.app)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Verify simulator build and package Appetize.io ZIP
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphonesimulator/App.app"
+          test -d "$APP_PATH"
+          lipo -info "$APP_PATH/App"
+          /usr/libexec/PlistBuddy -c "Print :DTPlatformName" "$APP_PATH/Info.plist"
+          mkdir -p build/appetize
+          cd build/DerivedData/Build/Products/Release-iphonesimulator
+          zip -r -y "$GITHUB_WORKSPACE/build/appetize/TaibahGuide-simulator-appetize.zip" App.app
+          ls -lh "$GITHUB_WORKSPACE/build/appetize/TaibahGuide-simulator-appetize.zip"
+
+      - name: Upload TaibahGuide-simulator-appetize.zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TaibahGuide-simulator-appetize
+          path: build/appetize/TaibahGuide-simulator-appetize.zip
+          retention-days: 14
