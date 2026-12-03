@@ -43,10 +43,10 @@
 - **أدوات المحاكاة المثبّتة:**
   - `android` CLI: `C:\Users\ابو عبيد\AppData\AndroidCLI\android.exe` + SDK على `D:\Android\Sdk`.
   - محاكي **BlueStacks 5.22** الخفيف: `D:\BlueStacksInstaller.exe`.
-- **نسخ تطبيقات الجوال الجاهزة حالياً (مبنية على `v20` — تحتاج إعادة بناء بعد `v23`):**
-  - أندرويد: `d:\Projects\madinahguide\build\TaibahGuide-android.apk` (22.69 MB)
-  - آيفون: `d:\Projects\madinahguide\build\TaibahGuide-unsigned.ipa` (9.12 MB)
-  - محاكي آيفون (Appetize): `d:\Projects\madinahguide\build\TaibahGuide-simulator-appetize.zip` (9.64 MB)
+- **نسخ تطبيقات الجوال الجاهزة حالياً:**
+  - أندرويد (**`v23` / `v2.3.0` — متوافق مع Android 6.0+ / API 23+ ومحاكيات BlueStacks Nougat32 / Pie64**): `d:\Projects\madinahguide\build\TaibahGuide-android.apk` (13.14 MB، توقيع v1+v2)
+  - آيفون (مبنية على `v20` — يمكن إعادة بنائها على `v23` عند الطلب): `d:\Projects\madinahguide\build\TaibahGuide-unsigned.ipa` (9.12 MB)
+  - محاكي آيفون (Appetize، مبنية على `v20`): `d:\Projects\madinahguide\build\TaibahGuide-simulator-appetize.zip` (9.64 MB)
 
 ---
 
@@ -54,10 +54,14 @@
 
 - **`v20` (مكتمل ومنشور):** ربط Firebase Auth + Cloud Firestore المباشر (`firebase-api-shim.js` + `admin.js?v=5`)، اعتماد الأماكن والتقييمات من `/admin.html`، بناء `.ipa` و`.apk` وAppetize `.zip`.
 - **`v21` (مكتمل ومنشور):** إنشاء `public/walkable-subsites.js` بـ **49 معلماً تاريخياً داخلياً ومجاوراً يُزار مشياً** ضمن 10 مجمعات رئيسية (المسجد النبوي: الروضة، الحجرة النبوية، المكتبة، أهل الصفة، البقيع، السيرة، الغمامة، سقيفة بني ساعدة؛ مسجد قباء: بئر أريس، دار كلثوم بن الهدم، بستان المستظل وبئر عذق، مسجد الجمعة، جادة قباء، بئر غرس؛ جبل أحد؛ المساجد السبعة؛ جادة قباء؛ محطة الحجاز؛ القبلتين؛ الغمامة؛ الساحات؛ سوق التمور).
-- **`v22` (النسخة الحية الحالية — منشورة على Firebase وGitHub `c63e467`):**
-  - إزالة جميع الروابط الخارجية لخرائط قوقل ويوتيوب (`EXTERNAL_LINK_LEAKS=0` محلياً وعلى النسخة الحية).
-  - إضافة نافذة الخريطة الموحّدة داخل التطبيق (`MG_SUBSITES.openInAppMap`) ورسم مسار المشي المباشر للمعالم الداخلية (`MG_SUBSITES.routeToSubsiteOnMap`).
-  - تشغيل يوتيوب مدمجاً داخل التطبيق مع زر ملء الشاشة.
+- **`v22` (مكتمل):** إزالة جميع الروابط الخارجية لخرائط قوقل ويوتيوب، نافذة الخريطة الموحّدة داخل التطبيق (`MG_SUBSITES.openInAppMap`)، وتشغيل يوتيوب مدمجاً داخل التطبيق.
+- **`v23` (النسخة الحية الحالية — منشورة على Firebase `madinah-guide-sa` وGitHub `f102a9c` ومبنية داخل `TaibahGuide-android.apk`):**
+  - تصحيح جميع الـ **19 موقعاً وحيّاً وإحداثية** (المستشفيات الستة الكبرى + منتزه البيضاء + العالية مول + الدانوب + دار المدينة + حديقة الملك فهد + لو ميريديان + بستان المستظل + محطة قطار الحرمين + بئر عثمان + محطة الحجاز + بئر غرس + مسجد الغمامة + مسجد الإجابة + الراشد مول + توضيح سوق التمور القديم بالعنبرية مقابل سوق مدينة الغذاء الجديد + 5 محطات حافلات في `transport-data.js`).
+  - إصلاح عطل زر الخريطة (`SyntaxError`) في `#/health` و`#/transport` و`#/festivals` و`#/visitor-places` وبطاقات الأماكن باستبدال `JSON.stringify` داخل `onclick` بمساعد آمن `MG_SUBSITES.openInAppMapFromEl(this)` مع سمات `data-map-*`.
+  - إضافة تبويب **`🚗 بالسيارة`** داخل صفحة كل موقع مع رسم المسار الفعلي للسيارات وتقدير الأجرة والتنبيه التلقائي للوجهات البعيدة عن الحافلات (>2 كم مثل منتزه البيضاء).
+  - استبدال فيديو المسجد النبوي المحذوف (`aTGWwBffPDc`) بوثائقي شغال ومقفل (`VGdm_5AjxG4` — `is_admin_managed=1`).
+  - إصلاح رسالة تأكيد التقييم (إرجاع `review_id` في `firebase-api-shim.js` وعرض الصندوق الأخضر عند `HTTP 200/201`)، وإزالة آخر بقايا نص `Google Maps`، ومنع الإغلاق العرضي لنافذة إضافة موقع، وتوزيع استدعاءات OSRM في `#/transport`.
+  - **إصلاح توافق أندرويد على المحاكي:** سبب فشل الـ APK السابق في BlueStacks (`Nougat32` = Android 7.1 / API 25) كان `INSTALL_FAILED_OLDER_SDK (minSdkVersion=26)` في Capacitor 9. تم تعديل `.github/workflows/build-android-apk.yml` و`prepare-android-assets.js` للبناء بـ **Capacitor 7 (`minSdkVersion=23`, `targetSdkVersion=35`, `v1+v2 signing`, `extractNativeLibs=true`)**، وتم بناء وتنزيل `TaibahGuide-android.apk` (`v2.3.0`, 13.14 MB) والتحقق منه.
 
 ---
 
@@ -111,9 +115,8 @@
 
 ---
 
-## 6. الخطوات التالية المباشرة بعد فتح المحادثة الجديدة
+## 6. الخطوات التالية المقترحة عند المتابعة
 
-1. تأكيد رغبة المستخدم بشأن **سوق التمور المركزي** (تحديثه لمدينة الغذاء أم إبقاء السوق القديم وإضافة الجديد).
-2. تنفيذ جميع إصلاحات **`v23`** في `d:\Projects\madinah-guide` ومزامنتها مع `d:\Projects\madinahguide`.
-3. تشغيل الاختبارات (`npm test`)، إعادة بناء `firebase-dist` والتأكد من `count > 100`، ثم النشر على `madinah-guide-sa` والرفع لـ GitHub.
-4. إطلاق بناء **Android (`.apk`)** و**iPhone (`.ipa` + Appetize `.zip`)** عبر GitHub Actions على إصدار **`v23`** وتنزيلها إلى `d:\Projects\madinahguide\build\`.
+1. تجربة ملف **`d:\Projects\madinahguide\build\TaibahGuide-android.apk`** (`v2.3.0`, API 23+) على محاكي BlueStacks أو جهاز أندرويد.
+2. مراجعة واعتماد التقييمين والموقعين المقترحين (مسجد السقيا ومسجد بني حرام) من لوحة الإدارة `https://madinah-guide-sa.web.app/admin.html`.
+3. (اختياري عند الطلب) إعادة بناء نسخة **آيفون (`.ipa` + Appetize `.zip`)** على إصدار **`v23`** عبر GitHub Actions.
