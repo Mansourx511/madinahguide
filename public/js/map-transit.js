@@ -84,9 +84,10 @@ function initMap(places, containerId, center = [24.4672, 39.6112], zoom = 13) {
   const el = document.getElementById(containerId);
   if (!el) return null;
   const map = L.map(containerId).setView(center, zoom);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap',
-  }).addTo(map);
+  (window.MG_OFFLINE && window.MG_OFFLINE.createMadinahTileLayer
+    ? window.MG_OFFLINE.createMadinahTileLayer(L)
+    : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' })
+  ).addTo(map);
   if (containerId === 'map') {
     homeMarkersLayer = null;
     renderMapMarkers(map, places);
@@ -257,9 +258,10 @@ function initPlaceTransitMap(place) {
   const destLat = Number(place.latitude);
   const destLng = Number(place.longitude);
   placeMap = L.map('placeMiniMap').setView([destLat, destLng], 14);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap',
-  }).addTo(placeMap);
+  (window.MG_OFFLINE && window.MG_OFFLINE.createMadinahTileLayer
+    ? window.MG_OFFLINE.createMadinahTileLayer(L)
+    : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' })
+  ).addTo(placeMap);
   placeRouteLayer = L.layerGroup().addTo(placeMap);
   if (window.MG_SUBSITES && window.MG_SUBSITES.renderSubsitesOnLeafletMap) {
     window.MG_SUBSITES.renderSubsitesOnLeafletMap(placeMap, place, currentLang);

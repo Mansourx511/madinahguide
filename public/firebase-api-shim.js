@@ -9,12 +9,24 @@
   const TOKEN_URL = 'https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(FB_CONFIG.apiKey);
   const FS_BASE = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(FB_CONFIG.projectId) + '/databases/(default)/documents';
   const SESSION_KEY = 'mg_fb_session_v1';
+  const PUBLIC_LIVE_LS_KEY = 'mg_public_live_cache_v1';
+  const WEATHER_LS_KEY = 'mg_weather_cache_v1';
   const OWNER_EMAIL = 'ab03bad@gmail.com';
-  const SHIM_VERSION = '23';
+  const SHIM_VERSION = '24';
 
   window.__MG_FIREBASE_MODE = true;
 
   const realFetch = window.fetch.bind(window);
+  function fetchWithTimeout(url, init, timeoutMs = 2600) {
+    if (typeof AbortController === 'undefined') return realFetch(url, init);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    return realFetch(url, Object.assign({}, init || {}, { signal: ctrl.signal }))
+      .finally(() => clearTimeout(timer));
+  }
+  function isOnlineNow() {
+    return typeof navigator === 'undefined' || navigator.onLine !== false;
+  }
   let baseBundlePromise = null;
   let publicLiveCache = null;
   let publicLiveFetchedAt = 0;
@@ -202,7 +214,8 @@
     return out;
   }
 
-  async function fsGetDoc(docPath, withAuth = false) {
+  async function fsGetDoc(docPath, withAuth = false, timeoutMs = 2600) {
+    if (!isOnlineNow()) return { ok: false, status: 0, data: null };
     const headers = {};
     if (withAuth) {
       const tok = await getValidIdToken();
@@ -210,7 +223,7 @@
       headers.Authorization = 'Bearer ' + tok;
     }
     try {
-      const r = await realFetch(FS_BASE + '/' + docPath, { headers });
+      const r = await fetchWithTimeout(FS_BASE + '/' + docPath, { headers }, timeoutMs);
       if (r.status === 404) return { ok: true, status: 404, data: null };
       if (!r.ok) return { ok: false, status: r.status, data: null };
       const j = await r.json();
@@ -347,15 +360,59 @@
     return baseBundlePromise;
   }
 
+  function readCachedPublicLive() {
+    try {
+      const raw = localStorage.getItem(PUBLIC_LIVE_LS_KEY);
+      if (!raw) return null;
+      return Object.assign(emptyPublicOverlay(), JSON.parse(raw));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeCachedPublicLive(overlay) {
+    try {
+      localStorage.setItem(PUBLIC_LIVE_LS_KEY, JSON.stringify(overlay));
+    } catch (_) {}
+  }
+
+  let publicLiveBgRefresh = null;
   async function loadPublicLive(force = false) {
     if (!force && publicLiveCache && (Date.now() - publicLiveFetchedAt) < 15000) {
       return publicLiveCache;
     }
-    const res = await fsGetDoc('mg_public/live', false);
-    let parsed = emptyPublicOverlay();
+    // Instant Offline-First: return cached Firestore overlay immediately if offline
+    if (!isOnlineNow()) {
+      publicLiveCache = publicLiveCache || readCachedPublicLive() || emptyPublicOverlay();
+      return publicLiveCache;
+    }
+    // Stale-While-Revalidate for fast non-admin startup on slow/mobile networks
+    if (!force && !publicLiveCache) {
+      const stored = readCachedPublicLive();
+      if (stored) {
+        publicLiveCache = stored;
+        publicLiveFetchedAt = Date.now();
+        if (!publicLiveBgRefresh) {
+          publicLiveBgRefresh = fsGetDoc('mg_public/live', false, 2600).then((res) => {
+            if (res.ok && res.data && res.data.payload) {
+              try {
+                const fresh = Object.assign(emptyPublicOverlay(), JSON.parse(res.data.payload));
+                publicLiveCache = fresh;
+                publicLiveFetchedAt = Date.now();
+                writeCachedPublicLive(fresh);
+              } catch (_) {}
+            }
+          }).finally(() => { publicLiveBgRefresh = null; });
+        }
+        return publicLiveCache;
+      }
+    }
+    const res = await fsGetDoc('mg_public/live', false, force ? 6000 : 2600);
+    let parsed = publicLiveCache || readCachedPublicLive() || emptyPublicOverlay();
     if (res.ok && res.data && res.data.payload) {
       try {
         parsed = Object.assign(emptyPublicOverlay(), JSON.parse(res.data.payload));
+        writeCachedPublicLive(parsed);
       } catch (_) {}
     }
     publicLiveCache = parsed;
@@ -695,12 +752,16 @@
   async function translateViaGoogle(texts, targetLang) {
     const out = new Array(texts.length);
     const l = normLang(targetLang);
+    if (!isOnlineNow()) {
+      for (let i = 0; i < texts.length; i++) out[i] = String(texts[i] || '');
+      return out;
+    }
     for (let i = 0; i < texts.length; i++) {
       const txt = String(texts[i] || '');
       if (!txt.trim()) { out[i] = txt; continue; }
       try {
         const u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(l) + '&dt=t&q=' + encodeURIComponent(txt);
-        const r = await realFetch(u);
+        const r = await fetchWithTimeout(u, {}, 2500);
         if (r.ok) {
           const d = await r.json();
           const tr = Array.isArray(d && d[0]) ? d[0].map(seg => (seg && seg[0]) || '').join('') : txt;
@@ -770,20 +831,87 @@
     };
   }
 
+  function buildOfflineSeasonalWeather(lang) {
+    const m = new Date().getMonth() + 1;
+    const h = new Date().getHours();
+    const isDay = h >= 6 && h < 18;
+    const isWinter = m === 12 || m <= 2;
+    const isSummer = m >= 5 && m <= 9;
+    const baseTemp = isWinter ? (isDay ? 24 : 15) : (isSummer ? (isDay ? 40 : 30) : (isDay ? 31 : 21));
+    const ev = evalWalking({ temp: baseTemp, wind: 11, code: 0, isDay: isDay ? 1 : 0 });
+    return {
+      ok: true,
+      offline_estimate: true,
+      lang,
+      city_ar: 'المدينة المنورة',
+      city_en: 'Al-Madinah Al-Munawwarah',
+      observed_at: new Date().toISOString(),
+      current: {
+        temperature_c: baseTemp,
+        apparent_c: baseTemp,
+        humidity: isWinter ? 32 : 18,
+        wind_kmh: 11,
+        weather_code: 0,
+        is_day: isDay,
+        icon: isDay ? '☀️' : '🌙',
+        condition: lang === 'ar' ? 'تقدير مناخي محلي (دون اتصال)' : 'Local seasonal estimate (Offline)',
+      },
+      walking: {
+        score: ev.score,
+        status: ev.status,
+        suitable: ev.suitable,
+        verdict: lang === 'ar' ? ev.verdict_ar : ev.verdict_en,
+        advice: lang === 'ar'
+          ? (ev.advice_ar + ' (يُحدّث الطقس المباشر تلقائياً عند توفر الإنترنت)')
+          : (ev.advice_en + ' (Live weather refreshes automatically when online)'),
+        best_window: {
+          start_hour: isSummer ? '05:30' : '16:00',
+          end_hour: isSummer ? '07:30' : '18:00',
+          avg_temp: Math.max(15, baseTemp - 6),
+          avg_score: 90,
+          label: lang === 'ar'
+            ? (isSummer ? 'بعد الفجر (05:30 – 07:30) أو بعد المغرب' : 'العصر وحتى المساء (16:00 – 19:00)')
+            : (isSummer ? 'After Fajr (05:30–07:30) or after Maghrib' : 'Late afternoon (16:00–19:00)'),
+        },
+        upcoming_slots: [],
+      },
+    };
+  }
+
   async function handleWeather(urlObj) {
     const lang = normLang(urlObj.searchParams.get('lang') || 'ar');
     const lat = Number(urlObj.searchParams.get('lat') || 24.4672);
     const lon = Number(urlObj.searchParams.get('lon') || 39.6112);
     const key = lat.toFixed(2) + ',' + lon.toFixed(2);
     let raw = weatherCache.get(key);
+    let usedStoredFallback = false;
     if (!raw || raw.exp < Date.now()) {
-      const omUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(3) + '&longitude=' + lon.toFixed(3) +
-        '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day' +
-        '&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day,uv_index&timezone=Asia%2FRiyadh&forecast_days=2';
-      const r = await realFetch(omUrl);
-      if (!r.ok) return jsonResponse({ error: 'weather_unavailable' }, 503);
-      raw = { data: await r.json(), exp: Date.now() + 10 * 60 * 1000 };
-      weatherCache.set(key, raw);
+      if (isOnlineNow()) {
+        try {
+          const omUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(3) + '&longitude=' + lon.toFixed(3) +
+            '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day' +
+            '&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day,uv_index&timezone=Asia%2FRiyadh&forecast_days=2';
+          const r = await fetchWithTimeout(omUrl, {}, 2600);
+          if (r.ok) {
+            const j = await r.json();
+            raw = { data: j, exp: Date.now() + 10 * 60 * 1000 };
+            weatherCache.set(key, raw);
+            try { localStorage.setItem(WEATHER_LS_KEY, JSON.stringify({ savedAt: Date.now(), data: j })); } catch (_) {}
+          }
+        } catch (_) {}
+      }
+      if (!raw) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(WEATHER_LS_KEY) || 'null');
+          if (saved && saved.data) {
+            raw = { data: saved.data, exp: Date.now() + 60 * 1000 };
+            usedStoredFallback = true;
+          }
+        } catch (_) {}
+      }
+      if (!raw) {
+        return jsonResponse(buildOfflineSeasonalWeather(lang));
+      }
     }
     const d = raw.data;
     const cur = d.current || {};
@@ -822,7 +950,7 @@
     } : null;
 
     return jsonResponse({
-      ok: true, lang, city_ar: 'المدينة المنورة', city_en: 'Al-Madinah Al-Munawwarah',
+      ok: true, offline_cached: usedStoredFallback, lang, city_ar: 'المدينة المنورة', city_en: 'Al-Madinah Al-Munawwarah',
       observed_at: cur.time || new Date().toISOString(),
       current: {
         temperature_c: Number(Number(cur.temperature_2m || 25).toFixed(1)),
@@ -830,7 +958,8 @@
         humidity: Number(cur.relative_humidity_2m ?? 20),
         wind_kmh: Number(cur.wind_speed_10m ?? 10),
         weather_code: Number(cur.weather_code ?? 0),
-        is_day: isDay === 1, icon: cond.icon, condition: lang === 'ar' ? cond.ar : cond.en,
+        is_day: isDay === 1, icon: cond.icon,
+        condition: (lang === 'ar' ? cond.ar : cond.en) + (usedStoredFallback ? (lang === 'ar' ? ' (محفوظ دون اتصال)' : ' (Cached offline)') : ''),
       },
       walking: {
         score: ev.score, status: ev.status, suitable: ev.suitable,
@@ -847,27 +976,62 @@
     if (!coords) return jsonResponse({ error: 'invalid_coords' }, 400);
     const cacheKey = profile + ':' + coords;
     if (roadCache.has(cacheKey)) return jsonResponse(roadCache.get(cacheKey));
-    const primary = profile === 'foot'
-      ? 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' + coords + '?overview=full&geometries=geojson'
-      : 'https://routing.openstreetmap.de/routed-car/route/v1/driving/' + coords + '?overview=full&geometries=geojson';
-    try {
-      const r = await realFetch(primary);
-      if (r.ok) {
-        const d = await r.json();
-        const r0 = d && d.routes && d.routes[0];
-        const pts = r0 && r0.geometry && r0.geometry.coordinates;
-        if (Array.isArray(pts) && pts.length >= 2) {
-          const payload = {
-            ok: true, profile,
-            distance_m: Math.round(Number(r0.distance || 0)),
-            duration_s: Math.round(Number(r0.duration || 0)),
-            points: pts.map(c => [Number(Number(c[1]).toFixed(6)), Number(Number(c[0]).toFixed(6))]),
-          };
+
+    // Parse lng,lat pairs into [[lat, lng], ...]
+    const parsedPts = coords.split(';').map((seg) => {
+      const parts = seg.split(',');
+      return [Number(parts[1]), Number(parts[0])];
+    }).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+
+    // 1. Check bundled pre-computed offline street routes first (1 ms, works 100% offline & avoids OSRM 429)
+    if (window.MG_OFFLINE && typeof window.MG_OFFLINE.lookupOfflineRoute === 'function' && parsedPts.length >= 2) {
+      try {
+        const hit = await window.MG_OFFLINE.lookupOfflineRoute(profile, parsedPts);
+        if (hit && Array.isArray(hit.points) && hit.points.length >= 2) {
+          const payload = { ok: true, profile, cached_offline: true, distance_m: hit.distance_m, duration_s: hit.duration_s, points: hit.points };
           roadCache.set(cacheKey, payload);
           return jsonResponse(payload);
         }
+      } catch (_) {}
+    }
+
+    // 2. If online, query OSRM with a short timeout
+    if (isOnlineNow()) {
+      const primary = profile === 'foot'
+        ? 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' + coords + '?overview=full&geometries=geojson'
+        : 'https://routing.openstreetmap.de/routed-car/route/v1/driving/' + coords + '?overview=full&geometries=geojson';
+      try {
+        const r = await fetchWithTimeout(primary, {}, 2600);
+        if (r.ok) {
+          const d = await r.json();
+          const r0 = d && d.routes && d.routes[0];
+          const pts = r0 && r0.geometry && r0.geometry.coordinates;
+          if (Array.isArray(pts) && pts.length >= 2) {
+            const payload = {
+              ok: true, profile,
+              distance_m: Math.round(Number(r0.distance || 0)),
+              duration_s: Math.round(Number(r0.duration || 0)),
+              points: pts.map(c => [Number(Number(c[1]).toFixed(6)), Number(Number(c[0]).toFixed(6))]),
+            };
+            roadCache.set(cacheKey, payload);
+            return jsonResponse(payload);
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 3. Clean offline direct-path fallback with realistic road-factor estimates
+    if (parsedPts.length >= 2) {
+      let totalKm = 0;
+      for (let i = 0; i < parsedPts.length - 1; i++) {
+        totalKm += haversineKm(parsedPts[i][0], parsedPts[i][1], parsedPts[i + 1][0], parsedPts[i + 1][1]);
       }
-    } catch (_) {}
+      const factor = profile === 'foot' ? 1.22 : 1.28;
+      const distM = Math.max(20, Math.round(totalKm * factor * 1000));
+      const speedKmh = profile === 'foot' ? 4.5 : 38;
+      const durS = Math.max(60, Math.round((distM / 1000 / speedKmh) * 3600));
+      return jsonResponse({ ok: true, profile, offline_direct: true, distance_m: distM, duration_s: durS, points: parsedPts });
+    }
     return jsonResponse({ error: 'route_unavailable' }, 503);
   }
 
@@ -2039,7 +2203,8 @@
       return handleAdmin(p, method, urlObj, init);
     }
 
-    // Public Visitor Writes -> Cloud Firestore Inbox
+    // Public Visitor Writes -> Cloud Firestore Inbox (with Offline Outbox fallback)
+    const isReplay = Boolean(init && init.headers && (init.headers['X-MG-Outbox-Replay'] || init.headers['x-mg-outbox-replay']));
     const pubReviewMatch = p.match(/^\/api\/places\/(\d+)\/reviews$/);
     if (pubReviewMatch && method === 'POST') {
       const pid = Number(pubReviewMatch[1]);
@@ -2048,7 +2213,7 @@
       const rating = Math.max(1, Math.min(5, Number(fields.rating || 5)));
       if (comment.length < 2) return jsonResponse({ error: 'comment_too_short' }, 400);
       const rid = nextIntId();
-      const res = await fsCreateCollectionDoc('mg_inbox_reviews', rid, {
+      const reviewBody = {
         id: rid,
         place_id: pid,
         reviewer_name: String(fields.reviewer_name || 'زائر').trim() || 'زائر',
@@ -2056,8 +2221,19 @@
         comment,
         status: 'pending',
         created_at: new Date().toISOString(),
-      }, false);
-      if (!res.ok) return jsonResponse({ error: 'submit_failed' }, 500);
+      };
+      if (!isOnlineNow() && !isReplay && window.MG_OFFLINE) {
+        window.MG_OFFLINE.enqueueOutbox({ url: p, method: 'POST', body: fields });
+        return jsonResponse({ ok: true, id: rid, review_id: rid, queued_offline: true, status: 'pending', message: '💾 تم حفظ تقييمك على جهازك بدون إنترنت، وسيتم إرساله تلقائياً فور توفر الاتصال.' }, 201);
+      }
+      const res = await fsCreateCollectionDoc('mg_inbox_reviews', rid, reviewBody, false);
+      if (!res.ok) {
+        if (!isReplay && window.MG_OFFLINE) {
+          window.MG_OFFLINE.enqueueOutbox({ url: p, method: 'POST', body: fields });
+          return jsonResponse({ ok: true, id: rid, review_id: rid, queued_offline: true, status: 'pending', message: '💾 تم حفظ تقييمك على جهازك وسيتم إرساله تلقائياً فور تحسن الاتصال.' }, 201);
+        }
+        return jsonResponse({ error: 'submit_failed' }, 500);
+      }
       return jsonResponse({ ok: true, id: rid, review_id: rid, status: 'pending', message: 'تم إرسال تقييمك للمراجعة بنجاح.' }, 201);
     }
 
@@ -2067,7 +2243,7 @@
       const placeName = String(fields.place_name || fields.name_ar || '').trim();
       if (!placeName || placeName.length < 2) return jsonResponse({ error: 'place_name_required' }, 400);
       const sid = nextIntId();
-      const res = await fsCreateCollectionDoc('mg_inbox_submissions', sid, {
+      const subBody = {
         id: sid,
         place_name: placeName,
         name_ar: placeName,
@@ -2086,8 +2262,19 @@
         source: 'الموقع (إضافة زائر مباشرة)',
         status: 'pending',
         created_at: new Date().toISOString(),
-      }, false);
-      if (!res.ok) return jsonResponse({ error: 'submit_failed' }, 500);
+      };
+      if (!isOnlineNow() && !isReplay && window.MG_OFFLINE) {
+        window.MG_OFFLINE.enqueueOutbox({ url: p, method: 'POST', body: fields });
+        return jsonResponse({ ok: true, id: sid, queued_offline: true, status: 'pending', message: '💾 تم حفظ اقتراح المكان على جهازك بدون إنترنت، وسيتم إرساله تلقائياً فور توفر الاتصال.' }, 201);
+      }
+      const res = await fsCreateCollectionDoc('mg_inbox_submissions', sid, subBody, false);
+      if (!res.ok) {
+        if (!isReplay && window.MG_OFFLINE) {
+          window.MG_OFFLINE.enqueueOutbox({ url: p, method: 'POST', body: fields });
+          return jsonResponse({ ok: true, id: sid, queued_offline: true, status: 'pending', message: '💾 تم حفظ اقتراح المكان على جهازك وسيتم إرساله تلقائياً فور تحسن الاتصال.' }, 201);
+        }
+        return jsonResponse({ error: 'submit_failed' }, 500);
+      }
       return jsonResponse({ ok: true, id: sid, status: 'pending', message: 'تم إرسال الموقع للمراجعة بنجاح. سيظهر في قسم «مواقع أضافها الزوار» بعد اعتماد الإدارة.' }, 201);
     }
 

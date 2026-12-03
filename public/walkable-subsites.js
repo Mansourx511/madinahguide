@@ -906,9 +906,10 @@
     if (typeof L === 'undefined' || !document.getElementById('mgInAppMapCanvas')) return;
 
     modalMapInst = L.map('mgInAppMapCanvas').setView([lat, lng], 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-    }).addTo(modalMapInst);
+    (global.MG_OFFLINE && global.MG_OFFLINE.createMadinahTileLayer
+      ? global.MG_OFFLINE.createMadinahTileLayer(L)
+      : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' })
+    ).addTo(modalMapInst);
 
     const destMarker = L.marker([lat, lng]).addTo(modalMapInst).bindPopup(`<b>${escHtml(title)}</b>`).openPopup();
     const origin = (global.__mgVisitorOrigin && !global.__mgVisitorOrigin.outsideMadinah)

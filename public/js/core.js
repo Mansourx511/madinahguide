@@ -119,11 +119,16 @@ function ensureLeafletLoaded() {
       s.onerror = res;
       document.body.appendChild(s);
     });
-    addCss('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
-    addCss('https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css');
-    addCss('https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css');
-    addJs('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
-      .then(() => addJs('https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'))
+    addCss('/vendor/leaflet/leaflet.css');
+    addCss('/vendor/leaflet/MarkerCluster.css');
+    addCss('/vendor/leaflet/MarkerCluster.Default.css');
+    addJs('/vendor/leaflet/leaflet.js')
+      .then(() => {
+        if (typeof L !== 'undefined' && L.Icon && L.Icon.Default) {
+          L.Icon.Default.imagePath = '/vendor/leaflet/images/';
+        }
+        return addJs('/vendor/leaflet/leaflet.markercluster.js');
+      })
       .then(resolve);
   });
   return leafletLoadPromise;

@@ -140,8 +140,8 @@ function patchStringsAndManifest() {
   const appGradlePath = path.join(ROOT, 'android', 'app', 'build.gradle');
   if (fs.existsSync(appGradlePath)) {
     let bg = fs.readFileSync(appGradlePath, 'utf8');
-    bg = bg.replace(/versionCode\s+\d+/, 'versionCode 23');
-    bg = bg.replace(/versionName\s+"[^"]+"/, 'versionName "2.3.0"');
+    bg = bg.replace(/versionCode\s+\d+/, 'versionCode 24');
+    bg = bg.replace(/versionName\s+"[^"]+"/, 'versionName "2.4.0"');
     if (!bg.includes('v1SigningEnabled')) {
       bg = bg.replace(
         /buildTypes\s*\{/,

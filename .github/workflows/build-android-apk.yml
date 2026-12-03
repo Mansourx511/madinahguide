@@ -45,6 +45,9 @@ jobs:
           rm -f package-lock.json
           npm install --no-audit --no-fund
 
+      - name: Bundle Madinah offline map tiles (617 tiles Z11-Z16)
+        run: node fetch-offline-tiles-for-build.js
+
       - name: Add and sync Capacitor Android project
         run: |
           rm -rf android

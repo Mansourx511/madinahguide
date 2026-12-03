@@ -24,6 +24,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Bundle Madinah offline map tiles (617 tiles Z11-Z16)
+        run: node fetch-offline-tiles-for-build.js
+
       - name: Sync Capacitor iOS project (SPM)
         run: npx cap sync ios
 

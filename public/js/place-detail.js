@@ -317,18 +317,26 @@ function renderSingleYouTubeCardHtml(v, list, searchUrl, containerKey, activeIdx
   const playerBoxStyle = 'position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#091f17;margin-bottom:10px';
   const iframeId = `${containerKey}_iframe_${activeIdx}`;
   const inAppEmbedUrl = (v.embed_url || '') + ((v.embed_url || '').includes('?') ? '&' : '?') + 'playsinline=1&modestbranding=1&fs=1';
+  const isOfflineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const playerHtml = isOfflineNow
+    ? `<div style="border-radius:12px;background:linear-gradient(135deg,#072017,#0f3d2e);color:#fff;padding:24px 18px;text-align:center;margin-bottom:10px;border:1px solid #c9a227">
+         <div style="font-size:32px;margin-bottom:8px">📡</div>
+         <div style="font-weight:800;font-size:15px;color:#fde68a;margin-bottom:6px">${esc(isAr ? 'الفيديو يتطلب اتصالاً بالإنترنت للتشغيل' : 'Internet connection required to stream video')}</div>
+         <div style="font-size:13px;color:#d1fae5">${esc(title)}</div>
+       </div>`
+    : `<div style="${playerBoxStyle}">
+         <iframe id="${esc(iframeId)}" src="${esc(inAppEmbedUrl)}" title="${esc(title)}"
+                 style="position:absolute;inset:0;width:100%;height:100%;border:0"
+                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                 allowfullscreen loading="lazy"></iframe>
+       </div>`;
   return `
     ${chipsHtml}
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${nativeBadge}</div>
       <span style="font-size:12px;color:#4b5563">${esc(isAr ? `تشغيل داخل التطبيق · الترجمة (CC): ${currentLang}` : `In-App Player · Captions (CC): ${currentLang}`)}</span>
     </div>
-    <div style="${playerBoxStyle}">
-      <iframe id="${esc(iframeId)}" src="${esc(inAppEmbedUrl)}" title="${esc(title)}"
-              style="position:absolute;inset:0;width:100%;height:100%;border:0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              allowfullscreen loading="lazy"></iframe>
-    </div>
+    ${playerHtml}
     <h4 style="margin:0 0 6px;font-size:16px">${esc(title)}</h4>
     ${v.is_translated && v.title && v.title !== title ? `<div style="font-size:12px;color:#6b7280;margin-bottom:6px">${esc(isAr ? 'العنوان الأصلي:' : 'Original title:')} ${esc(v.title)}</div>` : ''}
     ${desc ? `<p style="margin:0 0 10px;font-size:13.5px;color:#374151;line-height:1.6">${esc(desc)}</p>` : ''}

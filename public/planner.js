@@ -112,6 +112,7 @@
           <a class="btn btn-green" href="#/transport">🚌 ${escFn(global.t ? global.t('transportNav').replace(/^[^\w\u0600-\u06FF]+\s*/, '') : (isAr ? 'خارطة النقل' : 'Transit Map'))}</a>
           <a class="btn btn-soft" href="#/apps">📱 ${escFn(global.t ? global.t('appsNav').replace(/^[^\w\u0600-\u06FF]+\s*/, '') : (isAr ? 'تطبيقات الزائرين والفيديوهات' : 'Apps & Videos'))}</a>
           <a class="btn btn-soft" href="https://www.nusuk.sa/" target="_blank" rel="noopener">🕋 ${escFn(isAr ? 'نسك (الروضة الشريفة) ↗' : 'Nusuk (Rawdah) ↗')}</a>
+          ${!(global.Capacitor && global.Capacitor.isNativePlatform && global.Capacitor.isNativePlatform()) ? `<button type="button" id="mgOfflineMapDlBtn" class="btn btn-soft" onclick="MG_PLANNER.cacheOfflineMapPack(this)">📥 ${escFn(localStorage.getItem('mg_offline_map_cached_v24') ? (isAr ? 'خريطة المدينة محفوظة ✓' : 'Offline Map Saved ✓') : (isAr ? 'حفظ الخريطة دون إنترنت' : 'Save Offline Map'))}</button>` : ''}
         </div>
         <div id="madinahWeatherCard" class="madinah-weather-box madinah-weather-dark">
           <span style="font-size:12.5px;opacity:.85">🌤️ ${escFn(isAr ? 'جاري تحميل الطقس المباشر ونصيحة المشي في المدينة المنورة...' : 'Loading live Madinah weather & walking advisor...')}</span>
@@ -488,7 +489,10 @@
     if (plannerMap) { plannerMap.remove(); plannerMap = null; plannerMapLayer = null; }
     if (typeof L !== 'undefined' && document.getElementById('plannerMap')) {
       plannerMap = L.map('plannerMap').setView([24.4672, 39.6112], 13);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(plannerMap);
+      (global.MG_OFFLINE && global.MG_OFFLINE.createMadinahTileLayer
+        ? global.MG_OFFLINE.createMadinahTileLayer(L)
+        : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' })
+      ).addTo(plannerMap);
       plannerMapLayer = L.layerGroup().addTo(plannerMap);
 
       // Draw active day route polyline
@@ -647,7 +651,10 @@
     if (transportMap) { transportMap.remove(); transportMap = null; transportLayer = null; }
     if (typeof L !== 'undefined' && document.getElementById('transportMap')) {
       transportMap = L.map('transportMap').setView([24.4672, 39.6112], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(transportMap);
+      (global.MG_OFFLINE && global.MG_OFFLINE.createMadinahTileLayer
+        ? global.MG_OFFLINE.createMadinahTileLayer(L)
+        : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' })
+      ).addTo(transportMap);
       transportLayer = L.layerGroup().addTo(transportMap);
 
       const allBounds = [];
@@ -715,6 +722,23 @@
       document.getElementById('plannerSuggestedPane').style.display = tab === 'suggested' ? 'block' : 'none';
       document.getElementById('tabBuilderBtn').classList.toggle('active', tab === 'builder');
       document.getElementById('tabSuggestedBtn').classList.toggle('active', tab === 'suggested');
+    },
+    async cacheOfflineMapPack(btn) {
+      const isAr = (global.currentLang || 'ar') === 'ar';
+      if (!global.MG_OFFLINE || typeof global.MG_OFFLINE.downloadOfflineMapPackToCache !== 'function') return;
+      if (btn) { btn.disabled = true; btn.textContent = isAr ? '⏳ جاري حفظ الخريطة (0%)...' : '⏳ Saving Map (0%)...'; }
+      try {
+        await global.MG_OFFLINE.downloadOfflineMapPackToCache((done, total) => {
+          const pct = Math.min(100, Math.round((done / Math.max(1, total)) * 100));
+          if (btn) btn.textContent = isAr ? `⏳ حفظ الخريطة (${pct}%)...` : `⏳ Saving Map (${pct}%)...`;
+        });
+        if (btn) { btn.disabled = false; btn.textContent = isAr ? '📥 خريطة المدينة محفوظة ✓' : '📥 Offline Map Saved ✓'; }
+        if (typeof global.showToast === 'function') {
+          global.showToast(isAr ? '✅ تم حفظ خريطة المدينة ومعالمها للعمل بدون إنترنت' : '✅ Madinah map & data saved for offline use');
+        }
+      } catch (_) {
+        if (btn) { btn.disabled = false; btn.textContent = isAr ? '📥 حفظ الخريطة دون إنترنت' : '📥 Save Offline Map'; }
+      }
     },
     selectDay(d) {
       const st = loadPlannerState();
