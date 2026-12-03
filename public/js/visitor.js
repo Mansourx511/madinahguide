@@ -59,7 +59,7 @@ async function renderVisitorPlacesPage() {
                 ${vp.working_hours ? `<div>🕒 ${esc(vp.working_hours)}</div>` : ''}
                 ${vp.pricing_info ? `<div>💵 ${esc(vp.pricing_info)}</div>` : ''}
                 ${vp.phone ? `<div>📞 ${esc(vp.phone)}</div>` : ''}
-                ${vp.google_maps_url ? `<button type="button" class="btn btn-soft" style="margin-top:4px;text-align:center" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMap({title:${JSON.stringify(vp.place_name || '')},subtitle:${JSON.stringify(vp.district || '')},mapsUrl:${JSON.stringify(vp.google_maps_url || '')}})">🗺️ ${isAr ? 'عرض على الخريطة داخل التطبيق' : 'View on In-App Map'}</button>` : ''}
+                ${vp.google_maps_url ? `<button type="button" class="btn btn-soft" style="margin-top:4px;text-align:center" data-map-title="${esc(vp.place_name || '')}" data-map-subtitle="${esc(vp.district || '')}" data-map-url="${esc(vp.google_maps_url || '')}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)">🗺️ ${isAr ? 'عرض على الخريطة داخل التطبيق' : 'View on In-App Map'}</button>` : ''}
               </div>
             </article>
           `).join('')}
@@ -102,7 +102,7 @@ async function openVisitorSubmitModal() {
       <form id="visitorPlaceForm" style="display:grid;gap:10px">
         <input type="text" id="vsHp" name="hp_field" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" aria-hidden="true" />
         <input type="text" id="vsName" required placeholder="${isAr ? 'اسم الموقع *' : 'Place Name *'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px" />
-        <input type="url" id="vsMapsUrl" placeholder="${isAr ? 'رابط الموقع على Google Maps' : 'Google Maps URL'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px" />
+        <input type="text" id="vsMapsUrl" placeholder="${isAr ? 'إحداثيات الموقع أو رابطه (اختياري، مثل: 24.4672, 39.6112)' : 'Location coordinates or link (optional, e.g. 24.4672, 39.6112)'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px" />
         <textarea id="vsDesc" rows="3" placeholder="${isAr ? 'نبذة عن الموقع' : 'Short description'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px"></textarea>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <select id="vsSuggestedCat" style="padding:10px;border:1px solid #d1d5db;border-radius:8px">
@@ -131,7 +131,9 @@ async function openVisitorSubmitModal() {
         </div>
       </form>
     </div>`;
-  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  let backdropDown = false;
+  modal.addEventListener('mousedown', (e) => { backdropDown = (e.target === modal); });
+  modal.addEventListener('click', (e) => { if (backdropDown && e.target === modal) modal.remove(); backdropDown = false; });
   document.body.appendChild(modal);
 
   const catSel = document.getElementById('vsSuggestedCat');
@@ -222,7 +224,9 @@ async function openCategorySuggestionModal(placeId, placeName) {
         </div>
       </form>
     </div>`;
-  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  let backdropDown = false;
+  modal.addEventListener('mousedown', (e) => { backdropDown = (e.target === modal); });
+  modal.addEventListener('click', (e) => { if (backdropDown && e.target === modal) modal.remove(); backdropDown = false; });
   document.body.appendChild(modal);
 
   document.getElementById('catSuggestForm').addEventListener('submit', async (e) => {

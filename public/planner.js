@@ -380,7 +380,7 @@
               </div>
               <h1 style="margin:0 0 4px;color:#fff;font-size:24px">🗓️ ${isAr ? 'ابنِ مسارك ومخطط رحلتك في المدينة المنورة' : 'Madinah Trip Planner & Itineraries'}</h1>
               <p style="margin:0;color:#d1fae5;font-size:13.5px">
-                ${isAr ? 'رتّب زيارتك يوماً بيوم، اختر من المسارات المقترحة أو أضف من الخريطة مباشرة، وصدّر مسارك إلى Google Maps أو التقويم.' : 'Build your day-by-day Madinah itinerary from curated trails or map pins, and export directly to Google Maps or Calendar.'}
+                ${isAr ? 'رتّب زيارتك يوماً بيوم، اختر من المسارات المقترحة أو أضف من الخريطة مباشرة، واعرض مسارك داخل التطبيق أو احفظه في التقويم.' : 'Build your day-by-day Madinah itinerary from curated trails or map pins, view routes in-app, or save to Calendar.'}
               </p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -622,7 +622,7 @@
                         ${orderedStops.map((s, idx) => `
                           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px">
                             <span><b>${idx + 1}.</b> ${esc(isAr ? s.name_ar : s.name_en)} ${s.interchange ? `<span class="badge badge-gold" style="font-size:10px">${isAr ? 'نقطة تبديل' : 'Hub'}</span>` : ''}</span>
-                            <button type="button" onclick="event.stopPropagation();MG_SUBSITES&&MG_SUBSITES.openInAppMap({title:${JSON.stringify(isAr ? s.name_ar : s.name_en)},lat:${s.lat},lng:${s.lng}})" style="border:none;background:transparent;color:#0369a1;font-weight:700;cursor:pointer">📍</button>
+                            <button type="button" data-map-title="${esc(isAr ? s.name_ar : s.name_en)}" data-map-subtitle="${esc(isAr ? r.name_ar : r.name_en)}" data-map-lat="${Number(s.lat)}" data-map-lng="${Number(s.lng)}" onclick="event.stopPropagation();MG_SUBSITES&&MG_SUBSITES.openInAppMapFromEl(this)" style="border:none;background:transparent;color:#0369a1;font-weight:700;cursor:pointer" title="${esc(isAr ? 'عرض المحطة على الخريطة' : 'Show stop on map')}">📍</button>
                           </div>
                         `).join('')}
                       </div>
@@ -652,6 +652,7 @@
 
       const allBounds = [];
       const currentTransportMap = transportMap;
+      let geomDelayIdx = 0;
       for (const r of filteredRoutes) {
         const pts = (transportState.dir === 'reverse' ? r.stops.slice().reverse() : r.stops);
         if (pts.length >= 2) {
@@ -663,9 +664,14 @@
           }).addTo(transportLayer);
           if (typeof global.fetchStreetGeometry === 'function') {
             const prof = r.mode === 'walk' ? 'foot' : 'driving';
-            global.fetchStreetGeometry(prof, pts.map(s => [s.lat, s.lng])).then((g) => {
-              if (g && transportMap === currentTransportMap) line.setLatLngs(g.points);
-            });
+            const delayMs = activeRoute ? 0 : (geomDelayIdx++ * 260);
+            const coordsCopy = pts.map(s => [s.lat, s.lng]);
+            setTimeout(() => {
+              if (transportMap !== currentTransportMap) return;
+              global.fetchStreetGeometry(prof, coordsCopy).then((g) => {
+                if (g && transportMap === currentTransportMap) line.setLatLngs(g.points);
+              });
+            }, delayMs);
           }
         }
         pts.forEach((s, idx) => {
@@ -682,7 +688,7 @@
               <div style="font-size:11px;font-weight:800;color:${esc(r.color)}">${esc(r.code)} · ${esc(isAr ? r.name_ar : r.name_en)}</div>
               <div style="font-weight:900;font-size:14px;color:#09271d;margin:4px 0">${esc(isAr ? s.name_ar : s.name_en)}</div>
               ${s.interchange ? `<div style="font-size:11.5px;color:#b45309;font-weight:700;margin-bottom:6px">⇄ ${isAr ? 'نقطة تبديل رئيسية' : 'Major Interchange Hub'}</div>` : ''}
-              <button type="button" onclick="MG_SUBSITES&&MG_SUBSITES.openInAppMap({title:${JSON.stringify(isAr ? s.name_ar : s.name_en)},lat:${s.lat},lng:${s.lng}})" style="border:none;display:inline-block;background:#0f3d2e;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🧭 ${isAr ? 'رسم المسار داخل التطبيق' : 'In-App Route'}</button>
+              <button type="button" data-map-title="${esc(isAr ? s.name_ar : s.name_en)}" data-map-subtitle="${esc(isAr ? r.name_ar : r.name_en)}" data-map-lat="${Number(s.lat)}" data-map-lng="${Number(s.lng)}" onclick="MG_SUBSITES&&MG_SUBSITES.openInAppMapFromEl(this)" style="border:none;display:inline-block;background:#0f3d2e;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🧭 ${isAr ? 'رسم المسار داخل التطبيق' : 'In-App Route'}</button>
             </div>
           `);
         });

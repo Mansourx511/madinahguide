@@ -987,6 +987,18 @@
     } catch (_) {}
   }
 
+  function openInAppMapFromEl(el) {
+    if (!el || !el.dataset) return openInAppMap({});
+    const d = el.dataset;
+    return openInAppMap({
+      title: d.mapTitle || '',
+      subtitle: d.mapSubtitle || '',
+      lat: d.mapLat !== undefined && d.mapLat !== '' ? Number(d.mapLat) : null,
+      lng: d.mapLng !== undefined && d.mapLng !== '' ? Number(d.mapLng) : null,
+      mapsUrl: d.mapUrl || '',
+    });
+  }
+
   global.MG_SUBSITES = {
     BY_SLUG: WALKABLE_SUBSITES_BY_SLUG,
     getSubsitesForPlace,
@@ -996,5 +1008,6 @@
     routeToSubsiteOnMap,
     fitAllOnMap,
     openInAppMap,
+    openInAppMapFromEl,
   };
 })(window);

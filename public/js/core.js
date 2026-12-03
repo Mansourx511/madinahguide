@@ -289,7 +289,7 @@ function renderPlaceCard(p) {
       <div class="place-actions" onclick="event.stopPropagation()">
         <a class="btn btn-pill-green" href="#/place/${esc(p.slug)}">${esc(t('moreBtn'))}</a>
         <button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px;border-radius:999px" data-planner-slug="${esc(p.slug)}" onclick="MG_PLANNER && MG_PLANNER.addItemToPlanner(window.__placeCardCache[${Number(p.id)}])">${(window.MG_PLANNER && window.MG_PLANNER.isInPlanner(p.slug)) ? (currentLang === 'ar' ? '✓ في مساري' : '✓ In Trip') : (currentLang === 'ar' ? '+ لمساري' : '+ Trip')}</button>
-        ${(p.latitude != null && p.longitude != null) ? `<button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px;border-radius:999px" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMap({title:${JSON.stringify(p.name_ar || p.name_en || '')},subtitle:${JSON.stringify(p.area || p.address_ar || '')},lat:${Number(p.latitude)},lng:${Number(p.longitude)}})">🗺️ ${currentLang === 'ar' ? 'الخريطة' : 'Map'}</button>` : ''}
+        ${(p.latitude != null && p.longitude != null) ? `<button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px;border-radius:999px" data-map-title="${esc(p.name_ar || p.name_en || '')}" data-map-subtitle="${esc(p.area || p.address_ar || '')}" data-map-lat="${Number(p.latitude)}" data-map-lng="${Number(p.longitude)}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)">🗺️ ${currentLang === 'ar' ? 'الخريطة' : 'Map'}</button>` : ''}
       </div>
     </div>
   </div>`;

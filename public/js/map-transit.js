@@ -377,7 +377,11 @@ function renderPlaceRouteOnMap(place, origin) {
 
   const effectiveMode = activePlaceTravelMode === 'walk'
     ? 'walk'
-    : (activePlaceTravelMode === 'transit' ? 'transit' : (plan && plan.walkRecommended ? 'walk' : 'transit'));
+    : (activePlaceTravelMode === 'car'
+      ? 'car'
+      : (activePlaceTravelMode === 'transit'
+        ? 'transit'
+        : (plan && plan.walkRecommended ? 'walk' : (plan && plan.carRecommended ? 'car' : 'transit'))));
 
   const statusEl = document.getElementById('placeOriginStatus');
   if (statusEl) {
@@ -421,8 +425,26 @@ function renderPlaceRouteOnMap(place, origin) {
   destMarker.bindPopup(`<b>🎯 ${esc(destName)}</b>`);
 
   if (plan) {
-    const showWalkingPath = effectiveMode === 'walk' || !plan.legs || plan.legs.length === 0;
-    if (showWalkingPath) {
+    const showCarPath = effectiveMode === 'car';
+    const showWalkingPath = !showCarPath && (effectiveMode === 'walk' || !plan.legs || plan.legs.length === 0);
+    if (showCarPath) {
+      const carCoords = [[oLat, oLng], [destLat, destLng]];
+      carCoords.forEach(c => boundsPts.push(c));
+      if (plan.directDistKm >= 0.05) {
+        const carLine = L.polyline(carCoords, {
+          color: '#0369a1',
+          weight: 5.5,
+          opacity: 0.94,
+        }).addTo(placeRouteLayer);
+        geomTasks.push(
+          fetchStreetGeometry('driving', carCoords).then((g) => {
+            if (!g || renderSeq !== placeRouteRenderSeq || !placeMap) return null;
+            carLine.setLatLngs(g.points);
+            return { kind: 'direct_car', geom: g };
+          })
+        );
+      }
+    } else if (showWalkingPath) {
       // Check if walking along Quba Pedestrian Boulevard (between Haram and Quba Mosque)
       const isHaramToQubaWalk = T && T.haversineKm && (
         (T.haversineKm(oLat, oLng, 24.4672, 39.6112) < 0.8 && T.haversineKm(destLat, destLng, 24.4398, 39.6186) < 0.8) ||
@@ -633,6 +655,10 @@ function renderPlaceRouteOnMap(place, origin) {
           updatedPlan.directDistKm = Number((item.geom.distance_m / 1000).toFixed(2));
           updatedPlan.directWalkMins = Math.max(1, Math.round(item.geom.duration_s / 60));
           updatedPlan.totalTimeMins = updatedPlan.directWalkMins;
+        } else if (item.kind === 'direct_car') {
+          updatedPlan.estDriveKm = Number((item.geom.distance_m / 1000).toFixed(1));
+          updatedPlan.estDriveMins = Math.max(2, Math.round(item.geom.duration_s / 60));
+          updatedPlan.totalTimeMins = updatedPlan.estDriveMins;
         } else if (item.kind === 'walk_start' && updatedPlan.boardingStop) {
           updatedPlan.boardingStop.walkMeters = item.geom.distance_m;
           updatedPlan.boardingStop.walkKm = Number((item.geom.distance_m / 1000).toFixed(2));
@@ -665,12 +691,12 @@ function renderPlaceTransitGuideCard(place, origin, plan, effectiveMode = 'trans
   if (!box || !plan) return;
   const isAr = currentLang === 'ar';
   const destName = isAr ? (place.name_ar || place.name_en) : (place.name_en || place.name_ar);
-  const gmapsTransitUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${origin.lat},${origin.lng}`)}&destination=${encodeURIComponent(`${place.latitude},${place.longitude}`)}&travelmode=transit`;
-  const gmapsWalkUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${origin.lat},${origin.lng}`)}&destination=${encodeURIComponent(`${place.latitude},${place.longitude}`)}&travelmode=walking`;
 
   const isWalkMode = effectiveMode === 'walk';
+  const isCarMode = effectiveMode === 'car';
+  const isTransitMode = !isWalkMode && !isCarMode;
   const isSameSpot = plan.directDistKm < 0.08;
-  const boardInfo = (isWalkMode ? plan.nearestOriginStop : (plan.boardingStop || plan.nearestOriginStop));
+  const boardInfo = (isWalkMode || isCarMode ? plan.nearestOriginStop : (plan.boardingStop || plan.nearestOriginStop));
   const boardStopName = boardInfo ? (isAr ? boardInfo.stop.name_ar : boardInfo.stop.name_en) : '—';
   const boardRouteCode = boardInfo && boardInfo.route ? boardInfo.route.code : '';
   const boardWalkText = boardInfo ? `${formatWalkDist(boardInfo.walkMeters, isAr)} · ~${boardInfo.walkMins} ${isAr ? 'د مشياً' : 'min walk'}` : '';
@@ -682,13 +708,79 @@ function renderPlaceTransitGuideCard(place, origin, plan, effectiveMode = 'trans
   const modeSwitcherHtml = `
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
       <button type="button" class="btn ${isWalkMode ? 'btn-green' : 'btn-soft'}" style="padding:6px 12px;font-size:12.5px" onclick="setPlaceTravelMode('walk')">
-        🚶 ${esc(isAr ? 'المشي إلى الموقع' : 'Walk to Place')}${plan.walkRecommended ? (isAr ? ' · الأنسب' : ' · Best') : ''}
+        🚶 ${esc(isAr ? 'المشي إلى الموقع' : 'Walk')}${plan.walkRecommended ? (isAr ? ' · الأنسب' : ' · Best') : ''}
       </button>
-      <button type="button" class="btn ${!isWalkMode ? 'btn-green' : 'btn-soft'}" style="padding:6px 12px;font-size:12.5px" onclick="setPlaceTravelMode('transit')">
+      <button type="button" class="btn ${isCarMode ? 'btn-green' : 'btn-soft'}" style="padding:6px 12px;font-size:12.5px" onclick="setPlaceTravelMode('car')">
+        🚗 ${esc(isAr ? 'بالسيارة' : 'By Car')}${plan.carRecommended ? (isAr ? ' · الأنسب' : ' · Best') : ''}
+      </button>
+      <button type="button" class="btn ${isTransitMode ? 'btn-green' : 'btn-soft'}" style="padding:6px 12px;font-size:12.5px" onclick="setPlaceTravelMode('transit')">
         🚌 ${esc(isAr ? 'النقل العام (حافلات المدينة)' : 'Public Transit (Bus)')}
       </button>
     </div>
   `;
+
+  if (isCarMode) {
+    const driveKm = plan.estDriveKm != null ? plan.estDriveKm : Number((plan.directDistKm * 1.28).toFixed(1));
+    const driveMins = plan.estDriveMins != null ? plan.estDriveMins : Math.max(3, Math.round((driveKm / 42) * 60 + 2));
+    const estTaxiMin = Math.max(12, Math.round(driveKm * 2.2 + 8));
+    const estTaxiMax = Math.max(18, Math.round(driveKm * 3.1 + 12));
+    const carAdvice = plan.transitTooFar
+      ? (isAr ? '✅ الوجهة بعيدة عن محطات الحافلات — السيارة أو تطبيقات التوصيل هي الخيار الأنسب' : '✅ Far from bus stops — Car or ride-hailing is strongly recommended')
+      : (isAr ? '🚗 مسار قيادة مباشر عبر شوارع المدينة المنورة' : '🚗 Direct driving route across Madinah roads');
+
+    box.innerHTML = `
+      <div class="transit-guide-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          ${modeSwitcherHtml}
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-gold" style="padding:5px 12px;font-size:12px" onclick="document.getElementById('placeMiniMap')&&document.getElementById('placeMiniMap').scrollIntoView({behavior:'smooth',block:'center'})">🗺️ ${esc(isAr ? 'عرض مسار السيارة على الخريطة' : 'Show Driving Route on Map')}</button>
+          </div>
+        </div>
+
+        <div class="transit-kpi-grid">
+          <div class="transit-kpi-card">
+            <div class="transit-kpi-label">🚗 ${esc(isAr ? 'المسافة بالسيارة' : 'Driving Distance')}</div>
+            <div class="transit-kpi-val" style="color:#0369a1">${isSameSpot ? esc(isAr ? 'في الموقع' : 'At location') : `${driveKm} ${esc(isAr ? 'كم' : 'km')}`}</div>
+            <div class="transit-kpi-sub">${esc(carAdvice)}</div>
+          </div>
+          <div class="transit-kpi-card">
+            <div class="transit-kpi-label">⏱️ ${esc(isAr ? 'الوقت المتوقع بالسيارة' : 'Est. Driving Time')}</div>
+            <div class="transit-kpi-val">${isSameSpot ? '0' : `~${driveMins}`} ${esc(isAr ? 'دقيقة' : 'mins')}</div>
+            <div class="transit-kpi-sub">${esc(isAr ? 'بحسب حركة المرور المعتادة' : 'Under normal traffic conditions')}</div>
+          </div>
+          <div class="transit-kpi-card">
+            <div class="transit-kpi-label">🚕 ${esc(isAr ? 'تقدير أجرة التوصيل / التاكسي' : 'Est. Ride-Hailing / Taxi')}</div>
+            <div class="transit-kpi-val">${isSameSpot ? '—' : `${estTaxiMin}–${estTaxiMax} ${esc(isAr ? 'ريال' : 'SAR')}`}</div>
+            <div class="transit-kpi-sub">${esc(isAr ? 'عبر أوبر أو كريم أو التاكسي الرسمي' : 'Via Uber, Careem, or official taxi')}</div>
+          </div>
+          <div class="transit-kpi-card">
+            <div class="transit-kpi-label">🚌 ${esc(isAr ? 'تغطية النقل العام للوجهة' : 'Bus Coverage at Destination')}</div>
+            <div style="margin-top:4px">
+              ${plan.transitTooFar
+                ? `<span class="badge badge-warn" style="font-size:12px;background:#fef3c7;color:#92400e">⚠️ ${esc(isAr ? `أقرب محطة تبعد ${alightInfo ? alightInfo.walkKm : ''} كم` : `Nearest bus stop ${alightInfo ? alightInfo.walkKm : ''} km away`)}</span>`
+                : `<span class="badge badge-green" style="font-size:12px">✅ ${esc(isAr ? 'متاح أيضاً عبر حافلات المدينة' : 'Also reachable by Madinah Bus')}</span>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="transit-steps-list">
+          <div class="transit-step-row">
+            <span class="transit-step-dot" style="background:#0369a1">🚗</span>
+            <div>
+              <b>${esc(isAr ? `اتجه بالسيارة مباشرة إلى ${destName}` : `Drive directly to ${destName}`)}</b>
+              <div style="font-size:12.5px;color:#374151;margin-top:2px">${esc(isAr
+                ? `المسار الأزرق المرسوم على الخريطة أعلاه يوضح الطريق الفعلي للسيارات داخل التطبيق (${driveKm} كم · ~${driveMins} دقيقة).`
+                : `The solid blue line on the map above plots the real road route inside the app (${driveKm} km · ~${driveMins} mins).`)}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    if (currentLang !== 'ar' && MG_I18N && MG_I18N.scheduleDomTranslation) {
+      MG_I18N.scheduleDomTranslation(currentLang);
+    }
+    return;
+  }
 
   if (isWalkMode) {
     const walkDistStr = formatWalkDist(plan.directDistKm * 1000, isAr);
@@ -883,6 +975,17 @@ function renderPlaceTransitGuideCard(place, origin, plan, effectiveMode = 'trans
           <a class="btn btn-soft" style="padding:5px 10px;font-size:12px" href="#/transport">🗺️ ${esc(isAr ? 'خارطة الحافلات الكاملة' : 'Full Bus Network')}</a>
         </div>
       </div>
+
+      ${plan.transitTooFar ? `
+        <div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div style="font-size:13px;color:#92400e;font-weight:700">
+            ⚠️ ${esc(isAr
+              ? `هذه الوجهة بعيدة عن أقرب محطة حافلات (${alightInfo ? alightInfo.walkKm : ''} كم) — نوصي بالوصول بالسيارة أو تطبيقات التوصيل بدلاً من المشي الطويل.`
+              : `This destination is far from the nearest bus stop (${alightInfo ? alightInfo.walkKm : ''} km) — we recommend going by car or ride-hailing.`)}
+          </div>
+          <button type="button" class="btn btn-green" style="padding:5px 12px;font-size:12px" onclick="setPlaceTravelMode('car')">🚗 ${esc(isAr ? 'عرض مسار السيارة' : 'Switch to Car Route')}</button>
+        </div>
+      ` : ''}
 
       <div class="transit-kpi-grid">
         <div class="transit-kpi-card">

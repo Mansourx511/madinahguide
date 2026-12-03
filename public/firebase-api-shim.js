@@ -10,7 +10,7 @@
   const FS_BASE = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(FB_CONFIG.projectId) + '/databases/(default)/documents';
   const SESSION_KEY = 'mg_fb_session_v1';
   const OWNER_EMAIL = 'ab03bad@gmail.com';
-  const SHIM_VERSION = '19';
+  const SHIM_VERSION = '23';
 
   window.__MG_FIREBASE_MODE = true;
 
@@ -2058,7 +2058,7 @@
         created_at: new Date().toISOString(),
       }, false);
       if (!res.ok) return jsonResponse({ error: 'submit_failed' }, 500);
-      return jsonResponse({ ok: true, id: rid, status: 'pending', message: 'تم إرسال تقييمك للمراجعة بنجاح.' }, 201);
+      return jsonResponse({ ok: true, id: rid, review_id: rid, status: 'pending', message: 'تم إرسال تقييمك للمراجعة بنجاح.' }, 201);
     }
 
     if (p === '/api/visitor-submissions' && method === 'POST') {

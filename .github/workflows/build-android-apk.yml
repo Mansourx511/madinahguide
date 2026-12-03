@@ -28,17 +28,26 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install dependencies (Capacitor 7 for Android 6.0+ / API 23+ emulator & device compatibility)
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund \
+            @capacitor/core@7 \
+            @capacitor/cli@7 \
+            @capacitor/android@7 \
+            @capacitor/geolocation@7 \
+            @capacitor/haptics@7 \
+            @capacitor/share@7 \
+            @capacitor/splash-screen@7 \
+            @capacitor/status-bar@7
 
       - name: Add and sync Capacitor Android project
         run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
+          rm -rf android
+          npx cap add android
           npx cap sync android
 
-      - name: Generate Android icons, splash screens, and manifest permissions
+      - name: Generate Android icons, splash screens, manifest permissions & API 23+ config
         run: node prepare-android-assets.js
 
       - name: Build Android APK (assembleDebug)
@@ -47,11 +56,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Package TaibahGuide-android.apk
+      - name: Package & verify TaibahGuide-android.apk
         run: |
           mkdir -p build
           cp android/app/build/outputs/apk/debug/app-debug.apk build/TaibahGuide-android.apk
           ls -lh build/TaibahGuide-android.apk
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$AAPT2" ]; then
+            "$AAPT2" dump badging build/TaibahGuide-android.apk | grep -E "package:|sdkVersion:|targetSdkVersion:"
+          fi
 
       - name: Upload TaibahGuide-android.apk artifact
         uses: actions/upload-artifact@v4

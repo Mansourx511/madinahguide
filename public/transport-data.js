@@ -51,7 +51,7 @@
       notes_en: 'Dedicated shuttle linking Haramain High-Speed Railway Station directly to the Prophet’s Mosque bus hub on Ring Road 1.',
       stops: [
         { id: 's-hhr', name_ar: 'محطة حافلات قطار الحرمين السريع', name_en: 'Haramain Railway Station Bus Hub', lat: 24.47204, lng: 39.69909, interchange: true },
-        { id: 's-dar-madinah', name_ar: 'مدينة المعرفة / متحف دار المدينة', name_en: 'Knowledge Economic City / Dar Al Madinah', lat: 24.46044, lng: 39.68522, interchange: false },
+        { id: 's-dar-madinah', name_ar: 'مدينة المعرفة / متحف دار المدينة', name_en: 'Knowledge Economic City / Dar Al Madinah', lat: 24.47667, lng: 39.68769, interchange: false },
         { id: 's-nabawi-east', name_ar: 'طريق الملك عبدالعزيز (شرق البقيع)', name_en: 'King Abdulaziz Rd (East of Al-Baqi)', lat: 24.46869, lng: 39.62611, interchange: true },
         { id: 's-nabawi-north', name_ar: 'محطة حافلات المسجد النبوي (شمال الحرم · طريق الملك فيصل)', name_en: 'Prophet’s Mosque North Hub (King Faisal Rd)', lat: 24.47414, lng: 39.61125, interchange: true },
       ],
@@ -77,7 +77,7 @@
         { id: 's-rashid', name_ar: 'محطة الراشد ميغا مول (طريق الملك عبدالله)', name_en: 'Al Rashid Mega Mall (King Abdullah Rd)', lat: 24.48917, lng: 39.64776, interchange: true },
         { id: 's-awali', name_ar: 'محطة حي العوالي', name_en: 'Al-Awali District Stop', lat: 24.45132, lng: 39.63200, interchange: true },
         { id: 's-quba', name_ar: 'محطة حافلات مسجد قباء (طريق قباء)', name_en: 'Quba Mosque Bus Stop (Quba Rd)', lat: 24.43981, lng: 39.61863, interchange: true },
-        { id: 's-alia-mall', name_ar: 'محطة العالية مول', name_en: 'Al-Alia Mall Stop', lat: 24.43242, lng: 39.61691, interchange: true },
+        { id: 's-alia-mall', name_ar: 'محطة العالية مول (طريق قباء / حي الحديقة)', name_en: 'Al-Alia Mall Stop (Quba Rd / Al-Hadiqah)', lat: 24.41343, lng: 39.61911, interchange: true },
         { id: 's-miqat', name_ar: 'محطة مسجد الميقات (ذو الحليفة)', name_en: 'Miqat Dhu al-Hulayfah Stop', lat: 24.41472, lng: 39.54363, interchange: true },
       ],
     },
@@ -126,7 +126,7 @@
         { id: 's-madinah-bus-hub', name_ar: 'محطة حافلات المدينة الرئيسية (بني حارثة)', name_en: 'Madinah Main Bus Station (Bani Haritha)', lat: 24.49187, lng: 39.62436, interchange: true },
         { id: 's-nabawi-north', name_ar: 'محطة حافلات المسجد النبوي (شمال الحرم · طريق الملك فيصل)', name_en: 'Prophet’s Mosque North Hub (King Faisal Rd)', lat: 24.47414, lng: 39.61125, interchange: true },
         { id: 's-dates-mkt', name_ar: 'محطة سوق التمور المركزي (طريق الملك فيصل)', name_en: 'Central Dates Market Stop (King Faisal Rd)', lat: 24.45973, lng: 39.60572, interchange: true },
-        { id: 's-alia-mall', name_ar: 'محطة العالية مول', name_en: 'Al-Alia Mall Stop', lat: 24.43242, lng: 39.61691, interchange: true },
+        { id: 's-alia-mall', name_ar: 'محطة العالية مول (طريق قباء / حي الحديقة)', name_en: 'Al-Alia Mall Stop (Quba Rd / Al-Hadiqah)', lat: 24.41343, lng: 39.61911, interchange: true },
       ],
     },
     {
@@ -151,7 +151,7 @@
         { id: 's-khandaq', name_ar: 'محطة المساجد السبعة / الخندق (طريق السيح)', name_en: 'Seven Mosques / Al-Khandaq (As-Sih Rd)', lat: 24.47575, lng: 39.59472, interchange: true },
         { id: 's-sultana', name_ar: 'محطة طريق سلطانة التجاري', name_en: 'Sultana Commercial Rd Stop', lat: 24.48558, lng: 39.59237, interchange: true },
         { id: 's-qiblatain', name_ar: 'محطة مسجد القبلتين (طريق خالد بن الوليد)', name_en: 'Masjid al-Qiblatain Stop (Khalid Ibn Al-Walid Rd)', lat: 24.48486, lng: 39.57829, interchange: false },
-        { id: 's-quran-complex', name_ar: 'محطة مجمع الملك فهد لطباعة المصحف الشريف', name_en: 'King Fahd Qur’an Printing Complex Stop', lat: 24.51335, lng: 39.58539, interchange: false },
+        { id: 's-quran-complex', name_ar: 'محطة مجمع الملك فهد لطباعة المصحف الشريف (طريق تبوك / النخيل)', name_en: 'King Fahd Qur’an Printing Complex Stop (Tabuk Rd / Al-Nakheel)', lat: 24.51595, lng: 39.54138, interchange: false },
       ],
     },
     {
@@ -171,7 +171,7 @@
       notes_ar: 'يربط العالية مول وسوق التمور ومحطة المناخة غرب الحرم بأسواق النور مول ومناطق العيون والقصواء.',
       notes_en: 'Connects Al-Alia Mall, Central Dates Market, and Al-Manakhah (West Haram) with Al Noor Mall and Al-Qaswa.',
       stops: [
-        { id: 's-alia-mall', name_ar: 'محطة العالية مول', name_en: 'Al-Alia Mall Stop', lat: 24.43242, lng: 39.61691, interchange: true },
+        { id: 's-alia-mall', name_ar: 'محطة العالية مول (طريق قباء / حي الحديقة)', name_en: 'Al-Alia Mall Stop (Quba Rd / Al-Hadiqah)', lat: 24.41343, lng: 39.61911, interchange: true },
         { id: 's-dates-mkt', name_ar: 'محطة سوق التمور المركزي (طريق الملك فيصل)', name_en: 'Central Dates Market Stop (King Faisal Rd)', lat: 24.45973, lng: 39.60572, interchange: true },
         { id: 's-nabawi-west', name_ar: 'محطة حافلات المسجد النبوي (غرب الحرم · المناخة / باب السلام)', name_en: 'Prophet’s Mosque West Hub (Al-Manakhah / Bab Al-Salam)', lat: 24.46620, lng: 39.60408, interchange: true },
         { id: 's-noor-mall', name_ar: 'محطة النور مول (طريق الملك عبدالله)', name_en: 'Al Noor Mall Stop (King Abdullah Rd)', lat: 24.49688, lng: 39.59624, interchange: true },
@@ -222,7 +222,7 @@
         { id: 's-qiblatain', name_ar: 'مسجد القبلتين', name_en: 'Masjid al-Qiblatain', lat: 24.48486, lng: 39.57829, interchange: false },
         { id: 's-khandaq', name_ar: 'المساجد السبعة (الخندق)', name_en: 'The Seven Mosques', lat: 24.47575, lng: 39.59472, interchange: true },
         { id: 's-quba', name_ar: 'محطة مسجد قباء', name_en: 'Quba Mosque Bus Stop', lat: 24.43981, lng: 39.61863, interchange: true },
-        { id: 's-hejaz', name_ar: 'محطة سكة حديد الحجاز (العنبرية)', name_en: 'Hejaz Railway Station (Al-Anbariyah)', lat: 24.45973, lng: 39.60572, interchange: false },
+        { id: 's-hejaz', name_ar: 'محطة سكة حديد الحجاز (العنبرية)', name_en: 'Hejaz Railway Station (Al-Anbariyah)', lat: 24.46193, lng: 39.60097, interchange: false },
       ],
     },
     {
@@ -242,7 +242,7 @@
       notes_ar: 'ممشى حضاري آمن ومظلل بطول 3 كم يربط المسجد النبوي بمسجد قباء مروراً بالمساجد التاريخية والمقاهي.',
       notes_en: 'Safe 3 km shaded pedestrian boulevard linking Al-Masjid an-Nabawi to Quba Mosque with cafes and golf shuttles.',
       stops: [
-        { id: 's-nabawi-south-walk', name_ar: 'الساحة الجنوبية للمسجد النبوي (قرب الغمامة)', name_en: 'Prophet’s Mosque South Courtyard', lat: 24.46420, lng: 39.60750, interchange: true },
+        { id: 's-nabawi-south-walk', name_ar: 'الساحة الجنوبية للمسجد النبوي (قرب الغمامة)', name_en: 'Prophet’s Mosque South Courtyard', lat: 24.46581, lng: 39.60696, interchange: true },
         { id: 's-jadeh-mid', name_ar: 'منتصف جادة قباء (المقاهي والأسواق)', name_en: 'Mid Quba Walkway', lat: 24.45180, lng: 39.61380, interchange: false },
         { id: 's-quba', name_ar: 'ساحة مسجد قباء', name_en: 'Quba Mosque Plaza', lat: 24.43981, lng: 39.61863, interchange: true },
       ],
@@ -538,12 +538,20 @@
       walkMins: Math.max(1, Math.round((walkEndKm / 4.5) * 60)),
     } : nearestDestStop;
 
-    // Recommend walking directly for nearby places (<= 1.2 km) OR when bus rides 0 stops
-    const walkRecommended = totalStops === 0 || directDistKm <= 1.2 || (directDistKm <= 1.5 && directWalkMins <= totalTimeMins);
+    // Recommend walking directly for nearby places (<= 1.2 km) OR when bus rides 0 stops and close
+    const walkRecommended = directDistKm <= 1.2 || (totalStops === 0 && directDistKm <= 2.0) || (directDistKm <= 1.5 && directWalkMins <= totalTimeMins);
+
+    // Detect destinations far from any public bus stop (> 2.0 km walk from nearest bus stop)
+    const destStopWalkKm = alightingStop ? Number(alightingStop.walkKm || 0) : directDistKm;
+    const origStopWalkKm = boardingStop ? Number(boardingStop.walkKm || 0) : directDistKm;
+    const transitTooFar = !walkRecommended && (destStopWalkKm > 2.0 || origStopWalkKm > 2.5);
+    const carRecommended = transitTooFar || (totalStops === 0 && directDistKm > 2.0);
+    const estDriveKm = Number((directDistKm * 1.28).toFixed(1));
+    const estDriveMins = Math.max(3, Math.round((estDriveKm / 42) * 60 + 2));
 
     // Estimate fare from routes used
     let estimatedFareSar = 0;
-    if (!walkRecommended && legs.length > 0) {
+    if (!walkRecommended && !carRecommended && legs.length > 0) {
       for (const leg of legs) {
         const isExpress = leg.route.code === '400' || leg.route.code === '300';
         estimatedFareSar += isExpress ? 11.5 : 3.45;
@@ -556,7 +564,11 @@
       destination: { lat: dLat, lng: dLng },
       directDistKm,
       directWalkMins,
+      estDriveKm,
+      estDriveMins,
       walkRecommended,
+      carRecommended,
+      transitTooFar,
       nearestOriginStop,
       boardingStop,
       alightingStop,
@@ -565,7 +577,7 @@
       transfersCount,
       transfers,
       legs,
-      totalTimeMins: walkRecommended ? directWalkMins : totalTimeMins,
+      totalTimeMins: walkRecommended ? directWalkMins : (carRecommended ? estDriveMins : totalTimeMins),
       estimatedFareSar,
     };
   }

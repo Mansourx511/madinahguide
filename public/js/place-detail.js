@@ -155,7 +155,7 @@ async function renderPlaceDetail(slug) {
             ${p.booking_url ? `<a class="btn btn-green" href="${esc(p.booking_url)}" target="_blank" rel="noopener">📅 ${isAr ? 'رابط الحجز ↗' : 'Book Now ↗'}</a>` : ''}
             ${p.menu_url ? `<a class="btn btn-green" href="${esc(p.menu_url)}" target="_blank" rel="noopener">🍽️ ${isAr ? 'عرض المنيو ↗' : 'View Menu ↗'}</a>` : ''}
             ${p.website_url ? `<a class="btn btn-soft" href="${esc(p.website_url)}" target="_blank" rel="noopener">${isAr ? 'الموقع الرسمي ↗' : 'Official Website ↗'}</a>` : ''}
-            <button type="button" class="btn btn-soft" onclick="openCategorySuggestionModal(${Number(p.id)}, ${JSON.stringify(placeName)})">🏷️ ${isAr ? 'اقترح تصنيفًا مناسبًا' : 'Suggest Category'}</button>
+            <button type="button" class="btn btn-soft" data-place-name="${esc(placeName)}" onclick="openCategorySuggestionModal(${Number(p.id)}, this.dataset.placeName)">🏷️ ${isAr ? 'اقترح تصنيفًا مناسبًا' : 'Suggest Category'}</button>
           </div>
         </div>
         ${p.latitude != null && p.longitude != null ? `
@@ -487,12 +487,13 @@ async function submitReview(ev, placeId) {
       body: JSON.stringify(payload),
     });
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok && j.review_id) {
+    if (r.ok && (j.ok || j.review_id || j.id)) {
       msgEl.style.color = '#15803d';
       msgEl.style.background = '#ecfdf5';
+      msgEl.style.border = '1px solid #86efac';
       msgEl.style.padding = '8px 12px';
       msgEl.style.borderRadius = '8px';
-      msgEl.textContent = isAr ? (j.message || 'تم استلام تعليقك وهو بانتظار المراجعة.') : 'Your review has been submitted and is pending moderation.';
+      msgEl.textContent = isAr ? ('✅ ' + (j.message || 'تم استلام تقييمك بنجاح وهو بانتظار المراجعة.')) : '✅ Your review has been submitted and is pending moderation.';
       ev.target.reset();
     } else {
       msgEl.style.color = '#b91c1c';

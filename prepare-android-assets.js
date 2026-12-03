@@ -120,9 +120,38 @@ function patchStringsAndManifest() {
         );
       }
     }
+    if (!mf.includes('android:usesCleartextTraffic')) {
+      mf = mf.replace('<application', '<application\n        android:usesCleartextTraffic="true"');
+    }
+    if (!mf.includes('android:extractNativeLibs')) {
+      mf = mf.replace('<application', '<application\n        android:extractNativeLibs="true"');
+    }
     fs.writeFileSync(MANIFEST_PATH, mf, 'utf8');
   }
-  console.log('[android-assets] Patched strings.xml (دليل طيبة) and AndroidManifest.xml permissions.');
+
+  // Ensure broad Android emulator & device compatibility (Android 6.0+ / API 23+, including BlueStacks Nougat32 API 25)
+  const varsPath = path.join(ROOT, 'android', 'variables.gradle');
+  if (fs.existsSync(varsPath)) {
+    let vg = fs.readFileSync(varsPath, 'utf8');
+    vg = vg.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 23');
+    fs.writeFileSync(varsPath, vg, 'utf8');
+  }
+
+  const appGradlePath = path.join(ROOT, 'android', 'app', 'build.gradle');
+  if (fs.existsSync(appGradlePath)) {
+    let bg = fs.readFileSync(appGradlePath, 'utf8');
+    bg = bg.replace(/versionCode\s+\d+/, 'versionCode 23');
+    bg = bg.replace(/versionName\s+"[^"]+"/, 'versionName "2.3.0"');
+    if (!bg.includes('v1SigningEnabled')) {
+      bg = bg.replace(
+        /buildTypes\s*\{/,
+        `signingConfigs {\n        debug {\n            v1SigningEnabled true\n            v2SigningEnabled true\n        }\n    }\n    buildTypes {`
+      );
+    }
+    fs.writeFileSync(appGradlePath, bg, 'utf8');
+  }
+
+  console.log('[android-assets] Patched strings.xml (دليل طيبة), AndroidManifest.xml, minSdkVersion=23, and v1+v2 signing.');
 }
 
 async function main() {

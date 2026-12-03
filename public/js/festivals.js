@@ -337,7 +337,7 @@ async function renderFestivalDetailPage(id) {
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <button type="button" class="btn btn-gold" onclick="downloadFestivalIcsById(${f.id})">📅 ${isAr ? 'أضف للتقويم (.ics)' : 'Add to Calendar (.ics)'}</button>
               <button type="button" class="btn btn-green" onclick="addFestivalToPlannerById(${f.id})">+ ${isAr ? 'أضف لمساري' : 'Add to Trip'}</button>
-              ${f.maps_url ? `<button type="button" class="btn btn-soft" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMap({title:${JSON.stringify(f.title || '')},subtitle:${JSON.stringify(f.location_name || '')},mapsUrl:${JSON.stringify(f.maps_url || '')}})">🗺️ ${isAr ? 'الموقع على الخريطة' : 'Location on Map'}</button>` : ''}
+              ${f.maps_url ? `<button type="button" class="btn btn-soft" data-map-title="${esc(f.title || '')}" data-map-subtitle="${esc(f.location_name || '')}" data-map-url="${esc(f.maps_url || '')}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)">🗺️ ${isAr ? 'الموقع على الخريطة' : 'Location on Map'}</button>` : ''}
               ${f.tickets_url ? `<a class="btn btn-soft" href="${esc(f.tickets_url)}" target="_blank" rel="noopener">🎟️ ${isAr ? 'التذاكر أو التسجيل' : 'Tickets / Registration'} ↗</a>` : ''}
             </div>
           </div>
