@@ -13,7 +13,10 @@
       "routing.openstreetmap.de",
       "api.open-meteo.com",
       "api.aladhan.com",
-      "translate.googleapis.com"
+      "translate.googleapis.com",
+      "firestore.googleapis.com",
+      "identitytoolkit.googleapis.com",
+      "securetoken.googleapis.com"
     ]
   },
   "ios": {

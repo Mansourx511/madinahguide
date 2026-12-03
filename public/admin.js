@@ -49,22 +49,48 @@ async function initAdmin() {
 }
 
 function renderLogin() {
+  const isFb = Boolean(window.__MG_FIREBASE_MODE);
   document.getElementById('adminApp').innerHTML = `
-    <div class="card" style="max-width:420px;margin:40px auto">
+    <div class="card" style="max-width:440px;margin:40px auto">
       <h2 style="margin-top:0">🔐 دخول فريق العمل</h2>
-      <p style="color:#6b7280;font-size:13.5px">هذه اللوحة مخصصة للمدير وأعضاء فريق التحرير المصرح لهم فقط.</p>
+      <p style="color:#6b7280;font-size:13.5px">${isFb ? 'سجّل الدخول بحسابك المسجّل في Firebase Auth لإدارة دليل طيبة مباشرة أونلاين.' : 'هذه اللوحة مخصصة للمدير وأعضاء فريق التحرير المصرح لهم فقط.'}</p>
       <form onsubmit="doLogin(event)" style="display:flex;flex-direction:column;gap:10px">
-        <input class="input" id="lu" placeholder="اسم المستخدم" required />
-        <input class="input" id="lp" type="password" placeholder="كلمة المرور" required />
-        <div id="lerr" style="color:#b91c1c;font-size:13px"></div>
-        <button type="submit" class="btn btn-green">تسجيل الدخول</button>
+        <input class="input" id="lu" type="${isFb ? 'email' : 'text'}" placeholder="${isFb ? 'البريد الإلكتروني (مثل ab03bad@gmail.com)' : 'اسم المستخدم'}" autocomplete="username" required />
+        <input class="input" id="lp" type="password" placeholder="كلمة المرور" autocomplete="current-password" required />
+        <div id="lerr" style="color:#b91c1c;font-size:13px;line-height:1.6"></div>
+        <button type="submit" class="btn btn-green" id="lbtn">تسجيل الدخول</button>
+        ${isFb ? `<button type="button" class="btn btn-soft" style="font-size:12.5px" onclick="doResetPassword()">نسيت كلمة المرور؟ (إرسال رابط تعيين)</button>` : ''}
       </form>
     </div>
   `;
 }
 
+async function doResetPassword() {
+  const emailEl = document.getElementById('lu');
+  const errEl = document.getElementById('lerr');
+  const email = (emailEl && emailEl.value.trim()) || prompt('أدخل بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور:');
+  if (!email) return;
+  const r = await reqJson('/api/auth/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  if (r.ok) {
+    errEl.style.color = '#15803d';
+    errEl.textContent = r.j.message || 'تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني.';
+  } else {
+    errEl.style.color = '#b91c1c';
+    errEl.textContent = r.j.message || 'تعذر إرسال رابط إعادة التعيين.';
+  }
+}
+
 async function doLogin(ev) {
   ev.preventDefault();
+  const errEl = document.getElementById('lerr');
+  const btn = document.getElementById('lbtn');
+  errEl.style.color = '#b91c1c';
+  errEl.textContent = '';
+  if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التحقق...'; }
   const r = await reqJson('/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -73,8 +99,9 @@ async function doLogin(ev) {
       password: document.getElementById('lp').value,
     }),
   });
+  if (btn) { btn.disabled = false; btn.textContent = 'تسجيل الدخول'; }
   if (!r.ok) {
-    document.getElementById('lerr').textContent = 'بيانات الدخول غير صحيحة أو الحساب معطل.';
+    errEl.textContent = (r.j && r.j.message) || 'بيانات الدخول غير صحيحة أو الحساب معطل.';
     return;
   }
   initAdmin();
@@ -1990,7 +2017,7 @@ async function renderAnnouncementsTab(box) {
       </div>
       <form onsubmit="submitAdminAnnouncement(event, 'published')" style="display:flex;flex-direction:column;gap:12px">
         <label style="font-size:13px;font-weight:700">عنوان الرسالة *
-          <input class="input" id="annTitleInput" required maxlength="200" placeholder="مثال: تحديث مهم لمستخدمي دليل إسلام آباد" value="${esc(editing ? editing.title : '')}" />
+          <input class="input" id="annTitleInput" required maxlength="200" placeholder="مثال: تحديث مهم لمستخدمي دليل طيبة" value="${esc(editing ? editing.title : '')}" />
         </label>
 
         <div>
@@ -2358,7 +2385,7 @@ function openHealthModal(id) {
         <label>الملكية<select name="ownership"><option value="private" ${f.ownership === 'private' ? 'selected' : ''}>خاص</option><option value="government" ${f.ownership === 'government' ? 'selected' : ''}>حكومي</option></select></label>
         <label>الاسم بالعربية *<input name="name_ar" required value="${esc(f.name_ar || '')}" /></label>
         <label>الاسم بالإنجليزية *<input name="name_en" required value="${esc(f.name_en || '')}" /></label>
-        <label>المنطقة (مثل F-10, H-8)<input name="area" value="${esc(f.area || '')}" /></label>
+        <label>المنطقة (مثل المنطقة المركزية، قباء، سلطانة)<input name="area" value="${esc(f.area || '')}" /></label>
         <label>رقم الهاتف الرسمي<input name="phone" value="${esc(f.phone || '')}" /></label>
         <label style="grid-column:1/-1">العنوان بالعربية<input name="address_ar" value="${esc(f.address_ar || '')}" /></label>
         <label style="grid-column:1/-1">العنوان بالإنجليزية<input name="address_en" value="${esc(f.address_en || '')}" /></label>
