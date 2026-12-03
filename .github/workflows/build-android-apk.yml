@@ -30,16 +30,20 @@ jobs:
 
       - name: Install dependencies (Capacitor 7 for Android 6.0+ / API 23+ emulator & device compatibility)
         run: |
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            delete pkg.dependencies['@capacitor/ios'];
+            for (const k of Object.keys(pkg.dependencies)) {
+              if (k.startsWith('@capacitor/')) pkg.dependencies[k] = '^7.0.0';
+            }
+            for (const k of Object.keys(pkg.devDependencies || {})) {
+              if (k.startsWith('@capacitor/')) pkg.devDependencies[k] = '^7.0.0';
+            }
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+          "
+          rm -f package-lock.json
           npm install --no-audit --no-fund
-          npm install --no-save --no-audit --no-fund \
-            @capacitor/core@7 \
-            @capacitor/cli@7 \
-            @capacitor/android@7 \
-            @capacitor/geolocation@7 \
-            @capacitor/haptics@7 \
-            @capacitor/share@7 \
-            @capacitor/splash-screen@7 \
-            @capacitor/status-bar@7
 
       - name: Add and sync Capacitor Android project
         run: |
