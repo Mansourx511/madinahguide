@@ -43,10 +43,10 @@
 - **أدوات المحاكاة المثبّتة:**
   - `android` CLI: `C:\Users\ابو عبيد\AppData\AndroidCLI\android.exe` + SDK على `D:\Android\Sdk`.
   - محاكي **BlueStacks 5.22** الخفيف: `D:\BlueStacksInstaller.exe`.
-- **نسخ تطبيقات الجوال الجاهزة حالياً:**
-  - أندرويد (**`v23` / `v2.3.0` — متوافق مع Android 6.0+ / API 23+ ومحاكيات BlueStacks Nougat32 / Pie64**): `d:\Projects\madinahguide\build\TaibahGuide-android.apk` (13.14 MB، توقيع v1+v2)
-  - آيفون (مبنية على `v20` — يمكن إعادة بنائها على `v23` عند الطلب): `d:\Projects\madinahguide\build\TaibahGuide-unsigned.ipa` (9.12 MB)
-  - محاكي آيفون (Appetize، مبنية على `v20`): `d:\Projects\madinahguide\build\TaibahGuide-simulator-appetize.zip` (9.64 MB)
+- **نسخ تطبيقات الجوال الجاهزة حالياً (جميعها مبنية على `v24 Offline-First` مع 617 بلاطة خريطة محلية):**
+  - أندرويد (**`v24` / `v2.4.0` — متوافق مع Android 6.0+ / API 23+ ومحاكيات BlueStacks Nougat32 / Pie64**): `d:\Projects\madinahguide\build\TaibahGuide-android.apk` (23.3 MB، توقيع v1+v2)
+  - آيفون (**`v24` — Sideloadly / AltStore**): `d:\Projects\madinahguide\build\TaibahGuide-unsigned.ipa` (19.28 MB)
+  - محاكي آيفون (**`v24` — Appetize.io**): `d:\Projects\madinahguide\build\TaibahGuide-simulator-appetize.zip` (19.79 MB)
 
 ---
 
@@ -55,13 +55,14 @@
 - **`v20` (مكتمل ومنشور):** ربط Firebase Auth + Cloud Firestore المباشر (`firebase-api-shim.js` + `admin.js?v=5`)، اعتماد الأماكن والتقييمات من `/admin.html`، بناء `.ipa` و`.apk` وAppetize `.zip`.
 - **`v21` (مكتمل ومنشور):** إنشاء `public/walkable-subsites.js` بـ **49 معلماً تاريخياً داخلياً ومجاوراً يُزار مشياً** ضمن 10 مجمعات رئيسية (المسجد النبوي: الروضة، الحجرة النبوية، المكتبة، أهل الصفة، البقيع، السيرة، الغمامة، سقيفة بني ساعدة؛ مسجد قباء: بئر أريس، دار كلثوم بن الهدم، بستان المستظل وبئر عذق، مسجد الجمعة، جادة قباء، بئر غرس؛ جبل أحد؛ المساجد السبعة؛ جادة قباء؛ محطة الحجاز؛ القبلتين؛ الغمامة؛ الساحات؛ سوق التمور).
 - **`v22` (مكتمل):** إزالة جميع الروابط الخارجية لخرائط قوقل ويوتيوب، نافذة الخريطة الموحّدة داخل التطبيق (`MG_SUBSITES.openInAppMap`)، وتشغيل يوتيوب مدمجاً داخل التطبيق.
-- **`v23` (النسخة الحية الحالية — منشورة على Firebase `madinah-guide-sa` وGitHub `f102a9c` ومبنية داخل `TaibahGuide-android.apk`):**
-  - تصحيح جميع الـ **19 موقعاً وحيّاً وإحداثية** (المستشفيات الستة الكبرى + منتزه البيضاء + العالية مول + الدانوب + دار المدينة + حديقة الملك فهد + لو ميريديان + بستان المستظل + محطة قطار الحرمين + بئر عثمان + محطة الحجاز + بئر غرس + مسجد الغمامة + مسجد الإجابة + الراشد مول + توضيح سوق التمور القديم بالعنبرية مقابل سوق مدينة الغذاء الجديد + 5 محطات حافلات في `transport-data.js`).
-  - إصلاح عطل زر الخريطة (`SyntaxError`) في `#/health` و`#/transport` و`#/festivals` و`#/visitor-places` وبطاقات الأماكن باستبدال `JSON.stringify` داخل `onclick` بمساعد آمن `MG_SUBSITES.openInAppMapFromEl(this)` مع سمات `data-map-*`.
-  - إضافة تبويب **`🚗 بالسيارة`** داخل صفحة كل موقع مع رسم المسار الفعلي للسيارات وتقدير الأجرة والتنبيه التلقائي للوجهات البعيدة عن الحافلات (>2 كم مثل منتزه البيضاء).
-  - استبدال فيديو المسجد النبوي المحذوف (`aTGWwBffPDc`) بوثائقي شغال ومقفل (`VGdm_5AjxG4` — `is_admin_managed=1`).
-  - إصلاح رسالة تأكيد التقييم (إرجاع `review_id` في `firebase-api-shim.js` وعرض الصندوق الأخضر عند `HTTP 200/201`)، وإزالة آخر بقايا نص `Google Maps`، ومنع الإغلاق العرضي لنافذة إضافة موقع، وتوزيع استدعاءات OSRM في `#/transport`.
-  - **إصلاح توافق أندرويد على المحاكي:** سبب فشل الـ APK السابق في BlueStacks (`Nougat32` = Android 7.1 / API 25) كان `INSTALL_FAILED_OLDER_SDK (minSdkVersion=26)` في Capacitor 9. تم تعديل `.github/workflows/build-android-apk.yml` و`prepare-android-assets.js` للبناء بـ **Capacitor 7 (`minSdkVersion=23`, `targetSdkVersion=35`, `v1+v2 signing`, `extractNativeLibs=true`)**، وتم بناء وتنزيل `TaibahGuide-android.apk` (`v2.3.0`, 13.14 MB) والتحقق منه.
+- **`v23` (مكتمل):** تصحيح الـ 19 موقعاً وحيّاً وإحداثية، إصلاح أزرار الخريطة (`openInAppMapFromEl`)، تبويب `🚗 بالسيارة`، استبدال فيديو المسجد النبوي (`VGdm_5AjxG4`)، إصلاح رسالة التقييم، وإصلاح توافق أندرويد (`minSdkVersion=23`).
+- **`v24 — Offline-First` (النسخة الحية الحالية — منشورة على Firebase `madinah-guide-sa` بـ `780` ملفاً وGitHub `611da16` ومبنية داخل جميع تطبيقات الأندرويد والآيفون):**
+  - **تضمين مكتبات الخرائط والخطوط محلياً:** `Leaflet 1.9.4` + `MarkerCluster 1.5.3` (`/vendor/leaflet/`) + خط `Tajawal` (`/fonts/tajawal.css` + 6 ملفات `.woff2`) — صفر اعتماد على `unpkg.com` أو `fonts.googleapis.com`.
+  - **خريطة المدينة المنورة الكاملة بدون إنترنت:** تضمين **617 بلاطة خريطة** ثنائية اللغة (عربي/إنجليزي، مستويات `Z11–Z16` + تكبير ناعم `Z17–Z18`) بحجم 9.86 MB في `/offline-tiles/` مع طبقة هجينة `MG_OFFLINE.createMadinahTileLayer(L)` وخلفية احتياطية نظيفة خارج النطاق.
+  - **28 مسار شوارع مسبق الحساب (`/static-api/offline-routes.json`, 63 KB):** جميع مسارات النقل العام الـ 9/10 وأشهر 19 مساراً من الحرم للمعالم والمستشفيات تعمل فوراً دون OSRM، مع حساب احتياطي فوري لأي نقطتين دون إنترنت.
+  - **قراءة فورية دون تعليق + صندوق إرسال مؤجل (`offline-engine.js` + `firebase-api-shim.js?v=24`):** مهلة `2.6s` لطلبات Firestore وOSRM وOpen-Meteo، حفظ آخر نسخة حية والطقس في `localStorage` مع تقدير مناخي موسمي احتياطي، وحفظ التقييمات واقتراحات الأماكن في `mg_offline_outbox_v1` ومزامنتها تلقائياً عند عودة الإنترنت، وبطاقة بديلة أنيقة لفيديوهات يوتيوب عند انقطاع الاتصال.
+  - **تحديث `Service Worker` (`mg-pwa-fb-v24` + `mg-offline-map-v24`)** + زر `📥 حفظ الخريطة دون إنترنت` لمتصفحات الويب/PWA.
+  - **دمج الخرائط آلياً في CI:** سكربت `fetch-offline-tiles-for-build.js` يسحب الـ 617 بلاطة من Firebase CDN أثناء البناء السحابي ويدمجها داخل `.apk` و`.ipa` وAppetize `.zip` مع بقاء مستودع Git خفيفاً.
 
 ---
 
