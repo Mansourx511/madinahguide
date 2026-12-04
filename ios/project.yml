@@ -31,31 +31,64 @@ targets:
           - "Resources/**"
           - "Assets.xcassets"
           - "Info.plist"
-    resources:
       - path: TaibahGuide/Assets.xcassets
       - path: TaibahGuide/Resources/taibah.db
+        buildPhase: resources
       - path: TaibahGuide/Resources/madinah.mbtiles
         optional: true
+        buildPhase: resources
       - path: TaibahGuide/Resources/languages.json
+        buildPhase: resources
       - path: TaibahGuide/Resources/area_en.json
+        buildPhase: resources
       - path: TaibahGuide/Resources/Fonts
         type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/images
         type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/ar.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/en.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/ur.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/id.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/ms.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/tr.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/fr.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/fa.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/bn.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/hi.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/es.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/de.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/ru.lproj
+        type: folder
+        buildPhase: resources
       - path: TaibahGuide/Resources/zh-Hans.lproj
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.taibahguide.app

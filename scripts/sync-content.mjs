@@ -587,10 +587,13 @@ function buildDatabase() {
 }
 
 function buildLocalizations() {
+  const i18nSrc = fs.readFileSync(path.join(WEB_ROOT, 'public', 'i18n.js'), 'utf8');
   const i18nWin = loadWindowScript(path.join(WEB_ROOT, 'public', 'i18n.js'));
   const webI18n = i18nWin.MG_I18N.I18N;
   const catI18n = i18nWin.MG_I18N.CATEGORY_I18N;
-  const areaEn = i18nWin.MG_I18N.AREA_EN_MAP || {};
+  const areaMatch = i18nSrc.match(/const AREA_EN_MAP = (\{[\s\S]*?\});/);
+  const areaEn = i18nWin.MG_I18N.AREA_EN_MAP || (areaMatch ? new Function(`return (${areaMatch[1]})`)() : {});
+  assert.ok(Object.keys(areaEn).length >= 15, `Expected >= 15 areas in AREA_EN_MAP, got ${Object.keys(areaEn).length}`);
 
   const localesXmlEntries = [];
   let generatedFiles = 0;
