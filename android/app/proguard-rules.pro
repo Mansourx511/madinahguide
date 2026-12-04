@@ -1,0 +1,6 @@
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class kotlinx.serialization.** { *; }
+-keep class com.taibahguide.app.data.** { *; }
+-keep class org.osmdroid.** { *; }
+-dontwarn org.osmdroid.**
+-dontwarn org.slf4j.**

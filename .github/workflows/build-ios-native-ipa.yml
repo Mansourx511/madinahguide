@@ -1,0 +1,68 @@
+name: Build Pure Native iOS Unsigned IPA
+
+on:
+  push:
+    branches: [ main, native-v3 ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Fetch Madinah offline tiles and pack madinah.mbtiles
+        run: node scripts/fetch-mbtiles-ci.mjs
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned iOS Release app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project TaibahGuide.xcodeproj \
+            -scheme TaibahGuide \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package TaibahGuide-native-unsigned.ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R ios/build/DerivedData/Build/Products/Release-iphoneos/TaibahGuide.app build/ipa/Payload/TaibahGuide.app
+          cd build/ipa
+          zip -r -y ../TaibahGuide-native-unsigned.ipa Payload
+          ls -lh ../TaibahGuide-native-unsigned.ipa
+
+      - name: Upload Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TaibahGuide-native-unsigned
+          path: build/TaibahGuide-native-unsigned.ipa
+          retention-days: 30
+
+      - name: Publish to Release native-v3.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view native-v3.0.0 >/dev/null 2>&1 || gh release create native-v3.0.0 --target "${{ github.sha }}" --title "Taibah Guide Pure Native v3.0.0" --notes "Pure Native Kotlin/Compose (Android) & Swift/SwiftUI (iOS) builds with 14 languages, offline SQLite FTS5 & bundled madinah.mbtiles."
+          gh release upload native-v3.0.0 build/TaibahGuide-native-unsigned.ipa --clobber

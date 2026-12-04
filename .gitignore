@@ -1,0 +1,12 @@
+# Native builds & large binary archives generated in CI / sync script
+build/
+*.mbtiles
+.gradle/
+**/build/
+android/.idea/
+android/local.properties
+android/.cxx/
+ios/TaibahGuide.xcodeproj/
+ios/DerivedData/
+.DS_Store
+Thumbs.db

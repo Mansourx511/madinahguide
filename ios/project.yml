@@ -1,0 +1,69 @@
+name: TaibahGuide
+options:
+  bundleIdPrefix: com.taibahguide
+  deploymentTarget:
+    iOS: "15.0"
+  knownRegions:
+    - ar
+    - en
+    - ur
+    - id
+    - ms
+    - tr
+    - fr
+    - fa
+    - bn
+    - hi
+    - es
+    - de
+    - ru
+    - zh-Hans
+  developmentLanguage: ar
+
+targets:
+  TaibahGuide:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: TaibahGuide
+        excludes:
+          - "Resources/**"
+          - "Assets.xcassets"
+          - "Info.plist"
+    resources:
+      - path: TaibahGuide/Assets.xcassets
+      - path: TaibahGuide/Resources/taibah.db
+      - path: TaibahGuide/Resources/madinah.mbtiles
+        optional: true
+      - path: TaibahGuide/Resources/languages.json
+      - path: TaibahGuide/Resources/area_en.json
+      - path: TaibahGuide/Resources/Fonts
+        type: folder
+      - path: TaibahGuide/Resources/images
+        type: folder
+      - path: TaibahGuide/Resources/ar.lproj
+      - path: TaibahGuide/Resources/en.lproj
+      - path: TaibahGuide/Resources/ur.lproj
+      - path: TaibahGuide/Resources/id.lproj
+      - path: TaibahGuide/Resources/ms.lproj
+      - path: TaibahGuide/Resources/tr.lproj
+      - path: TaibahGuide/Resources/fr.lproj
+      - path: TaibahGuide/Resources/fa.lproj
+      - path: TaibahGuide/Resources/bn.lproj
+      - path: TaibahGuide/Resources/hi.lproj
+      - path: TaibahGuide/Resources/es.lproj
+      - path: TaibahGuide/Resources/de.lproj
+      - path: TaibahGuide/Resources/ru.lproj
+      - path: TaibahGuide/Resources/zh-Hans.lproj
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.taibahguide.app
+        PRODUCT_NAME: TaibahGuide
+        MARKETING_VERSION: "3.0.0"
+        CURRENT_PROJECT_VERSION: "30"
+        SWIFT_VERSION: "5.10"
+        INFOPLIST_FILE: TaibahGuide/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
