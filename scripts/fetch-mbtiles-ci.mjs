@@ -8,7 +8,7 @@ import { buildMbtilesFromDir } from './sync-content.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const NATIVE_ROOT = path.resolve(__dirname, '..');
 const CDN_BASE = 'https://madinah-guide-sa.web.app/offline-tiles';
-const MANIFEST_URL = 'https://madinah-guide-sa.web.app/static-api/offline-tiles-manifest.json';
+const MANIFEST_URL = 'https://madinah-guide-sa.web.app/offline-tiles/manifest.json';
 
 async function downloadWithRetry(url, dest) {
   for (let i = 0; i < 3; i++) {
@@ -39,15 +39,16 @@ async function main() {
   if (!mfResp.ok) throw new Error(`Manifest fetch failed: ${mfResp.status}`);
   const manifest = await mfResp.json();
   const tiles = Array.isArray(manifest.tiles) ? manifest.tiles : [];
+  if (tiles.length < 500) throw new Error(`Unexpected tile count: ${tiles.length}`);
   console.log(`Downloading ${tiles.length} Madinah offline tiles for CI madinah.mbtiles...`);
 
   const concurrency = 16;
   let idx = 0;
   async function worker() {
     while (idx < tiles.length) {
-      const t = tiles[idx++];
-      const rel = t.replace(/^\/offline-tiles\//, '');
-      await downloadWithRetry(`${CDN_BASE}/${rel}`, path.join(tmpTiles, rel));
+      const key = String(tiles[idx++] || '').replace(/^\/offline-tiles\//, '').replace(/\.png$/, '');
+      if (!key) continue;
+      await downloadWithRetry(`${CDN_BASE}/${key}.png`, path.join(tmpTiles, `${key}.png`));
     }
   }
   await Promise.all(Array.from({ length: concurrency }, worker));
