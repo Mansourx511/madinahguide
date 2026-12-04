@@ -12,7 +12,7 @@
   const PUBLIC_LIVE_LS_KEY = 'mg_public_live_cache_v1';
   const WEATHER_LS_KEY = 'mg_weather_cache_v1';
   const OWNER_EMAIL = 'ab03bad@gmail.com';
-  const SHIM_VERSION = '24';
+  const SHIM_VERSION = '25';
 
   window.__MG_FIREBASE_MODE = true;
 
@@ -1298,6 +1298,8 @@
         }
         if (fields.category_id) patch.category_id = Number(fields.category_id);
         if (fields.subcategory_id !== undefined) patch.subcategory_id = fields.subcategory_id ? Number(fields.subcategory_id) : null;
+        if (fields.latitude !== undefined && fields.latitude !== '' && Number.isFinite(Number(fields.latitude))) patch.latitude = Number(fields.latitude);
+        if (fields.longitude !== undefined && fields.longitude !== '' && Number.isFinite(Number(fields.longitude))) patch.longitude = Number(fields.longitude);
         if (fields.star_rating !== undefined) patch.star_rating = fields.star_rating ? Number(fields.star_rating) : null;
         if (fields.needs_verification !== undefined) patch.needs_verification = fields.needs_verification === 'true' || fields.needs_verification === true;
         if (fields.has_trainers !== undefined) patch.has_trainers = fields.has_trainers === 'true' || fields.has_trainers === true;
@@ -1881,6 +1883,8 @@
         name_ar: fields.name_ar || '',
         name_en: fields.name_en || '',
         area: fields.area || '',
+        latitude: fields.latitude !== undefined && fields.latitude !== '' && Number.isFinite(Number(fields.latitude)) ? Number(fields.latitude) : 24.4672,
+        longitude: fields.longitude !== undefined && fields.longitude !== '' && Number.isFinite(Number(fields.longitude)) ? Number(fields.longitude) : 39.6112,
         phone: fields.phone || '',
         address_ar: fields.address_ar || '',
         address_en: fields.address_en || '',
@@ -1925,6 +1929,8 @@
           if (fields[k] !== undefined) patch[k] = fields[k];
         }
         if (fields.sort_order !== undefined) patch.sort_order = Number(fields.sort_order);
+        if (fields.latitude !== undefined && fields.latitude !== '' && Number.isFinite(Number(fields.latitude))) patch.latitude = Number(fields.latitude);
+        if (fields.longitude !== undefined && fields.longitude !== '' && Number.isFinite(Number(fields.longitude))) patch.longitude = Number(fields.longitude);
         for (const bk of ['is_featured', 'is_24_hours', 'has_emergency', 'is_hidden']) {
           if (fields[bk] !== undefined) patch[bk] = fields[bk] === 'true' || fields[bk] === true;
         }

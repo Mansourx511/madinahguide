@@ -366,12 +366,24 @@
     const manifest = global.__mgOfflineTileManifest;
     const tiles = Array.isArray(manifest && manifest.tiles) ? manifest.tiles : [];
     const urls = [
-      '/static-api/bundle.json?v=24',
+      '/static-api/bundle.json?v=25',
       '/static-api/offline-routes.json',
+      '/vendor/maplibre/maplibre-gl.js',
+      '/vendor/maplibre/maplibre-gl.css',
+      '/vendor/maplibre/pmtiles.js',
+      '/vendor/maplibre/mapbox-gl-rtl-text.js',
+      '/vector-map/madinah.pmtiles',
+      '/vector-map/fonts/Noto%20Sans%20Regular/0-255.pbf',
+      '/vector-map/fonts/Noto%20Sans%20Regular/256-511.pbf',
+      '/vector-map/fonts/Noto%20Sans%20Regular/1536-1791.pbf',
+      '/vector-map/fonts/Noto%20Sans%20Regular/1792-2047.pbf',
+      '/vector-map/fonts/Noto%20Sans%20Regular/8192-8447.pbf',
+      '/vector-map/fonts/Noto%20Sans%20Regular/64256-64511.pbf',
+      '/vector-map/fonts/Noto%20Sans%20Regular/65024-65279.pbf',
       TILE_MANIFEST_URL,
       ...tiles.map((k) => `/offline-tiles/${k}.png`),
     ];
-    const cache = await caches.open('mg-offline-map-v24');
+    const cache = await caches.open('mg-offline-map-v25');
     let done = 0;
     const total = urls.length;
     const CONCURRENCY = 6;

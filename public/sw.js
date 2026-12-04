@@ -1,10 +1,10 @@
-﻿/* Madinah Guide Independent Offline-First PWA Service Worker (v24 Modular) */
-const CACHE_VERSION = 'mg-pwa-fb-v24';
-const MAP_CACHE = 'mg-offline-map-v24';
+/* Madinah Guide Independent Offline-First PWA Service Worker (v25 + PMTiles Range 206) */
+const CACHE_VERSION = 'mg-pwa-fb-v25';
+const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=21',
+  '/styles.css?v=25',
   '/fonts/tajawal.css?v=24',
   '/fonts/tajawal-1.woff2',
   '/fonts/tajawal-2.woff2',
@@ -20,22 +20,27 @@ const CORE_ASSETS = [
   '/vendor/leaflet/images/marker-icon.png',
   '/vendor/leaflet/images/marker-icon-2x.png',
   '/vendor/leaflet/images/marker-shadow.png',
-  '/firebase-api-shim.js?v=24',
-  '/offline-engine.js?v=24',
+  '/vendor/maplibre/maplibre-gl.css',
+  '/vendor/maplibre/maplibre-gl.js',
+  '/vendor/maplibre/pmtiles.js',
+  '/vendor/maplibre/mapbox-gl-rtl-text.js',
+  '/vector-map/fonts/Noto%20Sans%20Regular/0-255.pbf',
+  '/vector-map/fonts/Noto%20Sans%20Regular/256-511.pbf',
+  '/vector-map/fonts/Noto%20Sans%20Regular/1536-1791.pbf',
+  '/vector-map/fonts/Noto%20Sans%20Regular/1792-2047.pbf',
+  '/vector-map/fonts/Noto%20Sans%20Regular/8192-8447.pbf',
+  '/vector-map/fonts/Noto%20Sans%20Regular/64256-64511.pbf',
+  '/vector-map/fonts/Noto%20Sans%20Regular/65024-65279.pbf',
+  '/firebase-api-shim.js?v=25',
+  '/offline-engine.js?v=25',
   '/native-bridge.js?v=18',
   '/i18n.js?v=18',
   '/transport-data.js?v=24',
   '/walkable-subsites.js?v=24',
   '/planner.js?v=24',
-  '/js/core.js?v=24',
-  '/js/map-transit.js?v=24',
-  '/js/home-search.js?v=18',
-  '/js/place-detail.js?v=24',
-  '/js/health.js?v=24',
-  '/js/festivals.js?v=24',
-  '/js/visitor.js?v=24',
-  '/js/pwa-init.js?v=18',
-  '/static-api/bundle.json?v=24',
+  '/taibah-custom-map.js?v=25',
+  '/js/core.js?v=24', '/js/map-transit.js?v=24', '/js/home-search.js?v=25', '/js/place-detail.js?v=24', '/js/health.js?v=24', '/js/festivals.js?v=24', '/js/visitor.js?v=24', '/js/pwa-init.js?v=25',
+  '/static-api/bundle.json?v=25',
   '/static-api/offline-routes.json',
   '/offline-tiles/manifest.json',
   '/manifest.json?v=2',
@@ -82,6 +87,39 @@ async function fetchWithFastTimeout(req, ms) {
   }
 }
 
+async function handlePmtilesRequest(req) {
+  const rangeHdr = req.headers.get('range');
+  const cleanUrl = new URL(req.url);
+  const fullReq = new Request(cleanUrl.origin + cleanUrl.pathname);
+  const cache = await caches.open(MAP_CACHE);
+  const cached = await cache.match(fullReq);
+
+  if (cached && rangeHdr) {
+    const m = /^bytes=(\d+)-(\d*)$/i.exec(rangeHdr.trim());
+    if (m) {
+      const buf = await cached.arrayBuffer();
+      const total = buf.byteLength;
+      const start = Number(m[1]);
+      const end = m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
+      const slice = buf.slice(start, end + 1);
+      return new Response(slice, {
+        status: 206,
+        statusText: 'Partial Content',
+        headers: {
+          'Content-Range': `bytes ${start}-${end}/${total}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': String(slice.byteLength),
+          'Content-Type': 'application/octet-stream',
+        },
+      });
+    }
+  }
+  if (cached && !rangeHdr) {
+    return cached;
+  }
+  return fetch(req);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -89,12 +127,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  if (url.pathname === '/vector-map/madinah.pmtiles') {
+    event.respondWith(handlePmtilesRequest(req));
+    return;
+  }
+
   if (url.pathname.startsWith('/api/admin') || url.pathname.startsWith('/api/auth') || url.pathname === '/admin.html') {
     return;
   }
 
   if (
     url.pathname.startsWith('/offline-tiles/') ||
+    url.pathname.startsWith('/vector-map/') ||
     url.pathname.startsWith('/images/') ||
     url.pathname.startsWith('/fonts/') ||
     url.pathname.startsWith('/vendor/') ||
@@ -105,7 +149,7 @@ self.addEventListener('fetch', (event) => {
         if (cached) return cached;
         return fetch(req).then((res) => {
           if (res && res.status === 200) {
-            const targetCache = url.pathname.startsWith('/offline-tiles/') ? MAP_CACHE : CACHE_VERSION;
+            const targetCache = (url.pathname.startsWith('/offline-tiles/') || url.pathname.startsWith('/vector-map/')) ? MAP_CACHE : CACHE_VERSION;
             const copy = res.clone();
             caches.open(targetCache).then((c) => c.put(req, copy)).catch(() => {});
           }

@@ -304,6 +304,7 @@ async function renderHome(isBackgroundRefresh = false) {
 
         <div id="mapCenterCard" class="map-center-card">
           <div class="map-float-actions">
+            <button type="button" class="btn btn-green" onclick="navigateTo('#/map')">🗺️ ${currentLang === 'ar' ? 'خريطة طيبة الكاملة' : 'Full Custom Map'}</button>
             <button type="button" class="btn btn-gold" onclick="centerHomeMapOnVisitor(true)">📍 ${currentLang === 'ar' ? 'موقعي' : 'My Location'}</button>
             <button type="button" id="expandMapBtn" class="btn btn-soft" onclick="toggleMapExpand()">${t('expandMap')}</button>
           </div>

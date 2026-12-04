@@ -56,6 +56,16 @@ async function main() {
   await Promise.all(Array.from({ length: 16 }, () => worker()));
   console.log(`[offline-tiles-ci] Done: ok=${ok}/${tiles.length}, failed=${failed}, size=${(totalBytes / 1048576).toFixed(2)} MB`);
   if (ok < 550) throw new Error(`Too few tiles fetched (${ok})`);
+
+  // Also download self-contained Madinah vector basemap (madinah.pmtiles) from Firebase CDN
+  const pmDst = path.join(__dirname, 'public', 'vector-map', 'madinah.pmtiles');
+  fs.mkdirSync(path.dirname(pmDst), { recursive: true });
+  const pmBuf = await fetchBuf('https://madinah-guide-sa.web.app/vector-map/madinah.pmtiles');
+  if (!pmBuf || pmBuf.length < 500000) {
+    throw new Error('Failed to fetch madinah.pmtiles for native bundle');
+  }
+  fs.writeFileSync(pmDst, pmBuf);
+  console.log(`[offline-tiles-ci] Downloaded madinah.pmtiles (${(pmBuf.length / 1048576).toFixed(2)} MB)`);
 }
 
 main().catch((e) => {

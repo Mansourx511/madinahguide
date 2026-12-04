@@ -32,6 +32,79 @@ async function reqJson(url, opts = {}) {
   return { ok: r.ok, status: r.status, j };
 }
 
+let adminPickerMap = null;
+function openAdminMapPicker(btnEl) {
+  const form = btnEl && btnEl.closest ? btnEl.closest('form') : null;
+  if (!form) return;
+  const latInp = form.querySelector('input[name="latitude"]');
+  const lngInp = form.querySelector('input[name="longitude"]');
+  const urlInp = form.querySelector('input[name="google_maps_url"]');
+
+  let initLat = latInp && latInp.value ? Number(latInp.value) : 24.4672;
+  let initLng = lngInp && lngInp.value ? Number(lngInp.value) : 39.6112;
+  if (!Number.isFinite(initLat) || !Number.isFinite(initLng)) {
+    initLat = 24.4672;
+    initLng = 39.6112;
+  }
+
+  const old = document.getElementById('adminMapPickerModal');
+  if (old) old.remove();
+  if (adminPickerMap) { try { adminPickerMap.remove(); } catch (_) {} adminPickerMap = null; }
+
+  const wrap = document.createElement('div');
+  wrap.id = 'adminMapPickerModal';
+  wrap.className = 'modal-backdrop';
+  wrap.style.zIndex = '10020';
+  wrap.innerHTML = `
+    <div class="modal-content" style="max-width:680px;width:100%;padding:16px;border:1.5px solid #c9a227">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0;color:#0f3d2e">📍 اختر الموقع الدقيق على خريطة المدينة</h3>
+        <button type="button" class="btn btn-soft" onclick="document.getElementById('adminMapPickerModal').remove()">✕</button>
+      </div>
+      <p style="margin:0 0 8px;font-size:12.5px;color:#4b5563">انقر في أي نقطة على الخريطة (أو اسحب الدبوس) لتحديد الإحداثيات تلقائياً.</p>
+      <div id="adminPickerCanvas" style="height:360px;width:100%;border-radius:12px;border:1px solid #d1d5db;background:#f5f0e4"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px">
+        <span id="adminPickerReadout" style="font-size:13px;font-weight:700;color:#0f3d2e;direction:ltr">${initLat.toFixed(5)}, ${initLng.toFixed(5)}</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-soft" onclick="document.getElementById('adminMapPickerModal').remove()">إلغاء</button>
+          <button type="button" class="btn btn-green" id="adminPickerConfirmBtn">✅ اعتماد الإحداثيات</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  if (typeof L === 'undefined') return;
+  let picked = { lat: initLat, lng: initLng };
+  adminPickerMap = L.map('adminPickerCanvas').setView([initLat, initLng], 14);
+  (window.MG_OFFLINE && window.MG_OFFLINE.createMadinahTileLayer
+    ? window.MG_OFFLINE.createMadinahTileLayer(L)
+    : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' })
+  ).addTo(adminPickerMap);
+
+  const marker = L.marker([initLat, initLng], { draggable: true }).addTo(adminPickerMap);
+  const syncReadout = (lat, lng) => {
+    picked = { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
+    const r = document.getElementById('adminPickerReadout');
+    if (r) r.textContent = `${picked.lat}, ${picked.lng}`;
+  };
+  marker.on('dragend', () => {
+    const ll = marker.getLatLng();
+    syncReadout(ll.lat, ll.lng);
+  });
+  adminPickerMap.on('click', (ev) => {
+    marker.setLatLng(ev.latlng);
+    syncReadout(ev.latlng.lat, ev.latlng.lng);
+  });
+  document.getElementById('adminPickerConfirmBtn').onclick = () => {
+    if (latInp) latInp.value = String(picked.lat);
+    if (lngInp) lngInp.value = String(picked.lng);
+    if (urlInp && !urlInp.value) urlInp.value = `geo:${picked.lat},${picked.lng}`;
+    wrap.remove();
+  };
+  setTimeout(() => adminPickerMap && adminPickerMap.invalidateSize(), 150);
+}
+
 async function initAdmin() {
   const me = await reqJson('/api/auth/me');
   if (!me.ok) {
@@ -219,7 +292,12 @@ async function renderPlacesTab(box) {
         <input class="input" name="branch_name" placeholder="اسم الفرع (مثل المنطقة المركزية)" />
         <input class="input" name="area" placeholder="المنطقة / الحي (مثل المنطقة المركزية، قباء، سلطانة)" />
         <input class="input" name="address_ar" placeholder="العنوان التفصيلي" />
-        <input class="input" name="google_maps_url" type="url" placeholder="رابط الموقع على Google Maps" />
+        <input class="input" name="google_maps_url" type="text" placeholder="إحداثيات أو رابط الموقع (اختياري)" />
+        <div style="display:flex;gap:6px;align-items:center">
+          <input class="input" name="latitude" type="number" step="0.00001" placeholder="خط العرض (Lat)" style="flex:1" />
+          <input class="input" name="longitude" type="number" step="0.00001" placeholder="خط الطول (Lng)" style="flex:1" />
+          <button type="button" class="btn btn-gold" style="white-space:nowrap;padding:7px 10px" onclick="openAdminMapPicker(this)">📍 اختر على الخريطة</button>
+        </div>
         <input class="input" name="menu_url" type="url" placeholder="رابط المنيو (اختياري)" />
         <input class="input" name="website_url" type="url" placeholder="الموقع الرسمي (اختياري)" />
         <input class="input" name="phone" placeholder="رقم الهاتف" />
@@ -435,7 +513,14 @@ async function openEditPlaceModal(id) {
           <div><label style="font-size:12px">اسم الفرع</label><input class="input" name="branch_name" value="${esc(p.branch_name || '')}" /></div>
           <div><label style="font-size:12px">المنطقة</label><input class="input" name="area" value="${esc(p.area || '')}" /></div>
           <div><label style="font-size:12px">العنوان التفصيلي</label><input class="input" name="address_ar" value="${esc(p.address_ar || '')}" /></div>
-          <div><label style="font-size:12px">رابط Google Maps</label><input class="input" name="google_maps_url" type="url" value="${esc(p.google_maps_url || '')}" /></div>
+          <div><label style="font-size:12px">إحداثيات / رابط الموقع</label><input class="input" name="google_maps_url" type="text" value="${esc(p.google_maps_url || '')}" /></div>
+          <div style="grid-column:span 2"><label style="font-size:12px">الإحداثيات الدقيقة على خريطة طيبة</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input class="input" name="latitude" type="number" step="0.00001" value="${p.latitude ?? ''}" placeholder="خط العرض" style="flex:1" />
+              <input class="input" name="longitude" type="number" step="0.00001" value="${p.longitude ?? ''}" placeholder="خط الطول" style="flex:1" />
+              <button type="button" class="btn btn-gold" style="white-space:nowrap;padding:7px 10px" onclick="openAdminMapPicker(this)">📍 تحديد من الخريطة</button>
+            </div>
+          </div>
           <div><label style="font-size:12px">رابط المنيو</label><input class="input" name="menu_url" type="url" value="${esc(p.menu_url || '')}" /></div>
           <div><label style="font-size:12px">الموقع الرسمي</label><input class="input" name="website_url" type="url" value="${esc(p.website_url || '')}" /></div>
           <div><label style="font-size:12px">رقم الهاتف</label><input class="input" name="phone" value="${esc(p.phone || '')}" /></div>
@@ -2393,7 +2478,15 @@ function openHealthModal(id) {
         <label style="grid-column:1/-1">نبذة تعريفية عن المنشأة<textarea name="description_ar" rows="2">${esc(f.description_ar || '')}</textarea></label>
         <label>ساعات العمل<input name="working_hours_ar" value="${esc(f.working_hours_ar || '')}" /></label>
         <label>الترتيب (رقم أقل يظهر أولًا)<input name="sort_order" type="number" value="${f.sort_order ?? 100}" /></label>
-        <label>رابط Google Maps<input name="google_maps_url" value="${esc(f.google_maps_url || '')}" /></label>
+        <label>إحداثيات / رابط الموقع<input name="google_maps_url" value="${esc(f.google_maps_url || '')}" /></label>
+        <div style="grid-column:1/-1">
+          <label style="font-size:12.5px;display:block;margin-bottom:4px">الإحداثيات على الخريطة</label>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input name="latitude" type="number" step="0.00001" value="${f.latitude ?? ''}" placeholder="خط العرض (Lat)" style="flex:1" />
+            <input name="longitude" type="number" step="0.00001" value="${f.longitude ?? ''}" placeholder="خط الطول (Lng)" style="flex:1" />
+            <button type="button" class="btn btn-gold" style="white-space:nowrap" onclick="openAdminMapPicker(this)">📍 تحديد من الخريطة</button>
+          </div>
+        </div>
         <label>الموقع الإلكتروني الرسمي<input name="website_url" value="${esc(f.website_url || '')}" /></label>
         <label>رابط صورة (أو ارفع ملفًا أدناه)<input name="image_url" value="${esc(f.image_url || '')}" /></label>
         <label>رفع صورة جديدة (تُضغط إلى WebP)<input name="image" type="file" accept="image/*" /></label>

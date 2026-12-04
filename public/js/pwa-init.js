@@ -3,7 +3,12 @@
 
 function renderRoute() {
   const hash = location.hash || '#/';
-  if (hash === '#/planner' || hash.startsWith('#/planner?')) {
+  if (!(hash === '#/map' || hash.startsWith('#/map?')) && window.MG_CUSTOM_MAP && window.MG_CUSTOM_MAP.destroyCustomMap) {
+    window.MG_CUSTOM_MAP.destroyCustomMap();
+  }
+  if (hash === '#/map' || hash.startsWith('#/map?')) {
+    if (window.MG_CUSTOM_MAP) window.MG_CUSTOM_MAP.renderCustomMapPage(hash.split('?')[1] || '');
+  } else if (hash === '#/planner' || hash.startsWith('#/planner?')) {
     if (window.MG_PLANNER) window.MG_PLANNER.renderPlannerPage(hash.split('?')[1] || '');
   } else if (hash === '#/transport' || hash.startsWith('#/transport?')) {
     if (window.MG_TRANSPORT_UI) window.MG_TRANSPORT_UI.renderTransportPage();
@@ -459,6 +464,8 @@ function updateIosTabBarState() {
   let tab = 'home';
   if (activeTabOverride === 'map' && (hash === '#/' || hash === '')) {
     tab = 'map';
+  } else if (hash.startsWith('#/map')) {
+    tab = 'map';
   } else if (hash.startsWith('#/planner')) {
     tab = 'planner';
   } else if (hash.startsWith('#/favorites')) {
@@ -489,11 +496,8 @@ function handleTabNav(target) {
     window.MG_NATIVE.hapticTap('LIGHT');
   }
   if (target === 'map') {
-    activeTabOverride = 'map';
-    jumpToSection('mapSection');
-    document.querySelectorAll('#iosTabBar .ios-tab').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.getAttribute('data-tab') === 'map');
-    });
+    activeTabOverride = null;
+    navigateTo('#/map');
     return;
   }
   activeTabOverride = null;

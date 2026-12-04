@@ -1798,3 +1798,243 @@ button, a, .place-card, .cat-card, .ios-tab {
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
   font-family: Tajawal, sans-serif;
 }
+
+/* ================= Taibah Custom Map (#/map) ================= */
+body.tmap-embed-mode .topbar,
+body.tmap-embed-mode .footer,
+body.tmap-embed-mode .ios-tabbar,
+body.tmap-embed-mode .ios-install-banner,
+body.tmap-embed-mode #mgOfflineStatusBar {
+  display: none !important;
+}
+.tmap-shell {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 76px);
+  min-height: 540px;
+  overflow: hidden;
+  background: #f6f1e4;
+}
+.tmap-shell.is-embed {
+  height: 100vh;
+}
+.tmap-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.tmap-canvas.tmap-theme-night .leaflet-tile-pane {
+  filter: invert(92%) hue-rotate(155deg) brightness(0.88) contrast(1.06);
+}
+.tmap-canvas.tmap-theme-focus .leaflet-tile-pane {
+  filter: grayscale(85%) brightness(1.08) opacity(0.65);
+}
+.tmap-toolbar {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 460;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: none;
+}
+.tmap-toolbar > * {
+  pointer-events: auto;
+}
+.tmap-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(201, 162, 39, 0.45);
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: 0 8px 24px rgba(9, 39, 29, 0.14);
+}
+.tmap-search-wrap {
+  position: relative;
+  flex: 1 1 230px;
+}
+.tmap-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  font-family: inherit;
+  font-size: 13.5px;
+  background: #fff;
+}
+.tmap-search-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #e5dbc7;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+  max-height: 260px;
+  overflow-y: auto;
+  z-index: 500;
+}
+.tmap-dd-item {
+  width: 100%;
+  text-align: start;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #f3f4f6;
+  padding: 9px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+}
+.tmap-dd-item:hover {
+  background: #f0fdf4;
+}
+.tmap-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tmap-select {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f3d2e;
+}
+.tmap-mini-btn {
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  border-radius: 9px !important;
+}
+.tmap-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.tmap-chips::-webkit-scrollbar {
+  display: none;
+}
+.tmap-chip,
+.tmap-layer-pill {
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 61, 46, 0.18);
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f3d2e;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 3px 10px rgba(9, 39, 29, 0.08);
+}
+.tmap-chip.is-active {
+  background: #0f3d2e;
+  color: #fde68a;
+  border-color: #c9a227;
+}
+.tmap-layer-pill {
+  font-size: 11.8px;
+  padding: 4px 10px;
+  opacity: 0.65;
+}
+.tmap-layer-pill.is-on {
+  opacity: 1;
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #065f46;
+}
+.tmap-fab-col {
+  position: absolute;
+  left: 12px;
+  bottom: 84px;
+  z-index: 455;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tmap-fab-btn {
+  padding: 8px 12px !important;
+  font-size: 12.5px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 16px rgba(9, 39, 29, 0.2) !important;
+}
+.tmap-heritage-badge {
+  background: linear-gradient(135deg, #09271d, #0f3d2e);
+  color: #fde68a;
+  border: 2px solid #c9a227;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tmap-companion-card {
+  position: absolute;
+  top: 138px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 440px);
+  z-index: 470;
+  background: linear-gradient(135deg, #fffdf7, #fffbeb);
+  border: 2px solid #c9a227;
+  border-radius: 16px;
+  padding: 11px 14px;
+  box-shadow: 0 12px 30px rgba(9, 39, 29, 0.25);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.tmap-sheet {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translate(-50%, 130%);
+  width: min(95%, 580px);
+  z-index: 480;
+  background: #ffffff;
+  border: 1.5px solid rgba(201, 162, 39, 0.55);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: 0 16px 40px rgba(9, 39, 29, 0.28);
+  transition: transform 0.24s ease;
+}
+.tmap-sheet.is-open {
+  transform: translate(-50%, 0);
+}
+.tmap-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+@media (max-width: 768px) {
+  .tmap-shell {
+    height: calc(100vh - 128px);
+  }
+  .tmap-fab-col {
+    bottom: 92px;
+    left: 10px;
+  }
+  .tmap-sheet {
+    bottom: 10px;
+  }
+}
