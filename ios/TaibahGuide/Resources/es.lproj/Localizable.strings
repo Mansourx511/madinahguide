@@ -73,6 +73,8 @@
 "area_label" = "Distrito";
 "cost_label" = "Costo estimado";
 "features_label" = "Servicios";
+"filter_featured" = "Destacados";
+"filter_family" = "Familiar";
 "web_tagline" = "Tu guía completa de Medina";
 "web_home" = "🏠 Inicio";
 "web_explore" = "⊞ Explorar lugares";

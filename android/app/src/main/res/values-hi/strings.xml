@@ -75,6 +75,8 @@
     <string name="area_label">क्षेत्र</string>
     <string name="cost_label">अनुमानित लागत</string>
     <string name="features_label">सुविधाएँ</string>
+    <string name="filter_featured">प्रमुख</string>
+    <string name="filter_family">परिवार के अनुकूल</string>
     <string name="web_tagline">मदीना मुनव्वरा के लिए आपकी संपूर्ण मार्गदर्शिका</string>
     <string name="web_home">🏠 होम</string>
     <string name="web_explore">⊞ स्थान देखें</string>

@@ -73,6 +73,8 @@
 "area_label" = "District";
 "cost_label" = "Estimated Cost";
 "features_label" = "Features";
+"filter_featured" = "Featured";
+"filter_family" = "Family-Friendly";
 "web_tagline" = "Your Complete Guide to Madinah";
 "web_home" = "🏠 Home";
 "web_explore" = "⊞ Explore Places";

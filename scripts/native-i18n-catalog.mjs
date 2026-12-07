@@ -94,6 +94,8 @@ export const NATIVE_STRINGS = {
     area_label: 'الحي / المنطقة',
     cost_label: 'التكلفة التقريبية',
     features_label: 'المزايا',
+    filter_featured: 'مميز',
+    filter_family: 'مناسب للعائلات',
   },
   en: {
     app_name: 'Taibah Guide',
@@ -171,6 +173,8 @@ export const NATIVE_STRINGS = {
     area_label: 'District',
     cost_label: 'Estimated Cost',
     features_label: 'Features',
+    filter_featured: 'Featured',
+    filter_family: 'Family-Friendly',
   },
   ur: {
     app_name: 'طیبہ گائیڈ',
@@ -248,6 +252,8 @@ export const NATIVE_STRINGS = {
     area_label: 'علاقہ',
     cost_label: 'اندازاً لاگت',
     features_label: 'خصوصیات',
+    filter_featured: 'نمایاں',
+    filter_family: 'خاندانی',
   },
   id: {
     app_name: 'Panduan Taibah',
@@ -325,6 +331,8 @@ export const NATIVE_STRINGS = {
     area_label: 'Distrik',
     cost_label: 'Perkiraan Biaya',
     features_label: 'Fasilitas',
+    filter_featured: 'Unggulan',
+    filter_family: 'Ramah Keluarga',
   },
   ms: {
     app_name: 'Panduan Taibah',
@@ -402,6 +410,8 @@ export const NATIVE_STRINGS = {
     area_label: 'Kawasan',
     cost_label: 'Anggaran Kos',
     features_label: 'Kemudahan',
+    filter_featured: 'Pilihan',
+    filter_family: 'Mesra Keluarga',
   },
   tr: {
     app_name: 'Taybe Rehberi',
@@ -479,6 +489,8 @@ export const NATIVE_STRINGS = {
     area_label: 'Bölge',
     cost_label: 'Tahmini Maliyet',
     features_label: 'Özellikler',
+    filter_featured: 'Öne Çıkan',
+    filter_family: 'Aile Dostu',
   },
   fr: {
     app_name: 'Guide de Taïbah',
@@ -556,6 +568,8 @@ export const NATIVE_STRINGS = {
     area_label: 'Quartier',
     cost_label: 'Coût estimé',
     features_label: 'Équipements',
+    filter_featured: 'En vedette',
+    filter_family: 'Familial',
   },
   fa: {
     app_name: 'راهنمای طیبه',
@@ -633,6 +647,8 @@ export const NATIVE_STRINGS = {
     area_label: 'منطقه',
     cost_label: 'هزینه تقریبی',
     features_label: 'امکانات',
+    filter_featured: 'برگزیده',
+    filter_family: 'مناسب خانواده',
   },
   bn: {
     app_name: 'তাইবাহ গাইড',
@@ -710,6 +726,8 @@ export const NATIVE_STRINGS = {
     area_label: 'এলাকা',
     cost_label: 'আনুমানিক খরচ',
     features_label: 'সুবিধাসমূহ',
+    filter_featured: 'বিশেষ',
+    filter_family: 'পরিবারবান্ধব',
   },
   hi: {
     app_name: 'तैबा गाइड',
@@ -787,6 +805,8 @@ export const NATIVE_STRINGS = {
     area_label: 'क्षेत्र',
     cost_label: 'अनुमानित लागत',
     features_label: 'सुविधाएँ',
+    filter_featured: 'प्रमुख',
+    filter_family: 'परिवार के अनुकूल',
   },
   es: {
     app_name: 'Guía de Taibah',
@@ -864,6 +884,8 @@ export const NATIVE_STRINGS = {
     area_label: 'Distrito',
     cost_label: 'Costo estimado',
     features_label: 'Servicios',
+    filter_featured: 'Destacados',
+    filter_family: 'Familiar',
   },
   de: {
     app_name: 'Taibah-Führer',
@@ -941,6 +963,8 @@ export const NATIVE_STRINGS = {
     area_label: 'Stadtteil',
     cost_label: 'Geschätzte Kosten',
     features_label: 'Ausstattung',
+    filter_featured: 'Empfohlen',
+    filter_family: 'Familienfreundlich',
   },
   ru: {
     app_name: 'Гид Тайбы',
@@ -1018,6 +1042,8 @@ export const NATIVE_STRINGS = {
     area_label: 'Район',
     cost_label: 'Примерная стоимость',
     features_label: 'Удобства',
+    filter_featured: 'Избранное',
+    filter_family: 'Для семьи',
   },
   zh: {
     app_name: '泰巴指南',
@@ -1095,5 +1121,7 @@ export const NATIVE_STRINGS = {
     area_label: '区域',
     cost_label: '预计费用',
     features_label: '设施服务',
+    filter_featured: '精选',
+    filter_family: '适合家庭',
   },
 };

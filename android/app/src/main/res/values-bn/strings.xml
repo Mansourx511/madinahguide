@@ -75,6 +75,8 @@
     <string name="area_label">এলাকা</string>
     <string name="cost_label">আনুমানিক খরচ</string>
     <string name="features_label">সুবিধাসমূহ</string>
+    <string name="filter_featured">বিশেষ</string>
+    <string name="filter_family">পরিবারবান্ধব</string>
     <string name="web_tagline">মদিনা মুনাওয়ারার পূর্ণাঙ্গ গাইড</string>
     <string name="web_home">🏠 হোম</string>
     <string name="web_explore">⊞ স্থান দেখুন</string>

@@ -73,6 +73,8 @@
 "area_label" = "Bölge";
 "cost_label" = "Tahmini Maliyet";
 "features_label" = "Özellikler";
+"filter_featured" = "Öne Çıkan";
+"filter_family" = "Aile Dostu";
 "web_tagline" = "Medine-i Münevvere Eksiksiz Rehberiniz";
 "web_home" = "🏠 Ana Sayfa";
 "web_explore" = "⊞ Yerleri Keşfet";

@@ -73,6 +73,8 @@
 "area_label" = "区域";
 "cost_label" = "预计费用";
 "features_label" = "设施服务";
+"filter_featured" = "精选";
+"filter_family" = "适合家庭";
 "web_tagline" = "麦地那全方位旅游与服务指南";
 "web_home" = "🏠 首页";
 "web_explore" = "⊞ 探索地点";

@@ -73,6 +73,8 @@
 "area_label" = "क्षेत्र";
 "cost_label" = "अनुमानित लागत";
 "features_label" = "सुविधाएँ";
+"filter_featured" = "प्रमुख";
+"filter_family" = "परिवार के अनुकूल";
 "web_tagline" = "मदीना मुनव्वरा के लिए आपकी संपूर्ण मार्गदर्शिका";
 "web_home" = "🏠 होम";
 "web_explore" = "⊞ स्थान देखें";

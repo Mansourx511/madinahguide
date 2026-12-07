@@ -75,6 +75,8 @@
     <string name="area_label">علاقہ</string>
     <string name="cost_label">اندازاً لاگت</string>
     <string name="features_label">خصوصیات</string>
+    <string name="filter_featured">نمایاں</string>
+    <string name="filter_family">خاندانی</string>
     <string name="web_tagline">مدینہ منورہ کے لیے آپ کی مکمل رہنمائی</string>
     <string name="web_home">🏠 ہوم</string>
     <string name="web_explore">⊞ مقامات دیکھیں</string>

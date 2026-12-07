@@ -75,6 +75,8 @@
     <string name="area_label">Distrito</string>
     <string name="cost_label">Costo estimado</string>
     <string name="features_label">Servicios</string>
+    <string name="filter_featured">Destacados</string>
+    <string name="filter_family">Familiar</string>
     <string name="web_tagline">Tu guía completa de Medina</string>
     <string name="web_home">🏠 Inicio</string>
     <string name="web_explore">⊞ Explorar lugares</string>

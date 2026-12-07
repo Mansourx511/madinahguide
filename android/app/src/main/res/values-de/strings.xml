@@ -75,6 +75,8 @@
     <string name="area_label">Stadtteil</string>
     <string name="cost_label">Geschätzte Kosten</string>
     <string name="features_label">Ausstattung</string>
+    <string name="filter_featured">Empfohlen</string>
+    <string name="filter_family">Familienfreundlich</string>
     <string name="web_tagline">Ihr vollständiger Reiseführer für Medina</string>
     <string name="web_home">🏠 Startseite</string>
     <string name="web_explore">⊞ Orte entdecken</string>

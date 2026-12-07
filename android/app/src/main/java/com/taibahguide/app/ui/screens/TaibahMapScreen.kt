@@ -44,6 +44,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -125,6 +126,7 @@ fun TaibahMapScreen(vm: TaibahViewModel, onOpenPlace: (String) -> Unit) {
     val theme by vm.mapTheme.collectAsState()
     val focusedPin by vm.focusedPin.collectAsState()
     val activeRoute by vm.activeRoute.collectAsState()
+    val routeDestination by vm.routeDestination.collectAsState()
     val companionActive by vm.companionActive.collectAsState()
     val companionNearest by vm.companionNearest.collectAsState()
     val companionDistM by vm.companionDistM.collectAsState()
@@ -144,6 +146,19 @@ fun TaibahMapScreen(vm: TaibahViewModel, onOpenPlace: (String) -> Unit) {
     }
 
     LaunchedEffect(Unit) { mbtilesFile = withContext(Dispatchers.IO) { ensureMbtilesCopied(ctx) } }
+
+    LaunchedEffect(activeRoute, mapViewRef) {
+        val route = activeRoute ?: return@LaunchedEffect
+        val mv = mapViewRef ?: return@LaunchedEffect
+        if (route.points.size >= 2) {
+            mv.post {
+                runCatching {
+                    val bbox = BoundingBox.fromGeoPoints(route.points.map { GeoPoint(it.lat, it.lng) })
+                    mv.zoomToBoundingBox(bbox, true, 120)
+                }
+            }
+        }
+    }
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.values.any { it }) {
@@ -217,7 +232,6 @@ fun TaibahMapScreen(vm: TaibahViewModel, onOpenPlace: (String) -> Unit) {
                         })
                     }
 
-                    focusedPin?.let { fp -> if (activeRoute != null) mv.controller.animateTo(GeoPoint(fp.lat, fp.lng)) }
                     mv.invalidate()
                 }
             )
@@ -228,7 +242,7 @@ fun TaibahMapScreen(vm: TaibahViewModel, onOpenPlace: (String) -> Unit) {
                 Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = searchQuery, onValueChange = { searchQuery = it },
-                        placeholder = { Text("${visiblePins.size} · ${vm.i18n.stringFor("web_searchBtn")}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        placeholder = { Text("${vm.i18n.formatDigits(visiblePins.size.toString())} · ${vm.i18n.stringFor("web_searchBtn")}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                         trailingIcon = { if (searchQuery.isNotEmpty()) IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Rounded.Close, contentDescription = null) } },
                         singleLine = true, modifier = Modifier.weight(1f),
@@ -246,7 +260,25 @@ fun TaibahMapScreen(vm: TaibahViewModel, onOpenPlace: (String) -> Unit) {
             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val itemsList = listOf(MapPreset.ALL to "preset_all", MapPreset.SEERAH to "preset_seerah", MapPreset.CENTRAL to "preset_central", MapPreset.HEALTH to "preset_health", MapPreset.TRANSIT to "preset_transit", MapPreset.DINING to "preset_dining")
                 items(itemsList, key = { it.first.id }) { (p, key) ->
-                    FilterChip(selected = preset == p, onClick = { vm.setMapPreset(p) }, label = { Text(vm.i18n.stringFor(key)) })
+                    val isSelected = preset == p
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { vm.setMapPreset(p) },
+                        label = { Text(vm.i18n.stringFor(key), fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                            labelColor = MaterialTheme.colorScheme.onSurface,
+                            selectedContainerColor = EmeraldPrimary,
+                            selectedLabelColor = Color.White,
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isSelected,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant,
+                            selectedBorderColor = EmeraldPrimary,
+                        ),
+                        elevation = FilterChipDefaults.filterChipElevation(elevation = 3.dp, pressedElevation = 5.dp),
+                    )
                 }
             }
         }
@@ -274,20 +306,69 @@ fun TaibahMapScreen(vm: TaibahViewModel, onOpenPlace: (String) -> Unit) {
             ) { Icon(Icons.Rounded.MyLocation, contentDescription = null) }
         }
 
-        companionNearest?.let { nearest ->
-            Card(modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 16.dp, end = 86.dp), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = EmeraldDeep)) {
+        val activeRouteVal = activeRoute
+        val routeDestVal = routeDestination
+        if (activeRouteVal != null && routeDestVal != null && focusedPin == null) {
+            val modeIcon = when (activeRouteVal.mode) {
+                RouteMode.WALK -> Icons.Rounded.DirectionsWalk
+                RouteMode.DRIVE -> Icons.Rounded.DirectionsCar
+                RouteMode.BUS -> Icons.Rounded.DirectionsBus
+            }
+            Card(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 12.dp, bottom = 16.dp, end = 86.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+            ) {
                 Row(
-                    modifier = Modifier.clickable {
-                        vm.selectPin(nearest)
-                        mapViewRef?.controller?.animateTo(GeoPoint(nearest.lat, nearest.lng))
-                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    modifier = Modifier
+                        .clickable { vm.selectPin(routeDestVal) }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Rounded.Explore, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Surface(color = EmeraldPrimary.copy(alpha = 0.12f), shape = RoundedCornerShape(10.dp)) {
+                        Icon(modeIcon, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.padding(8.dp).size(20.dp))
+                    }
+                    Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("${vm.i18n.stringFor("companion_nearest")} · $companionDistM ${vm.i18n.stringFor("m_unit")}", color = GoldPrimary, style = MaterialTheme.typography.labelSmall)
-                        Text(vm.i18n.pickLocalized(nearest.titleAr, nearest.titleEn), color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            vm.i18n.pickLocalized(routeDestVal.titleAr, routeDestVal.titleEn),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        val distText = vm.i18n.formatDigits("${activeRouteVal.distanceKm}")
+                        val durText = vm.i18n.formatDigits("${activeRouteVal.durationMinutes}")
+                        Text(
+                            "$distText ${vm.i18n.stringFor("km_unit")} · ~$durText ${vm.i18n.stringFor("min_unit")}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = EmeraldPrimary,
+                            maxLines = 1,
+                        )
+                    }
+                    IconButton(onClick = { vm.clearRoute() }) {
+                        Icon(Icons.Rounded.Close, contentDescription = vm.i18n.stringFor("close_btn"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        } else {
+            companionNearest?.let { nearest ->
+                Card(modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 16.dp, end = 86.dp), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = EmeraldDeep)) {
+                    Row(
+                        modifier = Modifier.clickable {
+                            vm.selectPin(nearest)
+                            mapViewRef?.controller?.animateTo(GeoPoint(nearest.lat, nearest.lng))
+                        }.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.Explore, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${vm.i18n.stringFor("companion_nearest")} · ${vm.i18n.formatDigits(companionDistM.toString())} ${vm.i18n.stringFor("m_unit")}", color = GoldPrimary, style = MaterialTheme.typography.labelSmall)
+                            Text(vm.i18n.pickLocalized(nearest.titleAr, nearest.titleEn), color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                 }
             }
@@ -297,17 +378,35 @@ fun TaibahMapScreen(vm: TaibahViewModel, onOpenPlace: (String) -> Unit) {
     focusedPin?.let { pin ->
         ModalBottomSheet(onDismissRequest = { vm.selectPin(null) }) {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(vm.i18n.pickLocalized(pin.titleAr, pin.titleEn), style = MaterialTheme.typography.titleLarge)
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        vm.i18n.pickLocalized(pin.titleAr, pin.titleEn),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = { vm.selectPin(null) }) {
+                        Icon(Icons.Rounded.Close, contentDescription = vm.i18n.stringFor("close_btn"))
+                    }
+                }
                 val sub = vm.i18n.pickLocalized(pin.subtitleAr, pin.subtitleEn)
                 if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                 activeRoute?.let { r ->
                     Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp)) {
-                        Column(modifier = Modifier.fillMaxWidth().padding(10.dp)) {
-                            Text("${r.distanceKm} ${vm.i18n.stringFor("km_unit")} · ~${r.durationMinutes} ${vm.i18n.stringFor("min_unit")}", fontWeight = FontWeight.Bold, color = EmeraldDeep)
-                            if (r.transitSummaryAr.isNotBlank()) {
-                                Spacer(Modifier.height(2.dp))
-                                Text(vm.i18n.pickLocalized(r.transitSummaryAr, r.transitSummaryEn), style = MaterialTheme.typography.bodyMedium)
+                        Row(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "${vm.i18n.formatDigits("${r.distanceKm}")} ${vm.i18n.stringFor("km_unit")} · ~${vm.i18n.formatDigits("${r.durationMinutes}")} ${vm.i18n.stringFor("min_unit")}",
+                                    fontWeight = FontWeight.Bold,
+                                    color = EmeraldDeep,
+                                )
+                                if (r.transitSummaryAr.isNotBlank()) {
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(vm.i18n.pickLocalized(r.transitSummaryAr, r.transitSummaryEn), style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                            IconButton(onClick = { vm.clearRoute() }) {
+                                Icon(Icons.Rounded.Close, contentDescription = vm.i18n.stringFor("close_btn"), tint = EmeraldDeep)
                             }
                         }
                     }

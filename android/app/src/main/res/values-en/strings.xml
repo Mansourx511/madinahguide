@@ -75,6 +75,8 @@
     <string name="area_label">District</string>
     <string name="cost_label">Estimated Cost</string>
     <string name="features_label">Features</string>
+    <string name="filter_featured">Featured</string>
+    <string name="filter_family">Family-Friendly</string>
     <string name="web_tagline">Your Complete Guide to Madinah</string>
     <string name="web_home">🏠 Home</string>
     <string name="web_explore">⊞ Explore Places</string>

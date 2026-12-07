@@ -75,6 +75,8 @@
     <string name="area_label">Район</string>
     <string name="cost_label">Примерная стоимость</string>
     <string name="features_label">Удобства</string>
+    <string name="filter_featured">Избранное</string>
+    <string name="filter_family">Для семьи</string>
     <string name="web_tagline">Ваш полный путеводитель по Медине</string>
     <string name="web_home">🏠 Главная</string>
     <string name="web_explore">⊞ Места</string>

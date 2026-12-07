@@ -69,7 +69,7 @@ struct TaibahMapView: View {
             VStack(spacing: 8) {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundColor(.secondary)
-                    TextField("\(filteredPins.count) · \(l10n.s("web_searchBtn"))", text: $searchText).font(TaibahTheme.font(14))
+                    TextField("\(l10n.formatDigits("\(filteredPins.count)")) · \(l10n.s("web_searchBtn"))", text: $searchText).font(TaibahTheme.font(14))
                     Button {
                         switch store.mapTheme {
                         case .heritage: store.mapTheme = .night
@@ -96,9 +96,32 @@ struct TaibahMapView: View {
             VStack {
                 Spacer()
                 HStack(alignment: .bottom) {
-                    if let nearest = store.companionNearest {
+                    if let route = store.activeRoute, let dest = store.routeDestination, store.focusedPin == nil {
+                        HStack(spacing: 10) {
+                            Image(systemName: route.mode == .walk ? "figure.walk" : (route.mode == .drive ? "car.fill" : "bus.fill"))
+                                .foregroundColor(TaibahTheme.emeraldPrimary)
+                                .padding(8)
+                                .background(TaibahTheme.emeraldPrimary.opacity(0.12))
+                                .cornerRadius(10)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(l10n.pickLocalized(ar: dest.titleAr, en: dest.titleEn))
+                                    .font(TaibahTheme.font(14, bold: true)).lineLimit(1)
+                                Text("\(l10n.formatDigits(String(format: "%.1f", route.distanceKm))) \(l10n.s("km_unit")) · ~\(l10n.formatDigits("\(route.durationMinutes)")) \(l10n.s("min_unit"))")
+                                    .font(TaibahTheme.font(12, bold: true)).foregroundColor(TaibahTheme.emeraldPrimary)
+                            }
+                            .onTapGesture { store.focusedPin = dest }
+                            Spacer(minLength: 4)
+                            Button { store.clearRoute() } label: {
+                                Image(systemName: "xmark.circle.fill").font(.title3).foregroundColor(.secondary)
+                            }
+                        }
+                        .padding(10)
+                        .background(Color(.systemBackground))
+                        .cornerRadius(14)
+                        .shadow(radius: 4)
+                    } else if let nearest = store.companionNearest {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(l10n.s("companion_nearest")) · \(store.companionDistM) \(l10n.s("m_unit"))").font(.caption).foregroundColor(TaibahTheme.goldPrimary)
+                            Text("\(l10n.s("companion_nearest")) · \(l10n.formatDigits("\(store.companionDistM)")) \(l10n.s("m_unit"))").font(.caption).foregroundColor(TaibahTheme.goldPrimary)
                             Text(l10n.pickLocalized(ar: nearest.titleAr, en: nearest.titleEn)).font(TaibahTheme.font(14, bold: true)).foregroundColor(.white).lineLimit(1)
                         }.padding(10).background(TaibahTheme.emeraldDeep).cornerRadius(14).onTapGesture { store.focusedPin = nearest }
                     }
@@ -125,13 +148,25 @@ private struct MapPinBottomSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(l10n.pickLocalized(ar: pin.titleAr, en: pin.titleEn)).font(TaibahTheme.font(20, bold: true))
+            HStack {
+                Text(l10n.pickLocalized(ar: pin.titleAr, en: pin.titleEn)).font(TaibahTheme.font(20, bold: true))
+                Spacer()
+                Button { store.focusedPin = nil } label: {
+                    Image(systemName: "xmark.circle.fill").font(.title2).foregroundColor(.secondary)
+                }
+            }
             let sub = l10n.pickLocalized(ar: pin.subtitleAr, en: pin.subtitleEn)
             if !sub.isEmpty { Text(sub).font(TaibahTheme.font(14)).foregroundColor(.secondary) }
             if let route = store.activeRoute {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(String(format: "%.1f", route.distanceKm)) \(l10n.s("km_unit")) · ~\(route.durationMinutes) \(l10n.s("min_unit"))").font(TaibahTheme.font(15, bold: true)).foregroundColor(TaibahTheme.emeraldDeep)
-                    if !route.transitSummaryAr.isEmpty { Text(l10n.pickLocalized(ar: route.transitSummaryAr, en: route.transitSummaryEn)).font(TaibahTheme.font(13)) }
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(l10n.formatDigits(String(format: "%.1f", route.distanceKm))) \(l10n.s("km_unit")) · ~\(l10n.formatDigits("\(route.durationMinutes)")) \(l10n.s("min_unit"))").font(TaibahTheme.font(15, bold: true)).foregroundColor(TaibahTheme.emeraldDeep)
+                        if !route.transitSummaryAr.isEmpty { Text(l10n.pickLocalized(ar: route.transitSummaryAr, en: route.transitSummaryEn)).font(TaibahTheme.font(13)) }
+                    }
+                    Spacer()
+                    Button { store.clearRoute() } label: {
+                        Image(systemName: "xmark").foregroundColor(TaibahTheme.emeraldDeep)
+                    }
                 }.padding(10).frame(maxWidth: .infinity, alignment: .leading).background(TaibahTheme.emeraldPrimary.opacity(0.1)).cornerRadius(10)
             }
             HStack(spacing: 8) {

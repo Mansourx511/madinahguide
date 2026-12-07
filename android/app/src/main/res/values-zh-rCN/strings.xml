@@ -75,6 +75,8 @@
     <string name="area_label">区域</string>
     <string name="cost_label">预计费用</string>
     <string name="features_label">设施服务</string>
+    <string name="filter_featured">精选</string>
+    <string name="filter_family">适合家庭</string>
     <string name="web_tagline">麦地那全方位旅游与服务指南</string>
     <string name="web_home">🏠 首页</string>
     <string name="web_explore">⊞ 探索地点</string>

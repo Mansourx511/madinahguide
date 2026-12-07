@@ -101,6 +101,25 @@ class LocalizationManager(
         return code in setOf("ar", "ur", "fa", "ps", "sd", "ug", "dv", "he", "yi", "ckb", "ku")
     }
 
+    /** Formats ASCII digits according to the active app language (Arabic-Indic for ar/fa, Latin otherwise). */
+    fun formatDigits(input: String): String {
+        val lang = _activeLang.value
+        val zeroChar = when (lang) {
+            "ar" -> '\u0660'
+            "fa" -> '\u06F0'
+            else -> return input
+        }
+        val sb = StringBuilder(input.length)
+        for (ch in input) {
+            if (ch in '0'..'9') {
+                sb.append((zeroChar.code + (ch - '0')).toChar())
+            } else {
+                sb.append(ch)
+            }
+        }
+        return sb.toString()
+    }
+
     fun stringFor(key: String): String {
         val resId = context.resources.getIdentifier(key, "string", context.packageName)
         if (resId == 0) return key

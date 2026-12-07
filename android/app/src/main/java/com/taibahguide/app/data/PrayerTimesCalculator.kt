@@ -1,6 +1,7 @@
 package com.taibahguide.app.data
 
 import java.util.Calendar
+import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.PI
 import kotlin.math.acos
@@ -65,7 +66,7 @@ object PrayerTimesCalculator {
     private fun fmt(totalMin: Int): String {
         val h = (totalMin / 60) % 24
         val m = totalMin % 60
-        return "%02d:%02d".format(h, m)
+        return String.format(Locale.US, "%02d:%02d", h, m)
     }
 
     private fun julianDate(year: Int, month: Int, day: Int): Double {

@@ -73,6 +73,8 @@
 "area_label" = "Район";
 "cost_label" = "Примерная стоимость";
 "features_label" = "Удобства";
+"filter_featured" = "Избранное";
+"filter_family" = "Для семьи";
 "web_tagline" = "Ваш полный путеводитель по Медине";
 "web_home" = "🏠 Главная";
 "web_explore" = "⊞ Места";

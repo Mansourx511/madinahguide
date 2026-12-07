@@ -73,6 +73,8 @@
 "area_label" = "Quartier";
 "cost_label" = "Coût estimé";
 "features_label" = "Équipements";
+"filter_featured" = "En vedette";
+"filter_family" = "Familial";
 "web_tagline" = "Votre guide complet de Médine";
 "web_home" = "🏠 Accueil";
 "web_explore" = "⊞ Explorer";

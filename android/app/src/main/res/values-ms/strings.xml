@@ -75,6 +75,8 @@
     <string name="area_label">Kawasan</string>
     <string name="cost_label">Anggaran Kos</string>
     <string name="features_label">Kemudahan</string>
+    <string name="filter_featured">Pilihan</string>
+    <string name="filter_family">Mesra Keluarga</string>
     <string name="web_tagline">Panduan Lengkap Anda ke Madinah</string>
     <string name="web_home">🏠 Utama</string>
     <string name="web_explore">⊞ Teroka Tempat</string>

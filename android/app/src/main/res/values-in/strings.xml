@@ -75,6 +75,8 @@
     <string name="area_label">Distrik</string>
     <string name="cost_label">Perkiraan Biaya</string>
     <string name="features_label">Fasilitas</string>
+    <string name="filter_featured">Unggulan</string>
+    <string name="filter_family">Ramah Keluarga</string>
     <string name="web_tagline">Panduan Lengkap Anda di Madinah</string>
     <string name="web_home">🏠 Beranda</string>
     <string name="web_explore">⊞ Jelajahi Tempat</string>

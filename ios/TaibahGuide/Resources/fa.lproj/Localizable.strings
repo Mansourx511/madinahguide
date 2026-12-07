@@ -73,6 +73,8 @@
 "area_label" = "منطقه";
 "cost_label" = "هزینه تقریبی";
 "features_label" = "امکانات";
+"filter_featured" = "برگزیده";
+"filter_family" = "مناسب خانواده";
 "web_tagline" = "راهنمای کامل شما در مدینه منوره";
 "web_home" = "🏠 خانه";
 "web_explore" = "⊞ کاوش مکان‌ها";

@@ -75,6 +75,8 @@
     <string name="area_label">Bölge</string>
     <string name="cost_label">Tahmini Maliyet</string>
     <string name="features_label">Özellikler</string>
+    <string name="filter_featured">Öne Çıkan</string>
+    <string name="filter_family">Aile Dostu</string>
     <string name="web_tagline">Medine-i Münevvere Eksiksiz Rehberiniz</string>
     <string name="web_home">🏠 Ana Sayfa</string>
     <string name="web_explore">⊞ Yerleri Keşfet</string>

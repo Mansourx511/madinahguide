@@ -53,6 +53,27 @@ final class LocalizationManager: ObservableObject {
         isRtl ? .rightToLeft : .leftToRight
     }
 
+    func formatDigits(_ input: String) -> String {
+        let baseZero: UInt32?
+        switch activeLang {
+        case "ar": baseZero = 0x0660
+        case "fa": baseZero = 0x06F0
+        default: baseZero = nil
+        }
+        guard let zero = baseZero else { return input }
+        var out = ""
+        out.reserveCapacity(input.count)
+        for scalar in input.unicodeScalars {
+            if scalar.value >= 48 && scalar.value <= 57,
+               let mapped = UnicodeScalar(zero + (scalar.value - 48)) {
+                out.unicodeScalars.append(mapped)
+            } else {
+                out.unicodeScalars.append(scalar)
+            }
+        }
+        return out
+    }
+
     func setLanguage(_ pref: String) {
         prefs.set(pref, forKey: "mg_lang_pref_v1")
         selectedPref = pref

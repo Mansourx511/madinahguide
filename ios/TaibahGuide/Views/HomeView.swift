@@ -92,7 +92,7 @@ struct HomeView: View {
             HStack {
                 Text(l10n.s("prayer_times_title")).font(TaibahTheme.font(15, bold: true))
                 Spacer()
-                Text("\(l10n.s(p.nextNameKey)) · \(p.nextTime)").font(TaibahTheme.font(12, bold: true)).foregroundColor(TaibahTheme.emeraldDeep)
+                Text("\(l10n.s(p.nextNameKey)) · \(l10n.formatDigits(p.nextTime))").font(TaibahTheme.font(12, bold: true)).foregroundColor(TaibahTheme.emeraldDeep)
                     .padding(.horizontal, 8).padding(.vertical, 3).background(TaibahTheme.goldPrimary.opacity(0.22)).cornerRadius(8)
             }
             HStack {
@@ -100,7 +100,7 @@ struct HomeView: View {
                     let isNext = key == p.nextNameKey
                     VStack(spacing: 2) {
                         Text(l10n.s(key)).font(.caption2).foregroundColor(isNext ? TaibahTheme.goldPrimary : .secondary)
-                        Text(time).font(TaibahTheme.font(13, bold: true)).foregroundColor(isNext ? .white : .primary)
+                        Text(l10n.formatDigits(time)).font(TaibahTheme.font(13, bold: true)).foregroundColor(isNext ? .white : .primary)
                     }.frame(maxWidth: .infinity).padding(.vertical, 5).background(isNext ? TaibahTheme.emeraldPrimary : Color.clear).cornerRadius(8)
                 }
             }

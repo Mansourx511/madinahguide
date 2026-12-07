@@ -73,6 +73,8 @@
 "area_label" = "Distrik";
 "cost_label" = "Perkiraan Biaya";
 "features_label" = "Fasilitas";
+"filter_featured" = "Unggulan";
+"filter_family" = "Ramah Keluarga";
 "web_tagline" = "Panduan Lengkap Anda di Madinah";
 "web_home" = "🏠 Beranda";
 "web_explore" = "⊞ Jelajahi Tempat";

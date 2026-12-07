@@ -73,6 +73,8 @@
 "area_label" = "الحي / المنطقة";
 "cost_label" = "التكلفة التقريبية";
 "features_label" = "المزايا";
+"filter_featured" = "مميز";
+"filter_family" = "مناسب للعائلات";
 "web_tagline" = "دليلك الشامل إلى المدينة المنورة";
 "web_home" = "🏠 الرئيسية";
 "web_explore" = "⊞ استكشف الأماكن";

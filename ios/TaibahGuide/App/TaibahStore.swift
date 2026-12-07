@@ -27,6 +27,7 @@ final class TaibahStore: ObservableObject {
     @Published var mapTheme: MapTheme = .heritage
     @Published var focusedPin: MapPin? = nil
     @Published var activeRoute: ComputedRoute? = nil
+    @Published var routeDestination: MapPin? = nil
     @Published var companionActive: Bool = false
     @Published var companionNearest: MapPin? = nil
     @Published var companionDistM: Int = 0
@@ -116,9 +117,15 @@ final class TaibahStore: ObservableObject {
         return pins
     }
 
-    func routeToPin(_ pin: MapPin, mode: RouteMode, from origin: CLLocationCoordinate2D? = nil) {
+    func clearRoute() {
+        activeRoute = nil
+        routeDestination = nil
+    }
+
+    func routeToPin(_ pin: MapPin, mode: RouteMode, from origin: CLLocationCoordinate2D? = nil, dismissSheet: Bool = true) {
         TaibahTheme.haptic(.medium)
-        focusedPin = pin
+        routeDestination = pin
+        focusedPin = dismissSheet ? nil : pin
         let dest = CLLocationCoordinate2D(latitude: pin.lat, longitude: pin.lng)
         activeRoute = RoutingEngine.computeRoute(from: origin ?? RoutingEngine.haramOrigin, to: dest, mode: mode, cachedRoutes: cachedRoutes, transitRoutes: transit)
     }

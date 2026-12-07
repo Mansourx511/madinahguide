@@ -73,6 +73,8 @@
 "area_label" = "এলাকা";
 "cost_label" = "আনুমানিক খরচ";
 "features_label" = "সুবিধাসমূহ";
+"filter_featured" = "বিশেষ";
+"filter_family" = "পরিবারবান্ধব";
 "web_tagline" = "মদিনা মুনাওয়ারার পূর্ণাঙ্গ গাইড";
 "web_home" = "🏠 হোম";
 "web_explore" = "⊞ স্থান দেখুন";

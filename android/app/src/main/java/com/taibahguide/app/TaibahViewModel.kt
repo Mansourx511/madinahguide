@@ -73,6 +73,9 @@ class TaibahViewModel(app: Application) : AndroidViewModel(app) {
     private val _activeRoute = MutableStateFlow<ComputedRoute?>(null)
     val activeRoute: StateFlow<ComputedRoute?> = _activeRoute.asStateFlow()
 
+    private val _routeDestination = MutableStateFlow<MapPin?>(null)
+    val routeDestination: StateFlow<MapPin?> = _routeDestination.asStateFlow()
+
     private val _focusedPin = MutableStateFlow<MapPin?>(null)
     val focusedPin: StateFlow<MapPin?> = _focusedPin.asStateFlow()
 
@@ -135,11 +138,21 @@ class TaibahViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectPin(pin: MapPin?) {
         _focusedPin.value = pin
-        if (pin == null) _activeRoute.value = null
     }
 
-    fun routeToPin(pin: MapPin, mode: RouteMode, userOrigin: GeoPointD? = null) {
-        _focusedPin.value = pin
+    fun clearRoute() {
+        _activeRoute.value = null
+        _routeDestination.value = null
+    }
+
+    fun routeToPin(
+        pin: MapPin,
+        mode: RouteMode,
+        userOrigin: GeoPointD? = null,
+        dismissSheet: Boolean = true,
+    ) {
+        _routeDestination.value = pin
+        _focusedPin.value = if (dismissSheet) null else pin
         val origin = userOrigin ?: RoutingEngine.HARAM_ORIGIN
         val dest = GeoPointD(pin.lat, pin.lng)
         viewModelScope.launch(Dispatchers.Default) {

@@ -75,6 +75,8 @@
     <string name="area_label">Quartier</string>
     <string name="cost_label">Coût estimé</string>
     <string name="features_label">Équipements</string>
+    <string name="filter_featured">En vedette</string>
+    <string name="filter_family">Familial</string>
     <string name="web_tagline">Votre guide complet de Médine</string>
     <string name="web_home">🏠 Accueil</string>
     <string name="web_explore">⊞ Explorer</string>

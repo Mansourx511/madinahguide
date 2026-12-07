@@ -194,7 +194,14 @@ private fun PrayerTimesCard(vm: TaibahViewModel, prayers: PrayerTimes) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(vm.i18n.stringFor("prayer_times_title"), style = MaterialTheme.typography.titleMedium)
                 Surface(color = GoldSoft, shape = RoundedCornerShape(10.dp)) {
-                    Text("${vm.i18n.stringFor(prayers.nextNameKey)} · ${prayers.nextTime}", color = EmeraldDeep, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                    val remText = vm.i18n.formatDigits("${prayers.minutesUntilNext}")
+                    val nextTimeText = vm.i18n.formatDigits(prayers.nextTime)
+                    Text(
+                        "${vm.i18n.stringFor(prayers.nextNameKey)} · $nextTimeText · $remText ${vm.i18n.stringFor("min_unit")}",
+                        color = EmeraldDeep,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -204,7 +211,7 @@ private fun PrayerTimesCard(vm: TaibahViewModel, prayers: PrayerTimes) {
                     val isNext = key == prayers.nextNameKey
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (isNext) EmeraldPrimary else Color.Transparent).padding(horizontal = 6.dp, vertical = 5.dp)) {
                         Text(vm.i18n.stringFor(key), style = MaterialTheme.typography.labelSmall, color = if (isNext) GoldPrimary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.5.sp)
-                        Text(time, style = MaterialTheme.typography.labelLarge, color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface)
+                        Text(vm.i18n.formatDigits(time), style = MaterialTheme.typography.labelLarge, color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
@@ -214,8 +221,18 @@ private fun PrayerTimesCard(vm: TaibahViewModel, prayers: PrayerTimes) {
 
 @Composable
 private fun CategoryPill(category: Category, label: String, onClick: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp, shadowElevation = 1.dp, modifier = Modifier.width(122.dp).clickable(onClick = onClick)) {
-        Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
+        shadowElevation = 1.dp,
+        modifier = Modifier.width(126.dp).height(104.dp).clickable(onClick = onClick),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
             Text(category.icon, fontSize = 22.sp)
             Spacer(Modifier.height(4.dp))
             Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

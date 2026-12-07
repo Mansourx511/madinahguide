@@ -73,6 +73,8 @@
 "area_label" = "Stadtteil";
 "cost_label" = "Geschätzte Kosten";
 "features_label" = "Ausstattung";
+"filter_featured" = "Empfohlen";
+"filter_family" = "Familienfreundlich";
 "web_tagline" = "Ihr vollständiger Reiseführer für Medina";
 "web_home" = "🏠 Startseite";
 "web_explore" = "⊞ Orte entdecken";
