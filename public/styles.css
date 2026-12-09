@@ -2063,32 +2063,33 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
 }
 .footer-sources {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 16px 0 12px;
+  padding: 10px 0 8px;
   margin-top: 8px;
 }
 .footer-sources-title {
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
   color: var(--gold-bright, #fde68a);
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 .footer-sources-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 5px;
 }
 .footer-source-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
+  gap: 4px;
+  padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #e5f5ee;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 10.5px;
+  font-weight: 600;
   text-decoration: none;
+  line-height: 1.3;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .footer-source-pill:hover {
@@ -2097,8 +2098,8 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
   color: #fde68a;
 }
 .footer-source-pill svg {
-  width: 15px;
-  height: 15px;
+  width: 11px;
+  height: 11px;
   flex-shrink: 0;
   color: #fde68a;
 }
