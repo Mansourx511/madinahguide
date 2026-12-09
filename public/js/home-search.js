@@ -384,7 +384,8 @@ async function renderHome(isBackgroundRefresh = false) {
     if (homeMap || !document.getElementById('map')) return;
     homeMap = initMap(mapMarkersCache || allPlacesCache, 'map');
     if (homeMap) {
-      setTimeout(() => homeMap && homeMap.invalidateSize(), 160);
+      setTimeout(() => homeMap && homeMap.invalidateSize(), 180);
+      setTimeout(() => homeMap && homeMap.invalidateSize(), 600);
       centerHomeMapOnVisitor(false);
     }
   };
@@ -397,6 +398,7 @@ async function renderHome(isBackgroundRefresh = false) {
       }
     }, { rootMargin: '40px' });
     obs.observe(mapEl);
+    setTimeout(mountHomeMap, 250);
   } else {
     mountHomeMap();
   }

@@ -48,7 +48,7 @@ function ensureLazyFeature(name) {
   }
   if (name === 'customMap') {
     return Promise.all([ensureLazyFeature('transport'), ensureLazyFeature('subsites')])
-      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=37')));
+      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=38')));
   }
   if (name === 'health') {
     return typeof window.renderHealthPage === 'function'
@@ -367,7 +367,9 @@ function getPlacePhoto(p, size = 'thumb') {
   if (/prophet.*biography|dar al madinah|hejaz railway/.test(en)) return `/images/landmark-museum${suf}`;
   if (/dates market|mustazil dates/.test(en)) return `/images/landmark-dates${suf}`;
   if (/quba walkway|shaded courtyards/.test(en)) return `/images/cat-central-area.webp`;
-  return '';
+  const catMap = { 'seerah-mosques': 'cat-seerah-mosques.webp', 'central-area': 'cat-central-area.webp', 'tourist-attractions': 'cat-attractions.webp', 'parks-gardens': 'cat-attractions.webp', 'dates-gifts': 'cat-dates-gifts.webp', restaurants: 'cat-restaurants.webp', cafes: 'cat-cafes.webp', hotels: 'cat-hotels.webp', markets: 'cat-markets.webp', entertainment: 'cat-entertainment.webp', supermarkets: 'cat-supermarket.webp', 'zoo-animals': 'cat-zoo.webp', health: 'cat-health.webp' };
+  if (p.category_slug && catMap[p.category_slug]) return '/images/' + catMap[p.category_slug];
+  return '/images/cat-attractions.webp';
 }
 
 function renderPlaceThumbFallback(p, catName) {

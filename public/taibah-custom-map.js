@@ -943,7 +943,10 @@
         mlMap.addControl(new global.maplibregl.AttributionControl({ compact: true }), 'bottom-left');
         state.mlMap = mlMap;
 
-        mlMap.on('load', () => {
+        let mlLoadedOk = false;
+      mlMap.on('error', () => { if (!mlLoadedOk && state.active) mountMapEngine('leaflet'); });
+      mlMap.on('load', () => {
+        mlLoadedOk = true;
           syncHeritageAndRouteToMapLibre();
           renderMarkersAndLayers();
           updateEngineButtonsUI();

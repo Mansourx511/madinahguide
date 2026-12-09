@@ -64,7 +64,6 @@
         const tile = document.createElement('img');
         tile.setAttribute('role', 'presentation');
         tile.alt = '';
-        tile.crossOrigin = 'anonymous';
 
         const key = `${coords.z}/${coords.x}/${coords.y}`;
         const localUrl = `/offline-tiles/${key}.png`;
