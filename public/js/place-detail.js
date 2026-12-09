@@ -3,7 +3,53 @@
 
 let activeMenuView = 'original';
 let activeReviewSort = 'newest';
+let onlyMyLangReviews = false;
 let selectedRating = 5;
+
+const REVIEW_LANG_META = {
+  ar: { label: '🇸🇦 العربية', rtl: true },
+  en: { label: '🇬🇧 English', rtl: false },
+  ur: { label: '🇵🇰 اردو', rtl: true },
+  id: { label: '🇮🇩 Indonesia', rtl: false },
+  ms: { label: '🇲🇾 Melayu', rtl: false },
+  tr: { label: '🇹🇷 Türkçe', rtl: false },
+  fr: { label: '🇫🇷 Français', rtl: false },
+  fa: { label: '🇮🇷 فارسی', rtl: true },
+  bn: { label: '🇧🇩 বাংলা', rtl: false },
+  hi: { label: '🇮🇳 हिन्दी', rtl: false },
+  es: { label: '🇪🇸 Español', rtl: false },
+  de: { label: '🇩🇪 Deutsch', rtl: false },
+  ru: { label: '🇷🇺 Русский', rtl: false },
+  zh: { label: '🇨🇳 中文', rtl: false },
+};
+
+function normReviewLang(code) {
+  const s = String(code || '').trim().toLowerCase();
+  if (!s) return '';
+  if (s.startsWith('zh')) return 'zh';
+  return s.split(/[-_]/)[0];
+}
+
+function detectReviewLang(rev) {
+  const explicit = normReviewLang(rev && rev.lang);
+  if (explicit && REVIEW_LANG_META[explicit]) return explicit;
+  const txt = String((rev && rev.comment) || '');
+  if (/[\u0980-\u09FF]/.test(txt)) return 'bn';
+  if (/[\u0900-\u097F]/.test(txt)) return 'hi';
+  if (/[\u0400-\u04FF]/.test(txt)) return 'ru';
+  if (/[\u4E00-\u9FFF]/.test(txt)) return 'zh';
+  if (/[\u0600-\u06FF]/.test(txt)) {
+    if (/[ٹڈڑںےھہ]/.test(txt)) return 'ur';
+    if (/[پچژگکی]/.test(txt) && !/[ةأإ]/.test(txt)) return 'fa';
+    return 'ar';
+  }
+  if (/[ğşıİöüçĞŞÖÜÇ]/.test(txt) && /\b(ve|çok|bir|huzur|mescid|medine)\b/i.test(txt)) return 'tr';
+  if (/[äöüßÄÖÜ]/.test(txt) || /\b(sehr|und|ruhig|friedlich|moschee)\b/i.test(txt)) return 'de';
+  if (/[éèêàçôùîïÉÈÊÀÇ]/.test(txt) && /\b(très|paix|sérénité|mosquée|calme)\b/i.test(txt)) return 'fr';
+  if (/[áéíóúñ¡¿]/i.test(txt) && /\b(muy|paz|tranquilidad|mezquita)\b/i.test(txt)) return 'es';
+  if (/\b(sangat|tenang|damai|masjid|nyaman|sejuk)\b/i.test(txt)) return /\b(amat|selesa|sungguh)\b/i.test(txt) ? 'ms' : 'id';
+  return 'en';
+}
 
 async function renderPlaceDetail(slug) {
   const app = document.getElementById('app');
@@ -64,12 +110,23 @@ async function renderPlaceDetail(slug) {
     `;
   }
 
-  // Reviews sorted
-  const sortedReviews = (p.reviews || []).slice().sort((a, b) =>
-    activeReviewSort === 'highest'
-      ? (b.rating - a.rating) || String(b.created_at).localeCompare(String(a.created_at))
-      : String(b.created_at).localeCompare(String(a.created_at))
-  );
+  // Reviews sorted: active app language ALWAYS first, then by newest or highest rating
+  const activeLangNorm = normReviewLang(currentLang || 'ar') || 'ar';
+  const enrichedReviews = (p.reviews || []).map(r => {
+    const rLang = detectReviewLang(r);
+    return { ...r, _lang: rLang, _sameLang: rLang === activeLangNorm };
+  });
+  const sameLangCount = enrichedReviews.filter(r => r._sameLang).length;
+  const visibleReviews = (onlyMyLangReviews && sameLangCount > 0)
+    ? enrichedReviews.filter(r => r._sameLang)
+    : enrichedReviews;
+  const sortedReviews = visibleReviews.slice().sort((a, b) => {
+    if (a._sameLang !== b._sameLang) return a._sameLang ? -1 : 1;
+    if (activeReviewSort === 'highest') {
+      return (Number(b.rating || 0) - Number(a.rating || 0)) || String(b.created_at).localeCompare(String(a.created_at));
+    }
+    return String(b.created_at).localeCompare(String(a.created_at)) || (Number(b.rating || 0) - Number(a.rating || 0));
+  });
 
   window.__placeGalleryImages = Array.isArray(p.images) && p.images.length > 0
     ? p.images
@@ -140,6 +197,12 @@ async function renderPlaceDetail(slug) {
         </div>
       </div>
 
+      <!-- 2.3 Al-Masjid an-Nabawi Daily Imams & 3D Indoor Map Guide -->
+      ${p.slug === 'al-masjid-an-nabawi' ? `
+        <div id="nabawiImamsDetailSlot"></div>
+        ${window.MG_IMAMS ? window.MG_IMAMS.renderNabawiIndoorGuideHtml() : ''}
+      ` : ''}
+
       <!-- 2.5 Walkable Inner & Nearby Sub-Sites -->
       ${window.MG_SUBSITES ? window.MG_SUBSITES.renderSubsitesSectionHtml(p, currentLang) : ''}
 
@@ -206,8 +269,8 @@ async function renderPlaceDetail(slug) {
         <span style="font-size:13px;color:#6b7280">🌤️ ${esc(isAr ? 'جاري تحميل حالة الطقس ونصيحة المشي للمكان...' : 'Loading live weather & walking advisor...')}</span>
       </div>
 
-      <!-- 4.5 YouTube Experiences -->
-      <div class="card" id="placeVideosSection">
+      <!-- 4.5 YouTube Experiences (auto-hidden when offline) -->
+      <div class="card mg-online-video-only" id="placeVideosSection">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <h3 style="margin:0">🎬 ${isAr ? 'تجارب الزوار بالفيديو' : 'Visitor Video Experiences'}</h3>
           <span class="badge badge-soft">${isAr ? 'جاري التحميل والترجمة للغة جهازك...' : 'Loading & translating to your language...'}</span>
@@ -220,22 +283,34 @@ async function renderPlaceDetail(slug) {
       <!-- 6 & 7. Ratings & Visitor Reviews -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-          <h3 style="margin:0">⭐ ${isAr ? 'تقييمات وتجارب الزوار' : 'Visitor Reviews & Ratings'} (${p.review_count || 0})</h3>
-          <div style="display:flex;gap:6px">
+          <div>
+            <h3 style="margin:0">⭐ ${isAr ? 'تقييمات وتجارب الزوار' : 'Visitor Reviews & Ratings'} (${p.review_count || 0})</h3>
+            ${sameLangCount > 0 ? `<div style="font-size:12px;color:#0f766e;font-weight:700;margin-top:3px">🌐 ${isAr ? `يظهر تقييم لغتك أولاً (${sameLangCount} تقييم بلغتك)` : `Reviews in your language appear first (${sameLangCount} in your language)`}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${sameLangCount > 0 && enrichedReviews.length > sameLangCount ? `<button class="btn ${onlyMyLangReviews?'btn-green':'btn-soft'}" onclick="onlyMyLangReviews=!onlyMyLangReviews;renderPlaceDetail('${esc(slug)}')">🌐 ${isAr ? `بلغتي فقط (${sameLangCount})` : `My Language (${sameLangCount})`}</button>` : ''}
             <button class="btn ${activeReviewSort==='newest'?'btn-green':'btn-soft'}" onclick="activeReviewSort='newest';renderPlaceDetail('${esc(slug)}')">${isAr ? 'الأحدث' : 'Newest'}</button>
             <button class="btn ${activeReviewSort==='highest'?'btn-green':'btn-soft'}" onclick="activeReviewSort='highest';renderPlaceDetail('${esc(slug)}')">${isAr ? 'الأعلى تقييمًا' : 'Highest Rated'}</button>
           </div>
         </div>
-        ${sortedReviews.map(r => `
-          <div style="border-top:1px solid var(--border);padding:12px 0">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <div><b>${esc(r.reviewer_name || (isAr ? 'زائر' : 'Visitor'))}</b> <span style="color:#f59e0b">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span></div>
+        ${sortedReviews.map(r => {
+          const lMeta = REVIEW_LANG_META[r._lang] || { label: r._lang.toUpperCase(), rtl: false };
+          const rDir = lMeta.rtl ? 'rtl' : 'ltr';
+          return `
+          <div style="border-top:1px solid var(--border);padding:12px ${r._sameLang ? '12px' : '0'};${r._sameLang ? 'background:rgba(15,118,110,0.05);border-inline-start:3px solid #0f766e;border-radius:8px;margin-bottom:6px;' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <b data-no-translate="1">${esc(r.reviewer_name || (isAr ? 'زائر' : 'Visitor'))}</b>
+                <span style="color:#f59e0b">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                <span data-no-translate="1" style="font-size:11px;padding:2px 7px;border-radius:999px;background:#f3f4f6;color:#374151;font-weight:700">${esc(lMeta.label)}</span>
+                ${r._sameLang ? `<span style="font-size:11px;padding:2px 7px;border-radius:999px;background:#d1fae5;color:#065f46;font-weight:800">🌐 ${isAr ? 'بلغتك' : 'Your Language'}</span>` : ''}
+              </div>
               <div style="font-size:12px;color:#6b7280">${esc(String(r.created_at || '').slice(0, 10))} · <button class="btn-soft" style="border:none;cursor:pointer;color:#b91c1c;font-size:12px" onclick="reportReview(${r.id})">${isAr ? 'إبلاغ' : 'Report'}</button></div>
             </div>
-            <p style="margin:6px 0">${esc(r.comment)}</p>
+            <p data-no-translate="1" dir="${rDir}" lang="${esc(r._lang)}" style="margin:7px 0 4px;line-height:1.75;text-align:${rDir === 'rtl' ? 'right' : 'left'}">${esc(r.comment)}</p>
             ${r.reply_text ? `<div style="background:var(--green-soft);padding:8px 12px;border-radius:8px;font-size:13px"><b>${isAr ? 'رد إدارة الموقع:' : 'Management Reply:'}</b> <span>${esc(r.reply_text)}</span></div>` : ''}
-          </div>
-        `).join('') || `<p style="color:#6b7280">${isAr ? 'لا توجد تعليقات معتمدة بعد. كن أول من يشارك تجربته!' : 'No approved reviews yet. Be the first to share your experience!'}</p>`}
+          </div>`;
+        }).join('') || `<p style="color:#6b7280">${isAr ? 'لا توجد تعليقات معتمدة بعد. كن أول من يشارك تجربته!' : 'No approved reviews yet. Be the first to share your experience!'}</p>`}
       </div>
 
       <!-- 8. Add New Review (No Login) -->
@@ -264,6 +339,9 @@ async function renderPlaceDetail(slug) {
       if (!document.getElementById('placeMiniMap')) return;
       initPlaceTransitMap(p);
     });
+  }
+  if (p.slug === 'al-masjid-an-nabawi' && window.MG_IMAMS && typeof window.MG_IMAMS.renderImamsWidget === 'function') {
+    window.MG_IMAMS.renderImamsWidget('nabawiImamsDetailSlot', { compact: false });
   }
   loadPlaceVideos(p.id, p.name_ar || p.name_en || '');
   if (window.MG_PLANNER && window.MG_PLANNER.loadMadinahWeather) {
@@ -317,15 +395,11 @@ function renderSingleYouTubeCardHtml(v, list, searchUrl, containerKey, activeIdx
   const playerBoxStyle = 'position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#091f17;margin-bottom:10px';
   const iframeId = `${containerKey}_iframe_${activeIdx}`;
   const inAppEmbedUrl = (v.embed_url || '') + ((v.embed_url || '').includes('?') ? '&' : '?') + 'playsinline=1&modestbranding=1&fs=1';
-  const isOfflineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
-  const playerHtml = isOfflineNow
-    ? `<div style="border-radius:12px;background:linear-gradient(135deg,#072017,#0f3d2e);color:#fff;padding:24px 18px;text-align:center;margin-bottom:10px;border:1px solid #c9a227">
-         <div style="font-size:32px;margin-bottom:8px">📡</div>
-         <div style="font-weight:800;font-size:15px;color:#fde68a;margin-bottom:6px">${esc(isAr ? 'الفيديو يتطلب اتصالاً بالإنترنت للتشغيل' : 'Internet connection required to stream video')}</div>
-         <div style="font-size:13px;color:#d1fae5">${esc(title)}</div>
-       </div>`
-    : `<div style="${playerBoxStyle}">
-         <iframe id="${esc(iframeId)}" src="${esc(inAppEmbedUrl)}" title="${esc(title)}"
+  const isOfflineNow = (window.MG_OFFLINE && typeof window.MG_OFFLINE.isOnline === 'function')
+    ? !window.MG_OFFLINE.isOnline()
+    : (typeof navigator !== 'undefined' && navigator.onLine === false);
+  const playerHtml = `<div style="${playerBoxStyle}">
+         <iframe id="${esc(iframeId)}" class="mg-video-iframe" src="${esc(isOfflineNow ? 'about:blank' : inAppEmbedUrl)}" data-mg-video-src="${esc(inAppEmbedUrl)}" title="${esc(title)}"
                  style="position:absolute;inset:0;width:100%;height:100%;border:0"
                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                  allowfullscreen loading="lazy"></iframe>
@@ -360,6 +434,15 @@ function switchYouTubeExperience(containerKey, idx) {
 async function loadPlaceVideos(placeId) {
   const box = document.getElementById('placeVideosSection');
   if (!box) return;
+  box.dataset.placeId = String(placeId);
+  const isOnline = (window.MG_OFFLINE && typeof window.MG_OFFLINE.isOnline === 'function')
+    ? window.MG_OFFLINE.isOnline()
+    : (typeof navigator === 'undefined' || navigator.onLine !== false);
+  if (!isOnline) {
+    box.dataset.videosDeferred = '1';
+    return;
+  }
+  box.dataset.videosDeferred = '';
   const isAr = currentLang === 'ar';
   try {
     const r = await fetch(`/api/places/${encodeURIComponent(placeId)}/videos?lang=${encodeURIComponent(currentLang)}`);
@@ -377,8 +460,21 @@ async function loadPlaceVideos(placeId) {
     }
   } catch (_) {
     if (!document.getElementById('placeVideosSection')) return;
+    box.dataset.videosDeferred = '1';
     box.innerHTML = `<h3 style="margin:0 0 6px">🎬 ${esc(isAr ? 'تجارب الزوار بالفيديو' : 'Visitor Video Experiences')}</h3><p style="margin:0;color:#6b7280;font-size:13.5px">${esc(isAr ? 'تعذر تحميل الفيديوهات الآن.' : 'Could not load videos right now.')}</p>`;
   }
+}
+
+if (typeof window !== 'undefined' && !window.__mgVideoConnectivityHooked) {
+  window.__mgVideoConnectivityHooked = true;
+  window.addEventListener('mg:connectivity', (ev) => {
+    if (ev && ev.detail && ev.detail.online) {
+      const box = document.getElementById('placeVideosSection');
+      if (box && box.dataset.videosDeferred === '1' && box.dataset.placeId) {
+        loadPlaceVideos(box.dataset.placeId);
+      }
+    }
+  });
 }
 
 async function renderMadinahAppsPage() {
@@ -403,20 +499,24 @@ async function renderMadinahAppsPage() {
             const searchQ = encodeURIComponent(`${a.name_local || a.name_ar} YouTube`);
             return `
               <div class="card" id="${esc(cKey)}" style="display:flex;flex-direction:column;gap:10px">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-                  <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+                  <div style="flex:1;min-width:200px">
                     <h3 style="margin:0 0 4px">${esc(a.name_local || a.name_ar)}</h3>
-                    <div style="font-size:13px;color:#4b5563">${esc(a.desc_local || a.desc_ar || '')}</div>
+                    <div style="font-size:13px;color:#4b5563;line-height:1.6">${esc(a.desc_local || (isAr ? a.desc_ar : (a.desc_en || a.desc_ar)) || '')}</div>
                   </div>
-                  ${a.official_url ? `<a class="btn btn-green" style="white-space:nowrap;font-size:12px" href="${esc(a.official_url)}" target="_blank" rel="noopener">${esc(isAr ? 'الموقع الرسمي ↗' : 'Official ↗')}</a>` : ''}
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    ${a.ios_url ? `<a class="btn btn-gold" style="white-space:nowrap;font-size:12px;padding:6px 10px" href="${esc(a.ios_url)}" target="_blank" rel="noopener">🍎 App Store ↗</a>` : ''}
+                    ${a.android_url ? `<a class="btn btn-soft" style="white-space:nowrap;font-size:12px;padding:6px 10px" href="${esc(a.android_url)}" target="_blank" rel="noopener">🤖 Google Play ↗</a>` : ''}
+                    ${a.official_url ? `<a class="btn btn-green" style="white-space:nowrap;font-size:12px;padding:6px 10px" href="${esc(a.official_url)}" target="_blank" rel="noopener">${esc(isAr ? 'الموقع الرسمي ↗' : 'Official ↗')}</a>` : ''}
+                  </div>
                 </div>
-                <div class="yt-body-slot">${buildYouTubeExperienceBlock(a.videos, `https://www.youtube.com/results?search_query=${searchQ}`, cKey)}</div>
+                <div class="yt-body-slot mg-online-video-only">${buildYouTubeExperienceBlock(a.videos, `https://www.youtube.com/results?search_query=${searchQ}`, cKey)}</div>
               </div>
             `;
           }).join('')}
         </div>
 
-        <div class="card">
+        <div class="card mg-online-video-only">
           <h3 style="margin:0 0 6px">🌐 ${esc(isAr ? 'ترجمة أي فيديو يوتيوب إلى لغتك' : 'Translate Any YouTube Video to Your Language')}</h3>
           <p style="margin:0 0 10px;font-size:13.5px;color:#4b5563">${esc(isAr ? 'ألصق رابط أي فيديو يوتيوب وسنقوم بعرضه مع ترجمة عنوانه ووصفه للغة جهازك.' : 'Paste any YouTube URL to play it with translated title and summary in your device language.')}</p>
           <form onsubmit="submitAdHocVideoTranslation(event)" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -483,6 +583,7 @@ async function submitReview(ev, placeId) {
     rating: selectedRating,
     reviewer_name: document.getElementById('revName').value.trim(),
     comment: document.getElementById('revComment').value.trim(),
+    lang: normReviewLang(currentLang || 'ar') || 'ar',
     website: document.getElementById('revTrap').value,
   };
   if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = isAr ? 'جاري الإرسال...' : 'Submitting...'; }
@@ -663,7 +764,7 @@ async function openAboutModal() {
     },
     {
       icon: '👨‍💻',
-      label: isAr ? 'نبذة عن المبرمج' : 'About the Developer',
+      label: isAr ? 'فريق العمل والتصميم والشراكة' : 'Team, Design & Partnership',
       text: isAr ? about.developer_ar : about.developer_en,
       bg: '#faf5ff',
       border: '#e9d5ff',
@@ -699,6 +800,13 @@ async function openAboutModal() {
       <button type="button" id="closeAboutModalBtn" aria-label="${isAr ? 'إغلاق' : 'Close'}" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;flex-shrink:0">✕</button>
     </div>
     <div style="padding:18px 20px;max-height:calc(86vh - 96px);overflow-y:auto">
+      <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #d97706;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#92400e">🎨 ${isAr ? 'تصميم التطبيق' : 'App Designer'}</div>
+          <div style="font-size:15.5px;font-weight:900;color:#09271d;margin-top:2px">${isAr ? 'هاجر منصور — طالبة هندسة الحاسب بجامعة طيبة' : 'Hajar Mansour — Computer Engineering Student, Taibah University'}</div>
+        </div>
+        <a href="mailto:ab03bad@gmail.com" class="btn btn-green" style="font-size:12.5px;padding:7px 12px;text-decoration:none">🤝 ${isAr ? 'تواصل للشراكة' : 'Partner With Us'}</a>
+      </div>
       ${contentHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #efe7d6">
         ${isAdmin

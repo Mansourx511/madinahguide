@@ -140,8 +140,13 @@ async function renderHealthPage(queryString = '') {
                 : 'Verified directory of public & private hospitals, 24h pharmacies, cosmetic & hair transplant centers, dental & eye clinics, labs, and physiotherapy.'}
             </p>
           </div>
-          <div style="background:rgba(255,255,255,0.12);padding:8px 12px;border-radius:10px;font-size:12px;color:#ecfdf5">
-            📅 ${currentLang === 'ar' ? 'آخر تحديث موثق:' : 'Last verified:'} <strong>${esc(data.lastUpdated || '2026-11-30')}</strong>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <a href="tel:911" class="btn" style="background:#dc2626;color:#fff;font-weight:900;font-size:15px;padding:10px 18px;border:2px solid #fecaca;text-decoration:none;box-shadow:0 4px 12px rgba(220,38,38,.4)">
+              🚨 ${currentLang === 'ar' ? 'اتصال فوري بالطوارئ: 911' : 'Emergency Call: 911'}
+            </a>
+            <div style="background:rgba(255,255,255,0.12);padding:6px 12px;border-radius:10px;font-size:12px;color:#ecfdf5">
+              📅 ${currentLang === 'ar' ? 'آخر تحديث موثق:' : 'Last verified:'} <strong>${esc(data.lastUpdated || '2026-11-30')}</strong>
+            </div>
           </div>
         </div>
       </div>

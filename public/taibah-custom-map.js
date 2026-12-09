@@ -61,31 +61,52 @@
   ];
 
   const QUBA_WALKWAY_LINE = [
-    [39.6085, 24.4650],
-    [39.6098, 24.4602],
-    [39.6122, 24.4545],
-    [39.6146, 24.4488],
-    [39.6168, 24.4435],
-    [39.6173, 24.4396],
+    [39.611146, 24.467265],
+    [39.609448, 24.466026],
+    [39.607175, 24.465674],
+    [39.607259, 24.462227],
+    [39.608603, 24.458394],
+    [39.609961, 24.454979],
+    [39.611313, 24.451287],
+    [39.614368, 24.445765],
+    [39.615766, 24.442425],
+    [39.616197, 24.439774],
+    [39.617459, 24.439423],
   ];
 
+  const MAP_EXCLUDED_CATS = new Set(['markets', 'restaurants', 'cafes']);
+  const MAP_EXCLUDED_SLUGS = new Set([
+    'bindawood-central-area-madinah',
+    'danube-al-alia-madinah',
+    'taiba-commercial-center',
+    'bilal-gifts-oud-market',
+    'central-dates-market-madinah',
+    'quba-traditional-souq',
+  ]);
+  const MAP_EXCLUDED_SUBSITE_IDS = new Set([
+    'jadeh-quba-souq',
+    'hejaz-dates-market',
+    'ghamama-dates-market',
+    'dates-morning-auction',
+  ]);
+
   const PRESETS = [
-    { id: 'all', icon: '🗺️', ar: 'الكل', en: 'All', layers: ['places', 'health', 'subsites', 'transit', 'visitor', 'festivals', 'heritage'], cats: null },
-    { id: 'seerah', icon: '🕌', ar: 'السيرة والغزوات', en: 'Seerah & Mosques', layers: ['places', 'subsites', 'heritage'], cats: ['seerah-mosques', 'central-area'] },
-    { id: 'health', icon: '🏥', ar: 'الصحة والطوارئ', en: 'Health & ER', layers: ['health'], cats: null },
-    { id: 'dates', icon: '🌴', ar: 'التمور والأسواق', en: 'Dates & Markets', layers: ['places'], cats: ['dates-gifts', 'markets', 'restaurants', 'cafes'] },
+    { id: 'all', icon: '🗺️', ar: 'الكل (التاريخية والنقل)', en: 'All Heritage & Transit', layers: ['places', 'subsites', 'transit', 'visitor', 'festivals', 'heritage', 'nabawi'], cats: null },
+    { id: 'nabawi-3d', icon: '🕌', ar: 'داخل الحرم 3D', en: 'Nabawi 3D Indoor', layers: ['nabawi'], cats: null, focusNabawi: true },
+    { id: 'seerah', icon: '🕌', ar: 'السيرة والمساجد', en: 'Seerah & Mosques', layers: ['places', 'subsites', 'heritage', 'nabawi'], cats: ['seerah-mosques', 'central-area'] },
+    { id: 'heritage', icon: '🏛️', ar: 'المتاحف والمعالم', en: 'Museums & Heritage', layers: ['places', 'subsites', 'heritage'], cats: ['tourist-attractions', 'parks-gardens', 'dates-gifts'] },
     { id: 'transit', icon: '🚌', ar: 'النقل والحافلات', en: 'Transit & Buses', layers: ['transit', 'places'], cats: ['services-other'] },
     { id: 'my-trip', icon: '🧭', ar: 'مساري الشخصي', en: 'My Trip', layers: ['planner', 'places'], cats: null, plannerOnly: true },
   ];
 
   const LAYER_DEFS = [
-    { id: 'places', icon: '📍', ar: 'الأماكن', en: 'Places' },
+    { id: 'nabawi', icon: '🕌', ar: 'داخل الحرم 3D', en: 'Nabawi 3D' },
+    { id: 'places', icon: '📍', ar: 'المواقع التاريخية', en: 'Historic Sites' },
     { id: 'subsites', icon: '🚶', ar: 'معالم مشياً', en: 'Walkable' },
-    { id: 'health', icon: '🏥', ar: 'الصحة', en: 'Health' },
     { id: 'transit', icon: '🚌', ar: 'النقل', en: 'Transit' },
     { id: 'visitor', icon: '👀', ar: 'إضافات الزوار', en: 'Visitor Places' },
     { id: 'festivals', icon: '🎉', ar: 'الفعاليات', en: 'Festivals' },
-    { id: 'heritage', icon: '🕌', ar: 'النطاقات التراثية', en: 'Heritage Zones' },
+    { id: 'heritage', icon: '🧭', ar: 'النطاقات التراثية', en: 'Heritage Zones' },
   ];
 
   let vectorRuntimePromise = null;
@@ -100,7 +121,9 @@
     is3D: true,
     theme: 'heritage', // 'heritage' | 'night' | 'focus'
     preset: 'all',
-    layers: { places: true, subsites: true, health: true, transit: true, visitor: true, festivals: true, heritage: true },
+    layers: { nabawi: true, places: true, subsites: true, transit: true, visitor: true, festivals: true, heritage: true },
+    nabawiFloor: 'ground',
+    nabawiData: null,
     searchQuery: '',
     items: [],
     selectedItem: null,
@@ -468,16 +491,19 @@
   /* ================= 2. Unified 6-Layer Data Loader ================= */
   async function collectAllMapItems() {
     const isAr = isArLang();
-    const [placesRes, healthRes, visitorRes, festRes] = await Promise.all([
+    const [placesRes, visitorRes, festRes, nabawiRes] = await Promise.all([
       fetch('/api/places').then((r) => r.json()).catch(() => ({})),
-      fetch('/api/health-facilities').then((r) => r.json()).catch(() => ({})),
       fetch('/api/visitor-places').then((r) => r.json()).catch(() => ({})),
       fetch('/api/festivals').then((r) => r.json()).catch(() => ({})),
+      fetch('/static-api/nabawi-indoor.json').then((r) => r.json()).catch(() => null),
     ]);
+    state.nabawiData = nabawiRes;
 
     const items = [];
     const placesList = Array.isArray(placesRes && placesRes.places) ? placesRes.places : [];
     for (const p of placesList) {
+      if (MAP_EXCLUDED_CATS.has(p.category_slug) || MAP_EXCLUDED_SLUGS.has(p.slug)) continue;
+      if (p.subcategory_slug === 'supermarkets-services' || p.subcategory_slug === 'supermarkets-produce') continue;
       const lat = Number(p.latitude);
       const lng = Number(p.longitude);
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
@@ -504,12 +530,13 @@
       });
     }
 
-    // Layer 2: Walkable Inner & Nearby Subsites (49 landmarks)
+    // Layer 2: Walkable Inner & Nearby Subsites (historic landmarks only on map)
     const subsMap = (global.MG_SUBSITES && global.MG_SUBSITES.BY_SLUG) || {};
     const seenSubIds = new Set();
     for (const [parentSlug, arr] of Object.entries(subsMap)) {
-      if (!Array.isArray(arr)) continue;
+      if (!Array.isArray(arr) || MAP_EXCLUDED_SLUGS.has(parentSlug)) continue;
       for (const s of arr) {
+        if (MAP_EXCLUDED_SUBSITE_IDS.has(s.id)) continue;
         const lat = Number(s.lat);
         const lng = Number(s.lng);
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
@@ -537,41 +564,26 @@
       }
     }
 
-    // Layer 3: Health Facilities (17 hospitals, pharmacies, clinics)
-    const healthList = Array.isArray(healthRes && healthRes.facilities) ? healthRes.facilities : [];
-    for (const h of healthList) {
-      const lat = Number(h.latitude);
-      const lng = Number(h.longitude);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-      items.push({
-        uid: `health:${h.slug || h.id}`,
-        layer: 'health',
-        slug: h.slug,
-        icon: h.has_emergency ? '🚑' : '🏥',
-        color: h.has_emergency ? '#dc2626' : '#0284c7',
-        cat_label: isAr ? (h.has_emergency ? 'طوارئ 24 ساعة' : 'منشأة صحية') : 'Medical Facility',
-        name_ar: h.name_ar || h.name_en || '',
-        name_en: h.name_en || h.name_ar || '',
-        subtitle: h.area || h.address_ar || '',
-        desc: isAr ? (h.description_ar || h.specialties_ar || '') : (h.description_en || h.specialties_en || ''),
-        hours: isAr ? (h.working_hours_ar || '') : (h.working_hours_en || h.working_hours_ar || ''),
-        phone: h.phone || '',
-        has_emergency: Boolean(h.has_emergency),
-        is_24_hours: Boolean(h.is_24_hours),
-        lat,
-        lng,
-        routeHash: `#/health/${encodeURIComponent(h.slug)}`,
-      });
-    }
+    // Health facilities removed from map pins; emergency 911 direct-call button is shown in map toolbar & FAB.
 
-    // Layer 4: Public Transit Stops (28 unique stops)
+    // Layer 4: Public Transit Major Terminals & Interchange Hubs (all 16 official routes drawn as WebGL lines)
     const T = global.MG_TRANSPORT;
     const seenStops = new Set();
+    const placedTransitCoords = [];
     if (T && Array.isArray(T.TRANSPORT_ROUTES)) {
       for (const r of T.TRANSPORT_ROUTES) {
-        for (const st of (r.stops || [])) {
+        const stopsList = Array.isArray(r.stops) ? r.stops : [];
+        for (let si = 0; si < stopsList.length; si++) {
+          const st = stopsList[si];
+          const isTerminal = si === 0 || si === stopsList.length - 1;
+          if (r.mode === 'bus' && r.id !== 'bus-intercity-saptco' && !isTerminal && !st.interchange) continue;
           if (seenStops.has(st.id)) continue;
+          const lat = Number(st.lat);
+          const lng = Number(st.lng);
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+          if (r.mode === 'bus' && placedTransitCoords.some(p => Math.abs(p[0] - lat) < 0.0028 && Math.abs(p[1] - lng) < 0.0028)) continue;
           seenStops.add(st.id);
+          placedTransitCoords.push([lat, lng]);
           items.push({
             uid: `transit:${st.id}`,
             layer: 'transit',
@@ -583,8 +595,8 @@
             subtitle: isAr ? (r.name_ar || '') : (r.name_en || ''),
             desc: isAr ? (r.notes_ar || '') : (r.notes_en || ''),
             hours: isAr ? (r.hours_ar || '') : (r.hours_en || ''),
-            lat: Number(st.lat),
-            lng: Number(st.lng),
+            lat,
+            lng,
             routeHash: '#/transport',
           });
         }
@@ -644,6 +656,37 @@
       });
     }
 
+    // Layer 7: Al-Masjid an-Nabawi Offline 3D Indoor Points (Gates, Prayer Zones, Wudu, Parking, Services)
+    if (nabawiRes && Array.isArray(nabawiRes.points)) {
+      const floorLabels = {
+        ground: isAr ? 'الأرضي والساحات' : 'Ground & Courtyards',
+        roof: isAr ? 'السطح (B1–B57)' : 'Roof (B1–B57)',
+        parking: isAr ? 'المواقف السفلية' : 'Underground Parking',
+      };
+      for (const np of nabawiRes.points) {
+        const lat = Number(np.lat);
+        const lng = Number(np.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        items.push({
+          uid: `nabawi:${np.id}`,
+          slug: `nabawi-${np.id}`,
+          layer: 'nabawi',
+          floor: np.floor || 'ground',
+          kind: np.kind || 'gate',
+          icon: np.icon || '🕌',
+          color: np.kind === 'rawdah' ? '#059669' : (np.kind === 'clinic' ? '#dc2626' : (np.kind === 'wudu' ? '#0284c7' : (np.floor === 'parking' ? '#1e3a8a' : '#b45309'))),
+          cat_label: (isAr ? 'المسجد النبوي · ' : 'Nabawi · ') + (floorLabels[np.floor || 'ground'] || ''),
+          name_ar: np.ar || '',
+          name_en: np.en || np.ar || '',
+          subtitle: floorLabels[np.floor || 'ground'] || '',
+          desc: isAr ? (np.desc_ar || '') : (np.desc_en || np.desc_ar || ''),
+          lat,
+          lng,
+          routeHash: '#/imams',
+        });
+      }
+    }
+
     return items;
   }
 
@@ -671,6 +714,7 @@
 
     return state.items.filter((it) => {
       if (!state.layers[it.layer]) return false;
+      if (it.layer === 'nabawi' && it.floor && it.floor !== 'all' && it.floor !== state.nabawiFloor) return false;
       if (pr.plannerOnly) {
         if (!plannerSlugs.has(String(it.slug || ''))) return false;
       } else if (Array.isArray(pr.cats) && it.layer === 'places') {
@@ -704,8 +748,13 @@
     const wrap = document.createElement('div');
     wrap.className = `tmap-pin-marker ${isSel ? 'is-selected' : ''} layer-${it.layer}`;
     wrap.title = isArLang() ? it.name_ar : it.name_en;
-    wrap.style.cssText = `width:${sz}px;height:${sz}px;border-radius:999px;background:${it.color};color:#fff;border:${isSel ? '3px solid #fde68a' : '2px solid #fff'};box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:${isSmall ? 12 : 15}px;cursor:pointer;transition:transform .15s ease`;
-    wrap.innerHTML = esc(it.icon);
+    // IMPORTANT: Never set CSS transition:transform on a MapLibre Marker root element,
+    // because MapLibre positions markers via transform:translate(...) and transitioning it causes visible coordinate lag/drift.
+    wrap.style.cssText = `width:${sz}px;height:${sz}px;cursor:pointer`;
+    const inner = document.createElement('div');
+    inner.style.cssText = `width:100%;height:100%;border-radius:999px;background:${it.color};color:#fff;border:${isSel ? '3px solid #fde68a' : '2px solid #fff'};box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:${isSmall ? 12 : 15}px;box-sizing:border-box;transition:transform .15s ease`;
+    inner.innerHTML = esc(it.icon);
+    wrap.appendChild(inner);
     return wrap;
   }
 
@@ -731,11 +780,15 @@
     const transitFeatures = [];
     if (showTransitLines && global.MG_TRANSPORT && Array.isArray(global.MG_TRANSPORT.TRANSPORT_ROUTES)) {
       for (const r of global.MG_TRANSPORT.TRANSPORT_ROUTES) {
-        if (!Array.isArray(r.stops) || r.stops.length < 2) continue;
+        if (r.id === 'walk-quba' && showHeritage) continue;
+        const coordsList = (Array.isArray(r.geometry) && r.geometry.length >= 2)
+          ? r.geometry.map((pt) => [pt[1], pt[0]])
+          : (Array.isArray(r.stops) && r.stops.length >= 2 ? r.stops.map((s) => [s.lng, s.lat]) : null);
+        if (!coordsList) continue;
         transitFeatures.push({
           type: 'Feature',
           properties: { color: r.color || '#0369a1', code: r.code },
-          geometry: { type: 'LineString', coordinates: r.stops.map((s) => [s.lng, s.lat]) },
+          geometry: { type: 'LineString', coordinates: coordsList },
         });
       }
     }
@@ -745,6 +798,13 @@
       properties: { color: state.routeColor || '#0f3d2e' },
       geometry: { type: 'LineString', coordinates: state.routePts.map((pt) => [pt[1], pt[0]]) },
     }] : [];
+
+    const nabawiFeatures = (state.layers.nabawi && state.nabawiData && state.nabawiData.polygons && Array.isArray(state.nabawiData.polygons.features))
+      ? state.nabawiData.polygons.features.filter((f) => {
+          const fl = f.properties && f.properties.floor;
+          return !fl || fl === 'all' || fl === state.nabawiFloor;
+        })
+      : [];
 
     const upsertGeo = (srcId, fc) => {
       const s = m.getSource(srcId);
@@ -771,6 +831,21 @@
     upsertGeo('tmap-active-route', { type: 'FeatureCollection', features: activeRouteFeatures });
     if (!m.getLayer('tmap-active-route-layer')) {
       m.addLayer({ id: 'tmap-active-route-layer', type: 'line', source: 'tmap-active-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 6, 'line-opacity': 0.95 } });
+    }
+
+    upsertGeo('tmap-nabawi-3d', { type: 'FeatureCollection', features: nabawiFeatures });
+    if (!m.getLayer('tmap-nabawi-3d-extrusion')) {
+      m.addLayer({
+        id: 'tmap-nabawi-3d-extrusion',
+        type: 'fill-extrusion',
+        source: 'tmap-nabawi-3d',
+        paint: {
+          'fill-extrusion-color': ['coalesce', ['get', 'color'], '#d8ceb4'],
+          'fill-extrusion-height': ['coalesce', ['get', 'height'], 8],
+          'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
+          'fill-extrusion-opacity': 0.9,
+        },
+      });
     }
   }
 
@@ -805,8 +880,14 @@
         state.mlMarkers.push(cm);
       }
 
+      const floorBar = document.getElementById('tmapNabawiFloorBar');
+      if (floorBar) floorBar.style.display = state.layers.nabawi ? 'flex' : 'none';
+
       for (const it of filtered) {
         if (it.layer === 'subsites' && zoom < 14.2 && !(state.selectedItem && state.selectedItem.uid === it.uid)) {
+          continue;
+        }
+        if (it.layer === 'nabawi' && state.preset !== 'nabawi-3d' && zoom < 15.2 && !(state.selectedItem && state.selectedItem.uid === it.uid)) {
           continue;
         }
         const dom = createPinDom(it);
@@ -840,11 +921,27 @@
           color: '#c9a227', weight: 4.5, dashArray: '6,5', opacity: 0.9,
         }).addTo(state.lfHeritageLayer);
       }
+      if (state.layers.nabawi && state.nabawiData && state.nabawiData.polygons && Array.isArray(state.nabawiData.polygons.features)) {
+        for (const f of state.nabawiData.polygons.features) {
+          const fl = f.properties && f.properties.floor;
+          if (fl && fl !== 'all' && fl !== state.nabawiFloor) continue;
+          const ring = f.geometry && f.geometry.coordinates && f.geometry.coordinates[0];
+          if (!Array.isArray(ring) || ring.length < 3) continue;
+          const col = (f.properties && f.properties.color) || '#0f3d2e';
+          L.polygon(ring.map((c) => [c[1], c[0]]), {
+            color: col, fillColor: col, fillOpacity: 0.55, weight: 1.5,
+          }).addTo(state.lfHeritageLayer).bindTooltip(esc(isArLang() ? (f.properties.ar || '') : (f.properties.en || '')));
+        }
+      }
 
       if (state.layers.transit && (state.preset === 'all' || state.preset === 'transit') && global.MG_TRANSPORT) {
         for (const r of (global.MG_TRANSPORT.TRANSPORT_ROUTES || [])) {
-          if (!Array.isArray(r.stops) || r.stops.length < 2) continue;
-          L.polyline(r.stops.map((s) => [s.lat, s.lng]), {
+          if (r.id === 'walk-quba' && state.layers.heritage) continue;
+          const latLngs = (Array.isArray(r.geometry) && r.geometry.length >= 2)
+            ? r.geometry
+            : (Array.isArray(r.stops) && r.stops.length >= 2 ? r.stops.map((s) => [s.lat, s.lng]) : null);
+          if (!latLngs) continue;
+          L.polyline(latLngs, {
             color: r.color || '#0369a1', weight: 3, opacity: 0.72,
           }).addTo(state.lfTransitLayer);
         }
@@ -1315,11 +1412,12 @@
           <div class="tmap-top-row">
             <div class="tmap-search-wrap">
               <input id="tmapSearchInput" type="search" class="tmap-search-input"
-                placeholder="${esc(isAr ? 'ابحث في خريطة طيبة (مساجد، مستشفيات، معالم مشي، باصات...)' : 'Search all Madinah places, hospitals, sub-sites & buses...')}"
+                placeholder="${esc(isAr ? 'ابحث في خريطة طيبة (مساجد، معالم سيرة، متاحف، حافلات...)' : 'Search Madinah historic mosques, Seerah sites, museums & buses...')}"
                 oninput="MG_CUSTOM_MAP.onSearchInput(this.value)" />
               <div id="tmapSearchDropdown" class="tmap-search-dropdown" style="display:none"></div>
             </div>
             <div class="tmap-controls-row">
+              <a href="tel:911" class="btn tmap-mini-btn" style="background:#dc2626;color:#fff;font-weight:900;text-decoration:none;border:1px solid #fca5a5" title="${esc(isAr ? 'اتصال فوري بالطوارئ 911' : 'Call 911 Emergency')}">🚨 ${esc(isAr ? 'طوارئ 911' : '911 ER')}</a>
               <span id="tmapCountBadge" class="badge badge-gold">${state.items.length} ${esc(isAr ? 'موقع' : 'sites')}</span>
               <select id="tmapStyleSel" class="tmap-select" onchange="MG_CUSTOM_MAP.setMapStyle(this.value)" aria-label="Map Style">
                 <option value="heritage" ${state.theme === 'heritage' ? 'selected' : ''}>🌿 ${esc(isAr ? 'طيبة التراثية' : 'Taibah Heritage')}</option>
@@ -1347,6 +1445,18 @@
               </button>
             `).join('')}
           </div>
+          <div class="tmap-chips" id="tmapNabawiFloorBar" style="display:${state.layers.nabawi ? 'flex' : 'none'};margin-top:4px;align-items:center">
+            <span style="font-size:11.5px;font-weight:800;color:#0f3d2e;padding:0 4px">🕌 ${esc(isAr ? 'طوابق المسجد النبوي:' : 'Nabawi Floor:')}</span>
+            ${[
+              { id: 'ground', ar: 'الأرضي والساحات', en: 'Ground & Courtyards' },
+              { id: 'roof', ar: 'السطح (B1–B57)', en: 'Roof (B1–B57)' },
+              { id: 'parking', ar: 'المواقف السفلية', en: 'Underground Parking' },
+            ].map((fl) => `
+              <button type="button" class="tmap-chip ${state.nabawiFloor === fl.id ? 'is-active' : ''}" data-nabawi-floor="${fl.id}" onclick="MG_CUSTOM_MAP.setNabawiFloor('${fl.id}')">
+                ${esc(isAr ? fl.ar : fl.en)}
+              </button>
+            `).join('')}
+          </div>
         </div>
 
         <div id="taibahCustomMapCanvas" class="tmap-canvas"></div>
@@ -1363,6 +1473,9 @@
           <button type="button" class="btn btn-soft tmap-fab-btn" onclick="MG_CUSTOM_MAP.resetView()">
             🕌 ${esc(isAr ? 'الحرم' : 'Al-Haram')}
           </button>
+          <a href="tel:911" class="btn tmap-fab-btn" style="background:#dc2626;color:#fff;font-weight:900;text-decoration:none;border:2px solid #fff" title="${esc(isAr ? 'الاتصال المباشر بالطوارئ 911' : 'Call 911 Emergency')}">
+            🚨 911
+          </a>
         </div>
 
         <div id="taibahMapSheet" class="tmap-sheet"></div>
@@ -1370,6 +1483,10 @@
     `;
 
     await mountMapEngine(state.engine === 'leaflet' ? 'leaflet' : 'auto');
+
+    if (activePreset && activePreset.focusNabawi) {
+      setTimeout(() => flyToCoords(24.4682, 39.61115, 17.2), 250);
+    }
 
     if (focusSlug) {
       const target = state.items.find((x) => String(x.slug) === focusSlug || String(x.uid) === focusSlug);
@@ -1416,10 +1533,27 @@
         b.classList.toggle('is-on', Boolean(state.layers[b.getAttribute('data-layer')]));
       });
       renderMarkersAndLayers();
+      if (pr.focusNabawi) {
+        flyToCoords(24.4682, 39.61115, 17.2);
+        return;
+      }
       const items = getFilteredItems();
       if (items.length > 0 && items.length <= 25) {
         fitBoundsToPoints(items.map((x) => [x.lat, x.lng]));
       }
+    },
+    setNabawiFloor(floorId) {
+      state.nabawiFloor = floorId || 'ground';
+      state.layers.nabawi = true;
+      document.querySelectorAll('#tmapNabawiFloorBar [data-nabawi-floor]').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-nabawi-floor') === state.nabawiFloor);
+      });
+      document.querySelectorAll('#tmapLayersRow .tmap-layer-pill').forEach((b) => {
+        if (b.getAttribute('data-layer') === 'nabawi') b.classList.add('is-on');
+      });
+      renderMarkersAndLayers();
+      const z = state.mlMap && state.mlMap.getZoom ? state.mlMap.getZoom() : (state.lfMap && state.lfMap.getZoom ? state.lfMap.getZoom() : 14);
+      if (z < 16) flyToCoords(24.4682, 39.61115, 17.2);
     },
     toggleLayer(layerId) {
       state.layers[layerId] = !state.layers[layerId];

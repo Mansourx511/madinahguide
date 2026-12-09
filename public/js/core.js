@@ -20,6 +20,124 @@ let allPlacesCache = [];
 let homeMap = null;
 let placeMap = null;
 
+/* ================= On-Demand Lazy Feature Script Loader ================= */
+const __lazyScriptPromises = new Map();
+function loadScriptOnce(src) {
+  if (__lazyScriptPromises.has(src)) return __lazyScriptPromises.get(src);
+  const p = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    s.onload = () => resolve(true);
+    s.onerror = (e) => { __lazyScriptPromises.delete(src); reject(e); };
+    document.head.appendChild(s);
+  });
+  __lazyScriptPromises.set(src, p);
+  return p;
+}
+window.loadScriptOnce = loadScriptOnce;
+
+function ensureLazyFeature(name) {
+  if (name === 'transport') {
+    return window.MG_TRANSPORT ? Promise.resolve(true) : loadScriptOnce('/transport-data.js?v=31');
+  }
+  if (name === 'subsites') {
+    return (window.MG_SUBSITES && !window.MG_SUBSITES.__lazyStub)
+      ? Promise.resolve(true)
+      : loadScriptOnce('/walkable-subsites.js?v=26');
+  }
+  if (name === 'customMap') {
+    return Promise.all([ensureLazyFeature('transport'), ensureLazyFeature('subsites')])
+      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=31')));
+  }
+  if (name === 'health') {
+    return typeof window.renderHealthPage === 'function'
+      ? Promise.resolve(true)
+      : loadScriptOnce('/js/health.js?v=26');
+  }
+  if (name === 'visitor') {
+    return (typeof window.openVisitorSubmitModal === 'function' && !window.openVisitorSubmitModal.__lazyStub)
+      ? Promise.resolve(true)
+      : loadScriptOnce('/js/visitor.js?v=24');
+  }
+  return Promise.resolve(true);
+}
+window.ensureLazyFeature = ensureLazyFeature;
+
+// Transparent lazy stubs so inline onclick handlers work seamlessly before heavy scripts download
+if (!window.MG_SUBSITES) {
+  window.MG_SUBSITES = {
+    __lazyStub: true,
+    BY_SLUG: {},
+    getSubsitesForPlace: () => [],
+    renderSubsitesSectionHtml: () => '',
+    openInAppMapFromEl(el) {
+      ensureLazyFeature('subsites').then(() => {
+        if (window.MG_SUBSITES && !window.MG_SUBSITES.__lazyStub && window.MG_SUBSITES.openInAppMapFromEl) {
+          window.MG_SUBSITES.openInAppMapFromEl(el);
+        }
+      });
+    },
+  };
+}
+if (typeof window.openVisitorSubmitModal !== 'function') {
+  const stubVisitorModal = function () {
+    ensureLazyFeature('visitor').then(() => {
+      if (typeof window.openVisitorSubmitModal === 'function' && !window.openVisitorSubmitModal.__lazyStub) {
+        window.openVisitorSubmitModal();
+      }
+    });
+  };
+  stubVisitorModal.__lazyStub = true;
+  window.openVisitorSubmitModal = stubVisitorModal;
+}
+
+/* ================= Core Favorites Helpers (needed immediately on Home & Place Cards) ================= */
+function getFavoritesList() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('mg_visitor_favorites_v1') || '[]');
+    return Array.isArray(arr) ? arr.filter(x => x && x.id) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveFavoritesList(list) {
+  try {
+    localStorage.setItem('mg_visitor_favorites_v1', JSON.stringify(Array.isArray(list) ? list : []));
+  } catch (_) {}
+  if (typeof updateIosTabFavBadge === 'function') updateIosTabFavBadge();
+}
+
+function isPlaceFavorited(placeId) {
+  const id = Number(placeId);
+  return getFavoritesList().some(x => Number(x.id) === id);
+}
+
+if (typeof window.toggleFavoritePlace !== 'function') {
+  const stubToggleFav = function (placeId) {
+    ensureLazyFeature('visitor').then(() => {
+      if (typeof window.toggleFavoritePlace === 'function' && !window.toggleFavoritePlace.__lazyStub) {
+        window.toggleFavoritePlace(placeId);
+      }
+    });
+  };
+  stubToggleFav.__lazyStub = true;
+  window.toggleFavoritePlace = stubToggleFav;
+}
+
+if (typeof window.openCategorySuggestionModal !== 'function') {
+  const stubCatSuggest = function (placeId, placeName) {
+    ensureLazyFeature('visitor').then(() => {
+      if (typeof window.openCategorySuggestionModal === 'function' && !window.openCategorySuggestionModal.__lazyStub) {
+        window.openCategorySuggestionModal(placeId, placeName);
+      }
+    });
+  };
+  stubCatSuggest.__lazyStub = true;
+  window.openCategorySuggestionModal = stubCatSuggest;
+}
+
 function toggleMobileNav() {
   const nav = document.getElementById('mainNav');
   if (nav) nav.classList.toggle('open');
@@ -222,10 +340,22 @@ function buildGoogleMapsPlaceUrl(p) {
   return 'https://www.google.com/maps/search/?api=1&query=Al-Madinah+Al-Munawwarah+Saudi+Arabia';
 }
 
+function toFastThumbUrl(url) {
+  const s = String(url || '').trim();
+  if (/^\/images\/places\/[^/]+\.webp$/i.test(s)) {
+    return s.replace(/^\/images\/places\//i, '/images/places/thumbs/');
+  }
+  return s;
+}
+
 function getPlacePhoto(p, size = 'thumb') {
   if (p.images && p.images[0]) {
     const first = p.images[0];
-    return typeof first === 'string' ? first : (first.image_url || '');
+    const rawUrl = typeof first === 'string' ? first : (first.image_url || '');
+    return size === 'full' ? rawUrl : toFastThumbUrl(rawUrl);
+  }
+  if (p.primary_image) {
+    return size === 'full' ? p.primary_image : toFastThumbUrl(p.primary_image);
   }
   const en = String(p.name_en || '').toLowerCase().trim();
   const slug = String(p.slug || '').toLowerCase().trim();
@@ -253,9 +383,10 @@ function renderPlaceCard(p) {
   const fav = p && p.id ? isPlaceFavorited(p.id) : false;
   const name = currentLang === 'ar' ? p.name_ar : (p.name_en || p.name_ar);
   const catName = MG_I18N.translateCategoryName(p.category_slug, p.category_name_ar, p.category_name_en, currentLang);
-  const photoUrl = getPlacePhoto(p);
+  const photoUrl = getPlacePhoto(p, 'thumb');
+  const fullPhotoUrl = getPlacePhoto(p, 'full');
   const img = photoUrl
-    ? `<img src="${esc(photoUrl)}" alt="${esc(name)}" width="640" height="400" loading="lazy" decoding="async" data-cat="${esc(p.category_slug || '')}" data-label="${esc(catName)}" onerror="this.outerHTML=renderPlaceThumbFallback({category_slug:this.dataset.cat},this.dataset.label)" />`
+    ? `<img src="${esc(photoUrl)}" alt="${esc(name)}" width="420" height="280" loading="lazy" decoding="async" data-full="${esc(fullPhotoUrl)}" data-cat="${esc(p.category_slug || '')}" data-label="${esc(catName)}" onerror="if(this.dataset.full&&this.src.indexOf('/thumbs/')!==-1){var f=this.dataset.full;this.dataset.full='';this.src=f;}else{this.outerHTML=renderPlaceThumbFallback({category_slug:this.dataset.cat},this.dataset.label);}" />`
     : renderPlaceThumbFallback(p, catName);
   const catTheme = (typeof CATEGORY_THEME !== 'undefined' && CATEGORY_THEME[p.category_slug])
     ? CATEGORY_THEME[p.category_slug].accent
@@ -287,7 +418,7 @@ function renderPlaceCard(p) {
       </div>
       <div class="place-meta-row" onclick="event.stopPropagation()">
         <div class="place-loc">📍 ${esc(MG_I18N.translateAreaName(p.area, currentLang) || (currentLang === 'ar' ? (p.address_ar || 'المدينة المنورة') : (p.address_en || p.address_ar || 'Al-Madinah')))}${p.distance_km != null ? ` · ${p.distance_km} ${currentLang === 'ar' ? 'كم' : 'km'}` : ''}${p.branch_name ? ` · ${esc(p.branch_name)}` : ''}</div>
-        ${Number(p.video_count || 0) > 0 ? `<span class="badge badge-gold" title="${currentLang === 'ar' ? 'تجارب فيديو متوفرة' : 'YouTube experiences'}">🎬 ${Number(p.video_count)}</span>` : ''}
+        ${Number(p.video_count || 0) > 0 ? `<span class="badge badge-gold mg-online-video-only" title="${currentLang === 'ar' ? 'تجارب فيديو متوفرة' : 'YouTube experiences'}">🎬 ${Number(p.video_count)}</span>` : ''}
         ${p.menu_url ? `<a class="menu-chip-link" href="${esc(p.menu_url)}" target="_blank" rel="noopener">🍽️ ${currentLang === 'ar' ? 'المنيو ↗' : 'Menu ↗'}</a>` : ''}
       </div>
       <div class="place-desc">${esc(currentLang === 'ar' ? p.description_ar : (p.description_en || p.description_ar))}</div>

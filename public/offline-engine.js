@@ -327,10 +327,102 @@
     return { sent, remaining: remaining.length };
   }
 
-  /* ================= 5. Offline Status Banner & PWA Map Cache Downloader ================= */
+  /* ================= 5. Smart Internet Sensing, Video Auto-Hide & Offline Status Banner ================= */
+  let internetReachable = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+  let lastConnectivityProbeAt = 0;
+  let connectivityProbeInFlight = null;
+
+  function syncVideoIframesWithConnectivity(isOnline) {
+    if (typeof document === 'undefined') return;
+    try {
+      const iframes = document.querySelectorAll('iframe.mg-video-iframe');
+      iframes.forEach((frame) => {
+        if (!isOnline) {
+          const curSrc = frame.getAttribute('src') || '';
+          if (curSrc && curSrc !== 'about:blank') {
+            frame.setAttribute('data-mg-video-src', curSrc);
+            frame.setAttribute('src', 'about:blank');
+          }
+        } else {
+          const savedSrc = frame.getAttribute('data-mg-video-src') || '';
+          const curSrc = frame.getAttribute('src') || '';
+          if (savedSrc && (!curSrc || curSrc === 'about:blank')) {
+            frame.setAttribute('src', savedSrc);
+          }
+        }
+      });
+    } catch (_) {}
+  }
+
+  function applyConnectivityState(online) {
+    const nextOnline = Boolean(online);
+    const changed = nextOnline !== internetReachable;
+    internetReachable = nextOnline;
+    if (typeof document !== 'undefined') {
+      if (document.documentElement) {
+        document.documentElement.classList.toggle('mg-offline', !nextOnline);
+      }
+      if (document.body) {
+        document.body.classList.toggle('mg-offline', !nextOnline);
+      }
+    }
+    syncVideoIframesWithConnectivity(nextOnline);
+    updateOfflineBanner();
+    if (changed && typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
+      try {
+        window.dispatchEvent(new CustomEvent('mg:connectivity', { detail: { online: nextOnline } }));
+      } catch (_) {}
+    }
+    return nextOnline;
+  }
+
+  async function probeExternalReachability(url, timeoutMs) {
+    if (typeof fetch !== 'function') return true;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      await fetch(url + (url.includes('?') ? '&' : '?') + '_mgp=' + Date.now(), {
+        method: 'GET',
+        mode: 'no-cors',
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function checkInternetConnectivity(force) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return applyConnectivityState(false);
+    }
+    const now = Date.now();
+    if (!force && connectivityProbeInFlight) return connectivityProbeInFlight;
+    if (!force && now - lastConnectivityProbeAt < 8000) return internetReachable;
+    lastConnectivityProbeAt = now;
+    connectivityProbeInFlight = (async () => {
+      let ok = await probeExternalReachability('https://i.ytimg.com/favicon.ico', 3800);
+      if (!ok && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+        ok = await probeExternalReachability('https://www.gstatic.com/generate_204', 2800);
+      }
+      return applyConnectivityState(ok);
+    })().finally(() => {
+      connectivityProbeInFlight = null;
+    });
+    return connectivityProbeInFlight;
+  }
+
+  function isOnlineNow() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+    return internetReachable;
+  }
+
   function updateOfflineBanner() {
     let el = document.getElementById('mgOfflineStatusBar');
-    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const isOffline = !isOnlineNow();
     const queued = readOutbox().length;
     const isAr = (global.currentLang || 'ar') === 'ar';
 
@@ -351,8 +443,8 @@
         ? (isAr ? ` · 💾 ${queued} مشاركة محفوظة للإرسال التلقائي` : ` · 💾 ${queued} queued`)
         : '';
       el.innerHTML = isAr
-        ? `<span>📡 وضع عدم الاتصال — جميع معالم المدينة وخريطتها ومواقيت الصلاة تعمل محلياً بدون إنترنت${qNote}</span>`
-        : `<span>📡 Offline Mode — Madinah landmarks, maps & prayer times work locally without internet${qNote}</span>`;
+        ? `<span>📡 وضع عدم الاتصال — جميع معالم المدينة وخريطتها ومواقيت الصلاة تعمل محلياً بدون إنترنت (تم إخفاء الفيديوهات تلقائياً)${qNote}</span>`
+        : `<span>📡 Offline Mode — Madinah landmarks, maps & prayer times work locally without internet (videos auto-hidden)${qNote}</span>`;
     } else if (queued > 0) {
       el.innerHTML = isAr
         ? `<span>🔄 جاري مزامنة ${queued} مشاركة محفوظة...</span>`
@@ -366,7 +458,9 @@
     const manifest = global.__mgOfflineTileManifest;
     const tiles = Array.isArray(manifest && manifest.tiles) ? manifest.tiles : [];
     const urls = [
-      '/static-api/bundle.json?v=25',
+      '/static-api/bundle-core.json?v=32',
+      '/static-api/bundle-details.json?v=32',
+      '/static-api/visitmadinah-events.json',
       '/static-api/offline-routes.json',
       '/vendor/maplibre/maplibre-gl.js',
       '/vendor/maplibre/maplibre-gl.css',
@@ -410,23 +504,46 @@
   }
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('offline', updateOfflineBanner);
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.classList.toggle('mg-offline', !internetReachable);
+    }
+    window.addEventListener('offline', () => applyConnectivityState(false));
     window.addEventListener('online', () => {
-      updateOfflineBanner();
+      applyConnectivityState(true);
+      checkInternetConnectivity(true);
       setTimeout(() => flushOutbox(), 1200);
     });
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
-        updateOfflineBanner();
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkInternetConnectivity(false);
+      });
+    }
+    window.addEventListener('focus', () => checkInternetConnectivity(false));
+    setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (!internetReachable || (typeof document !== 'undefined' && document.querySelector('.mg-online-video-only'))) {
+        checkInternetConnectivity(false);
+      }
+    }, 35000);
+    const bootOfflineEngine = () => {
+      applyConnectivityState(internetReachable);
+      // Defer background network probes & map manifests so they never compete with First Paint on mobile
+      const deferredWarm = () => {
+        checkInternetConnectivity(true);
         loadTileManifest();
         loadOfflineRoutes();
-        if (navigator.onLine) setTimeout(() => flushOutbox(), 2500);
-      });
+        if (navigator.onLine) setTimeout(() => flushOutbox(), 1500);
+      };
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(() => setTimeout(deferredWarm, 1800), { timeout: 4000 });
+      } else {
+        setTimeout(deferredWarm, 2400);
+      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootOfflineEngine);
     } else {
-      updateOfflineBanner();
-      loadTileManifest();
-      loadOfflineRoutes();
-      if (navigator.onLine) setTimeout(() => flushOutbox(), 2500);
+      bootOfflineEngine();
     }
   }
 
@@ -440,6 +557,8 @@
     enqueueOutbox,
     flushOutbox,
     getOutboxCount: () => readOutbox().length,
+    isOnline: isOnlineNow,
+    checkInternetConnectivity,
     updateOfflineBanner,
     downloadOfflineMapPackToCache,
   };

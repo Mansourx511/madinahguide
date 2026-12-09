@@ -17,6 +17,24 @@ const CATEGORY_MARKER_STYLE = {
   'services-other': { color: '#475569', icon: '🧭' },
 };
 
+const MAP_HIDDEN_CATEGORIES = new Set(['markets', 'restaurants', 'cafes']);
+const MAP_HIDDEN_SLUGS = new Set([
+  'bindawood-central-area-madinah',
+  'danube-al-alia-madinah',
+  'taiba-commercial-center',
+  'bilal-gifts-oud-market',
+  'central-dates-market-madinah',
+  'quba-traditional-souq',
+]);
+
+function isHiddenOnPublicMap(p) {
+  if (!p) return true;
+  if (MAP_HIDDEN_CATEGORIES.has(p.category_slug)) return true;
+  if (MAP_HIDDEN_SLUGS.has(p.slug)) return true;
+  if (p.subcategory_slug === 'supermarkets-services' || p.subcategory_slug === 'supermarkets-produce') return true;
+  return false;
+}
+
 function renderMapMarkers(map, places) {
   if (!map) return;
   if (!homeMarkersLayer) {
@@ -27,6 +45,7 @@ function renderMapMarkers(map, places) {
   homeMarkersLayer.clearLayers();
   const markers = [];
   for (const p of places) {
+    if (isHiddenOnPublicMap(p)) continue;
     if (p.latitude == null || p.longitude == null) continue;
     const isSuper = p.subcategory_slug === 'supermarkets-services' || p.subcategory_slug === 'supermarkets-produce';
     const style = isSuper
@@ -123,8 +142,8 @@ function initMap(places, containerId, center = [24.4672, 39.6112], zoom = 13) {
 const MADINAH_CENTER_COORDS = { lat: 24.4672, lng: 39.6112 };
 const ORIGIN_PRESETS = {
   nabawi: { lat: 24.46720, lng: 39.61120, label_ar: 'المسجد النبوي الشريف (الحرم)', label_en: 'Al-Masjid an-Nabawi (Al-Haram)' },
-  airport: { lat: 24.55461, lng: 39.70067, label_ar: 'مطار الأمير محمد بن عبدالعزيز الدولي', label_en: 'Madinah Airport (MED)' },
-  hhr: { lat: 24.47204, lng: 39.69909, label_ar: 'محطة قطار الحرمين السريع', label_en: 'Haramain Railway Station' },
+  airport: { lat: 24.554434, lng: 39.715819, label_ar: 'مطار الأمير محمد بن عبدالعزيز الدولي', label_en: 'Madinah Airport (MED)' },
+  hhr: { lat: 24.474716, lng: 39.699745, label_ar: 'محطة قطار الحرمين السريع', label_en: 'Haramain Railway Station' },
   quba: { lat: 24.43981, lng: 39.61863, label_ar: 'مسجد قباء', label_en: 'Quba Mosque' },
 };
 

@@ -565,20 +565,54 @@
     const activeRoute = transportState.routeId !== 'all'
       ? T.TRANSPORT_ROUTES.find(r => r.id === transportState.routeId)
       : null;
+    const busMeta = T.MADINAH_BUS_META || {};
+    const iosUrl = busMeta.ios_app_url || 'https://apps.apple.com/sa/app/%D8%AD%D8%A7%D9%81%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9/id1636644140?l=ar';
+    const androidUrl = busMeta.android_app_url || 'https://play.google.com/store/apps/details?id=com.saptco.android.afcm&hl=ar';
+    const pdfMapUrl = busMeta.map_pdf_url || 'https://madinahbus.mda.gov.sa/img/map.pdf';
+    const supportPhone = busMeta.support_phone || '920000877';
 
     app.innerHTML = `
       <div class="container" style="padding:20px 16px 40px">
-        <div class="card" style="background:linear-gradient(135deg,#072017 0%,#0f3d2e 65%,#115e59 100%);color:#fff;border:1.5px solid #c9a227;margin-bottom:16px">
+        <div class="card" style="background:linear-gradient(135deg,#072017 0%,#0f3d2e 65%,#115e59 100%);color:#fff;border:1.5px solid #c9a227;margin-bottom:14px">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-            <div>
-              <h1 style="margin:0 0 4px;color:#fff;font-size:24px">🚌 ${isAr ? 'خارطة النقل وحافلات المدينة المنورة' : 'Madinah Transport & Bus Network Map'}</h1>
-              <p style="margin:0;color:#d1fae5;font-size:13.5px">
-                ${isAr ? 'مسارات حافلات المدينة، قطار الحرمين السريع، خط المطار 400، الباص السياحي، وجادة قباء — بالترتيب الفعلي للمحطات وساعات العمل والتعرفة.' : 'Madinah Bus routes, Haramain High-Speed Rail, Airport Route 400, Sightseeing Loop & Quba Walkway with ordered stops, hours & fares.'}
+            <div style="flex:1;min-width:260px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                <span style="background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.5);color:#fde68a;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">🚌 ${isAr ? '16 مساراً رئيسياً' : '16 Main Routes'}</span>
+                <span style="background:rgba(16,185,129,0.2);border:1px solid rgba(110,231,183,0.45);color:#d1fae5;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">📍 ${isAr ? '476 محطة توقف' : '476 Bus Stops'}</span>
+                <span style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">🚍 ${isAr ? '150 حافلة حديثة' : '150 Modern Buses'}</span>
+              </div>
+              <h1 style="margin:0 0 5px;color:#fff;font-size:24px">🚌 ${isAr ? 'خارطة النقل وحافلات المدينة المنورة' : 'Madinah Transport & Bus Network Map'}</h1>
+              <p style="margin:0;color:#d1fae5;font-size:13.5px;line-height:1.65">
+                ${isAr ? 'شبكة حافلات المدينة الرسمية الكاملة (16 مساراً) بإحداثيات هيئة تطوير منطقة المدينة المنورة، مع قطار الحرمين والباص السياحي وجادة قباء.' : 'Complete official Madinah Bus network (16 routes) with MDA verified stop coordinates, Haramain Rail, Sightseeing Bus & Quba Walkway.'}
               </p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="btn btn-gold" onclick="MG_TRANSPORT_UI.findNearestStop()">📍 ${isAr ? 'أقرب محطة لموقعي' : 'Nearest Stop'}</button>
-              <a class="btn btn-outline" href="https://madinahbus.mda.gov.sa/" target="_blank" rel="noopener">🌐 ${isAr ? 'بوابة حافلات المدينة ↗' : 'Madinah Bus Portal ↗'}</a>
+              <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.45)" href="${esc(pdfMapUrl)}" target="_blank" rel="noopener">📄 ${isAr ? 'خريطة الشبكة PDF ↗' : 'Official Map PDF ↗'}</a>
+              <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.45)" href="https://madinahbus.mda.gov.sa/" target="_blank" rel="noopener">🌐 ${isAr ? 'بوابة حافلات المدينة ↗' : 'Madinah Bus Portal ↗'}</a>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.18);display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;font-size:12.5px">
+            <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px">
+              <div style="font-weight:800;color:#fde68a;margin-bottom:4px">📱 ${isAr ? 'حمّل تطبيق حافلات المدينة الرسمي' : 'Download Official Madinah Bus App'}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+                <a class="btn btn-gold" style="padding:5px 10px;font-size:12px;text-decoration:none" href="${esc(iosUrl)}" target="_blank" rel="noopener">🍎 App Store ↗</a>
+                <a class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:#fff;border-color:rgba(255,255,255,.5);text-decoration:none" href="${esc(androidUrl)}" target="_blank" rel="noopener">🤖 Google Play ↗</a>
+              </div>
+            </div>
+            <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px">
+              <div style="font-weight:800;color:#fde68a;margin-bottom:4px">💳 ${isAr ? 'التعرفة وطرق الدفع الذكي' : 'Fares & Smart Payment'}</div>
+              <div style="color:#ecfdf5;line-height:1.6">
+                ${isAr ? '<b>3.45 ريال</b> لكافة المسارات (بما فيها مسار 300) · <b>11.50 ريال</b> لمسار المطار 400 فقط · الدفع عبر التطبيق أو بطاقة الحافلات أو <b>Apple Pay / البطاقة البنكية</b>.' : '<b>3.45 SAR</b> on all routes (incl. Route 300) · <b>11.50 SAR</b> on Airport Route 400 only · Pay via App, Bus Card, or <b>Apple Pay / Bank Card</b>.'}
+              </div>
+            </div>
+            <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px">
+              <div style="font-weight:800;color:#fde68a;margin-bottom:4px">📞 ${isAr ? 'خدمة المستفيدين الرسمية' : 'Official Customer Support'}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
+                <a class="btn btn-soft" style="padding:5px 10px;font-size:12px;text-decoration:none" href="tel:${esc(supportPhone)}">📞 ${esc(supportPhone)}</a>
+                <a class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="mailto:madinahbus@mda.gov.sa">✉️ ${isAr ? 'مراسلة' : 'Email'}</a>
+              </div>
             </div>
           </div>
         </div>
@@ -632,7 +666,7 @@
                       </div>
                       ${r.official_url ? `<div style="margin-top:8px"><a class="btn btn-soft" style="font-size:12px;padding:5px 10px" href="${esc(r.official_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${isAr ? 'الموقع الرسمي والتذاكر ↗' : 'Official Portal ↗'}</a></div>` : ''}
                     ` : `
-                      <div style="font-size:12px;color:#6b7280">${orderedStops.length} ${isAr ? 'محطات مرتبة — اضغط لعرض التفاصيل' : 'ordered stops — click for details'}</div>
+                      <div style="font-size:12px;color:#6b7280">${r.stops_official || orderedStops.length} ${isAr ? 'محطة توقف رسمية — اضغط لعرض المحطات على الخريطة' : 'official stops — click to view on map'}</div>
                     `}
                   </div>
                 `;
@@ -659,35 +693,42 @@
 
       const allBounds = [];
       const currentTransportMap = transportMap;
-      let geomDelayIdx = 0;
+      const placedHubPins = [];
       for (const r of filteredRoutes) {
         const pts = (transportState.dir === 'reverse' ? r.stops.slice().reverse() : r.stops);
         if (pts.length >= 2) {
-          const line = L.polyline(pts.map(s => [s.lat, s.lng]), {
+          const lineCoords = (Array.isArray(r.geometry) && r.geometry.length >= 2)
+            ? r.geometry
+            : pts.map(s => [s.lat, s.lng]);
+          const line = L.polyline(lineCoords, {
             color: r.color,
-            weight: activeRoute ? 6 : 4,
-            opacity: activeRoute ? 0.95 : 0.78,
+            weight: activeRoute ? 6 : 3.5,
+            opacity: activeRoute ? 0.95 : 0.75,
             dashArray: r.mode === 'walk' ? '6, 6' : undefined,
           }).addTo(transportLayer);
-          if (typeof global.fetchStreetGeometry === 'function') {
+          if (activeRoute && !r.geometry && pts.length <= 22 && typeof global.fetchStreetGeometry === 'function') {
             const prof = r.mode === 'walk' ? 'foot' : 'driving';
-            const delayMs = activeRoute ? 0 : (geomDelayIdx++ * 260);
             const coordsCopy = pts.map(s => [s.lat, s.lng]);
-            setTimeout(() => {
-              if (transportMap !== currentTransportMap) return;
-              global.fetchStreetGeometry(prof, coordsCopy).then((g) => {
-                if (g && transportMap === currentTransportMap) line.setLatLngs(g.points);
-              });
-            }, delayMs);
+            global.fetchStreetGeometry(prof, coordsCopy).then((g) => {
+              if (g && transportMap === currentTransportMap) line.setLatLngs(g.points);
+            });
           }
         }
         pts.forEach((s, idx) => {
           allBounds.push([s.lat, s.lng]);
+          // In overview mode (all 16 routes), show clean deduplicated terminals & major hubs to avoid 460+ overlapping DOM markers
+          if (!activeRoute) {
+            const isTerminal = idx === 0 || idx === pts.length - 1;
+            if (!isTerminal && !s.interchange) return;
+            const tooClose = placedHubPins.some(p => Math.abs(p[0] - s.lat) < 0.0022 && Math.abs(p[1] - s.lng) < 0.0022);
+            if (tooClose) return;
+            placedHubPins.push([s.lat, s.lng]);
+          }
           const icon = L.divIcon({
             className: 'custom-pin',
-            html: `<div style="background:${s.interchange ? '#c9a227' : r.color};color:${s.interchange ? '#09271d' : '#fff'};width:${s.interchange ? 28 : 22}px;height:${s.interchange ? 28 : 22}px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:11px;box-shadow:0 2px 6px rgba(0,0,0,.35)">${activeRoute ? idx + 1 : (s.interchange ? '⇄' : '•')}</div>`,
-            iconSize: [28, 28],
-            iconAnchor: [14, 14],
+            html: `<div style="background:${s.interchange ? '#c9a227' : r.color};color:${s.interchange ? '#09271d' : '#fff'};width:${activeRoute ? 26 : (s.interchange ? 24 : 20)}px;height:${activeRoute ? 26 : (s.interchange ? 24 : 20)}px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:10.5px;box-shadow:0 2px 6px rgba(0,0,0,.35)">${activeRoute ? idx + 1 : (s.interchange ? '⇄' : '•')}</div>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
           });
           const mk = L.marker([s.lat, s.lng], { icon }).addTo(transportLayer);
           mk.bindPopup(`

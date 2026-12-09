@@ -993,6 +993,7 @@
           if (!parent) return NodeFilter.FILTER_REJECT;
           const tag = parent.tagName;
           if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
+          if (parent.closest && parent.closest('[data-no-translate="1"]')) return NodeFilter.FILTER_REJECT;
           if (parent.hasAttribute('data-i18n')) return NodeFilter.FILTER_REJECT;
           const raw = node.__mgOrigText !== undefined ? node.__mgOrigText : node.nodeValue;
           const trimmed = String(raw || '').trim();

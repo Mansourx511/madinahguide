@@ -10,9 +10,10 @@
   const FS_BASE = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(FB_CONFIG.projectId) + '/databases/(default)/documents';
   const SESSION_KEY = 'mg_fb_session_v1';
   const PUBLIC_LIVE_LS_KEY = 'mg_public_live_cache_v1';
+  const VISIT_EVENTS_LS_KEY = 'mg_visitmadinah_events_v1';
   const WEATHER_LS_KEY = 'mg_weather_cache_v1';
   const OWNER_EMAIL = 'ab03bad@gmail.com';
-  const SHIM_VERSION = '25';
+  const SHIM_VERSION = '32';
 
   window.__MG_FIREBASE_MODE = true;
 
@@ -28,6 +29,10 @@
     return typeof navigator === 'undefined' || navigator.onLine !== false;
   }
   let baseBundlePromise = null;
+  let bundleDetailsPromise = null;
+  let bundleDetailsLoaded = false;
+  let syncedEventsCache = null;
+  let syncedEventsFetchedAt = 0;
   let publicLiveCache = null;
   let publicLiveFetchedAt = 0;
   let adminStateCache = null;
@@ -353,11 +358,91 @@
 
   async function loadBaseBundle() {
     if (!baseBundlePromise) {
-      baseBundlePromise = realFetch('/static-api/bundle.json?v=' + SHIM_VERSION)
-        .then(r => r.json())
-        .catch(() => ({}));
+      const earlyP = (typeof window !== 'undefined' && window.__earlyCoreBundleP) ? window.__earlyCoreBundleP : null;
+      if (earlyP) window.__earlyCoreBundleP = null;
+      baseBundlePromise = (earlyP
+        ? earlyP.then(d => d || realFetch('/static-api/bundle-core.json?v=' + SHIM_VERSION).then(r => r.json()))
+        : realFetch('/static-api/bundle-core.json?v=' + SHIM_VERSION).then(r => r.json())
+      ).catch(() => realFetch('/static-api/bundle.json?v=' + SHIM_VERSION).then(r => r.json()).catch(() => ({})));
     }
     return baseBundlePromise;
+  }
+
+  async function loadBundleDetails() {
+    if (bundleDetailsLoaded) return loadBaseBundle();
+    if (!bundleDetailsPromise) {
+      bundleDetailsPromise = Promise.all([
+        loadBaseBundle(),
+        realFetch('/static-api/bundle-details.json?v=' + SHIM_VERSION)
+          .then(r => (r.ok ? r.json() : null))
+          .catch(() => null),
+      ]).then(([core, det]) => {
+        if (core && det && typeof det === 'object') {
+          Object.assign(core, det);
+          bundleDetailsLoaded = true;
+        }
+        return core;
+      });
+    }
+    return bundleDetailsPromise;
+  }
+
+  function readCachedSyncedEvents() {
+    try {
+      const raw = localStorage.getItem(VISIT_EVENTS_LS_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && Array.isArray(parsed.events) ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function loadSyncedVisitMadinahEvents(force = false) {
+    if (!force && syncedEventsCache && (Date.now() - syncedEventsFetchedAt) < 180000) {
+      return syncedEventsCache;
+    }
+    if (!force && typeof window !== 'undefined' && window.__earlyEventsP) {
+      const ep = window.__earlyEventsP;
+      window.__earlyEventsP = null;
+      try {
+        const ej = await ep;
+        if (ej && Array.isArray(ej.events)) {
+          syncedEventsCache = ej;
+          syncedEventsFetchedAt = Date.now();
+          try { localStorage.setItem(VISIT_EVENTS_LS_KEY, JSON.stringify(ej)); } catch (_) {}
+          return ej;
+        }
+      } catch (_) {}
+    }
+    if (!isOnlineNow()) {
+      syncedEventsCache = syncedEventsCache || readCachedSyncedEvents() || { events: [], synced_at: null };
+      return syncedEventsCache;
+    }
+    try {
+      const r = await fetchWithTimeout('/static-api/visitmadinah-events.json', { cache: 'no-cache' }, 3200);
+      if (r && r.ok) {
+        const j = await r.json();
+        if (j && Array.isArray(j.events)) {
+          syncedEventsCache = j;
+          syncedEventsFetchedAt = Date.now();
+          try { localStorage.setItem(VISIT_EVENTS_LS_KEY, JSON.stringify(j)); } catch (_) {}
+          return j;
+        }
+      }
+    } catch (_) {}
+    syncedEventsCache = syncedEventsCache || readCachedSyncedEvents() || { events: [], synced_at: null };
+    return syncedEventsCache;
+  }
+
+  function computeLiveFestivalPhase(f) {
+    if (!f) return 'soon';
+    const now = Date.now();
+    const sMs = f.starts_at ? Date.parse(f.starts_at) : NaN;
+    const eMs = f.ends_at ? Date.parse(f.ends_at) : NaN;
+    if (!Number.isNaN(eMs) && now > eMs) return 'ended';
+    if (!Number.isNaN(sMs) && now >= sMs && (Number.isNaN(eMs) || now <= eMs)) return 'started';
+    return String(f.festival_phase || 'soon').toLowerCase();
   }
 
   function readCachedPublicLive() {
@@ -564,8 +649,12 @@
   }
 
   // ---- Merging Base Bundle + Firestore Live Overlay ----
-  async function getMergedData(forceLive = false) {
-    const [bundle, live] = await Promise.all([loadBaseBundle(), loadPublicLive(forceLive)]);
+  async function getMergedData(forceLive = false, needDetails = false) {
+    const [bundle, live, syncedFeed] = await Promise.all([
+      needDetails ? loadBundleDetails() : loadBaseBundle(),
+      loadPublicLive(forceLive),
+      loadSyncedVisitMadinahEvents(forceLive),
+    ]);
     const cats = (bundle.categories && bundle.categories.categories) || [];
     const catById = new Map();
     const subById = new Map();
@@ -668,9 +757,47 @@
       }
     }
 
-    // Merge Festivals
+    // Merge Festivals (Admin/Base + Daily Synced VisitMadinah Events)
     const baseFestivals = (bundle.festivals && bundle.festivals.festivals) || [];
-    const mergedFestivals = Array.isArray(live.festivals) ? live.festivals : baseFestivals;
+    const primaryFestivals = Array.isArray(live.festivals) ? live.festivals : baseFestivals;
+    const syncedEvents = Array.isArray(syncedFeed && syncedFeed.events) ? syncedFeed.events : [];
+    const seenSlugs = new Set();
+    const seenTitles = new Set();
+    const mergedFestivals = [];
+    const pushFestival = (item) => {
+      if (!item) return;
+      const phase = computeLiveFestivalPhase(item);
+      if (phase === 'ended') return;
+      const slugKey = String(item.source_slug || '').trim().toLowerCase();
+      const titleKey = String(item.title || '').trim().toLowerCase();
+      if (slugKey && seenSlugs.has(slugKey)) return;
+      if (titleKey && seenTitles.has(titleKey)) return;
+      if (slugKey) seenSlugs.add(slugKey);
+      if (titleKey) seenTitles.add(titleKey);
+      mergedFestivals.push({ ...item, festival_phase: phase });
+    };
+    // Put fresh synced VisitMadinah events first (ongoing first), then manual/base events
+    for (const sf of syncedEvents) pushFestival(sf);
+    for (const pf of primaryFestivals) pushFestival(pf);
+    const phaseOrder = { started: 0, soon: 1, ended: 2 };
+    mergedFestivals.sort((a, b) => {
+      const pa = phaseOrder[a.festival_phase] ?? 9;
+      const pb = phaseOrder[b.festival_phase] ?? 9;
+      if (pa !== pb) return pa - pb;
+      const sa = a.source === 'visitmadinahsa' ? 0 : 1;
+      const sb = b.source === 'visitmadinahsa' ? 0 : 1;
+      if (sa !== sb) return sa - sb;
+      if (a.starts_at && b.starts_at) return String(a.starts_at).localeCompare(String(b.starts_at));
+      if (a.starts_at) return -1;
+      if (b.starts_at) return 1;
+      return String(a.title || '').localeCompare(String(b.title || ''), 'ar');
+    });
+    const festivalsMeta = {
+      synced_at: (syncedFeed && syncedFeed.synced_at) || null,
+      source: (syncedFeed && syncedFeed.source) || 'visitmadinahsa.com',
+      source_url: (syncedFeed && syncedFeed.source_url) || 'https://visitmadinahsa.com/ar/events',
+      synced_count: syncedEvents.length,
+    };
 
     // Merge About
     const mergedAbout = live.about ? { ...((bundle.about && bundle.about.about) || {}), ...live.about } : ((bundle.about && bundle.about.about) || {});
@@ -706,6 +833,7 @@
       reviewsByPlaceId,
       allApprovedReviews: allBaseApprovedReviews,
       festivals: mergedFestivals,
+      festivalsMeta,
       about: mergedAbout,
       healthFacilities: mergedHealth,
       healthMeta: bundle.healthFacilities || { ok: true, subTypes: [], counts: {}, areas: [] },
@@ -970,6 +1098,20 @@
     });
   }
 
+  const QUBA_CUSTOM_WALK_POINTS = [
+    [24.467265, 39.611146],
+    [24.466026, 39.609448],
+    [24.465674, 39.607175],
+    [24.462227, 39.607259],
+    [24.458394, 39.608603],
+    [24.454979, 39.609961],
+    [24.451287, 39.611313],
+    [24.445765, 39.614368],
+    [24.442425, 39.615766],
+    [24.439774, 39.616197],
+    [24.439423, 39.617459],
+  ];
+
   async function handleRouteGeometry(urlObj) {
     const profile = String(urlObj.searchParams.get('profile') || 'driving').toLowerCase() === 'foot' ? 'foot' : 'driving';
     const coords = String(urlObj.searchParams.get('coords') || '').trim();
@@ -982,6 +1124,20 @@
       const parts = seg.split(',');
       return [Number(parts[1]), Number(parts[0])];
     }).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+
+    // 0. Bidirectional custom verified Quba Walkway (Haram <-> Masjid Quba)
+    if (profile === 'foot' && parsedPts.length >= 2) {
+      const first = parsedPts[0];
+      const last = parsedPts[parsedPts.length - 1];
+      const nearHaram = (pt) => haversineKm(pt[0], pt[1], 24.4666, 39.6095) <= 0.85;
+      const nearQuba = (pt) => haversineKm(pt[0], pt[1], 24.4395, 39.6170) <= 0.85;
+      if ((nearHaram(first) && nearQuba(last)) || (nearQuba(first) && nearHaram(last))) {
+        const pts = nearHaram(first) ? QUBA_CUSTOM_WALK_POINTS.slice() : QUBA_CUSTOM_WALK_POINTS.slice().reverse();
+        const payload = { ok: true, profile: 'foot', cached_offline: true, custom_walkway: true, distance_m: 3637, duration_s: 2910, points: pts };
+        roadCache.set(cacheKey, payload);
+        return jsonResponse(payload);
+      }
+    }
 
     // 1. Check bundled pre-computed offline street routes first (1 ms, works 100% offline & avoids OSRM 429)
     if (window.MG_OFFLINE && typeof window.MG_OFFLINE.lookupOfflineRoute === 'function' && parsedPts.length >= 2) {
@@ -1153,6 +1309,7 @@
   async function handleAdmin(p, method, urlObj, init) {
     const tok = await getValidIdToken();
     if (!tok) return jsonResponse({ error: 'unauthorized' }, 401);
+    await loadBundleDetails();
 
     // 1. Stats
     if (p === '/api/admin/stats' && method === 'GET') {
@@ -2326,7 +2483,10 @@
     }
 
     // ---- Public Read Endpoints (Merged Base Bundle + Live Firestore) ----
-    const merged = await getMergedData(false);
+    const needsDetails = p === '/api/madinah-apps'
+      || p.startsWith('/api/health-facilities')
+      || /^\/api\/places\/[^/]+/.test(p);
+    const merged = await getMergedData(false, needsDetails);
     const bundle = merged.bundle;
 
     if (p === '/api/home') {
@@ -2370,7 +2530,17 @@
         }));
       return jsonResponse({ ok: true, mapMarkers: markers, places: markers });
     }
-    if (p === '/api/festivals') return jsonResponse({ ok: true, festivals: merged.festivals });
+    if (p === '/api/festivals') {
+      const meta = merged.festivalsMeta || {};
+      return jsonResponse({
+        ok: true,
+        festivals: merged.festivals,
+        synced_at: meta.synced_at || null,
+        source: meta.source || 'visitmadinahsa.com',
+        source_url: meta.source_url || 'https://visitmadinahsa.com/ar/events',
+        synced_count: Number(meta.synced_count || 0),
+      });
+    }
     if (p.startsWith('/api/festivals/')) {
       const id = Number(p.split('/').pop());
       const f = merged.festivals.find(x => Number(x.id) === id);

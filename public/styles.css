@@ -2038,3 +2038,26 @@ body.tmap-embed-mode #mgOfflineStatusBar {
     bottom: 10px;
   }
 }
+
+/* Auto-hide online-only YouTube video sections, embeds, and badges when offline */
+html.mg-offline .mg-online-video-only,
+body.mg-offline .mg-online-video-only {
+  display: none !important;
+}
+
+/* Mobile & Web Rendering Performance Boosts */
+a, button, .cat-card, .place-card, .chip, .ios-tab {
+  touch-action: manipulation;
+}
+#homeEventsSection,
+#visitorPlacesSection,
+#mapSection,
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+.place-thumb,
+.cat-visual,
+.editorial-mini-thumb {
+  background: linear-gradient(135deg, #efe8d8 0%, #e4dac2 100%);
+}

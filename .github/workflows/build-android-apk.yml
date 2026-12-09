@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/build-android-apk.yml'
       - 'prepare-android-assets.js'
+      - 'public/**'
 
 jobs:
   build-android-apk:

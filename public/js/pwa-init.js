@@ -1,39 +1,50 @@
 'use strict';
 /* Taibah Guide — SPA Router, PWA Install, Service Worker, Announcements & Bootstrap */
 
-function renderRoute() {
+async function renderRoute() {
   const hash = location.hash || '#/';
   if (!(hash === '#/map' || hash.startsWith('#/map?')) && window.MG_CUSTOM_MAP && window.MG_CUSTOM_MAP.destroyCustomMap) {
     window.MG_CUSTOM_MAP.destroyCustomMap();
   }
+  const loadLazy = typeof window.ensureLazyFeature === 'function' ? window.ensureLazyFeature : () => Promise.resolve(true);
   if (hash === '#/map' || hash.startsWith('#/map?')) {
+    await loadLazy('customMap');
     if (window.MG_CUSTOM_MAP) window.MG_CUSTOM_MAP.renderCustomMapPage(hash.split('?')[1] || '');
   } else if (hash === '#/planner' || hash.startsWith('#/planner?')) {
+    await loadLazy('transport');
     if (window.MG_PLANNER) window.MG_PLANNER.renderPlannerPage(hash.split('?')[1] || '');
   } else if (hash === '#/transport' || hash.startsWith('#/transport?')) {
+    await loadLazy('transport');
     if (window.MG_TRANSPORT_UI) window.MG_TRANSPORT_UI.renderTransportPage();
+  } else if (hash === '#/imams' || hash.startsWith('#/imams?')) {
+    if (window.MG_IMAMS) window.MG_IMAMS.renderImamsPage();
   } else if (hash === '#/apps' || hash.startsWith('#/apps?')) {
     renderMadinahAppsPage();
   } else if (hash === '#/about' || hash.startsWith('#/about?')) {
     renderAboutPage();
   } else if (hash === '#/health' || hash.startsWith('#/health?')) {
-    renderHealthPage(hash.split('?')[1] || '');
+    await loadLazy('health');
+    if (typeof renderHealthPage === 'function') renderHealthPage(hash.split('?')[1] || '');
   } else if (hash.startsWith('#/health/')) {
     const hSlug = decodeURIComponent(hash.slice(9).split('?')[0]);
-    renderHealthDetailPage(hSlug);
+    await loadLazy('health');
+    if (typeof renderHealthDetailPage === 'function') renderHealthDetailPage(hSlug);
   } else if (hash === '#/favorites' || hash.startsWith('#/favorites?')) {
-    renderFavoritesPage();
+    await loadLazy('visitor');
+    if (typeof renderFavoritesPage === 'function') renderFavoritesPage();
   } else if (hash === '#/festivals' || hash.startsWith('#/festivals?')) {
     renderFestivalsPage();
   } else if (hash.startsWith('#/festivals/')) {
     const fId = Number(hash.slice(12).split('?')[0]);
     renderFestivalDetailPage(fId);
   } else if (hash === '#/visitor-places' || hash.startsWith('#/visitor-places?')) {
-    renderVisitorPlacesPage();
+    await loadLazy('visitor');
+    if (typeof renderVisitorPlacesPage === 'function') renderVisitorPlacesPage();
   } else if (hash === '#/add-place' || hash.startsWith('#/add-place?')) {
     renderHome().then(() => openVisitorSubmitModal());
   } else if (hash.startsWith('#/place/')) {
     const slug = decodeURIComponent(hash.slice(8).split('?')[0]);
+    await Promise.all([loadLazy('transport'), loadLazy('subsites')]);
     renderPlaceDetail(slug);
   } else if (hash.startsWith('#/category/')) {
     const [pathPart, qs] = hash.slice(11).split('?');
@@ -547,8 +558,28 @@ initLanguageSystem().then(() => {
 updateInstallButtonsVisibility();
 updateIosTabFavBadge();
 initFestivalAlerts();
-trackUniqueVisit();
-checkPendingAnnouncement();
+
+// Defer non-critical background telemetry, announcements & offline detail cache warm-up until after First Paint
+const runIdleTasks = () => {
+  trackUniqueVisit();
+  checkPendingAnnouncement();
+  // Silently warm HTTP/SW cache for lazy details bundle & secondary scripts so offline mode & next click stay instant
+  if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+    const warmUrls = [
+      '/static-api/bundle-details.json?v=32',
+      '/transport-data.js?v=31',
+      '/walkable-subsites.js?v=26',
+    ];
+    warmUrls.forEach((u, idx) => {
+      setTimeout(() => { fetch(u, { priority: 'low' }).catch(() => {}); }, 2800 + idx * 900);
+    });
+  }
+};
+if (typeof requestIdleCallback === 'function') {
+  requestIdleCallback(() => setTimeout(runIdleTasks, 1200), { timeout: 3500 });
+} else {
+  setTimeout(runIdleTasks, 1800);
+}
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
