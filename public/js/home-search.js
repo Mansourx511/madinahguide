@@ -249,6 +249,7 @@ async function renderHome(isBackgroundRefresh = false) {
     <section class="hero">
       <div class="container">
         <div class="hero-inner">
+          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px;cursor:pointer" onclick="navigateTo('#/planner')">✨ ${currentLang === 'ar' ? 'مدعوم بالذكاء الاصطناعي' : 'AI-Powered Guide'}</div>
           <h1>${t('heroTitle')}</h1>
           <p>${t('heroSub')}</p>
           <form class="search-bar" onsubmit="event.preventDefault(); submitHomeSearch()">
