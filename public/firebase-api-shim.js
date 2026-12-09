@@ -2465,6 +2465,7 @@
       const docBody = {
         session_id: String(fields.session_id || 'sess').slice(0, 80),
         ip: String(fields.ip || 'unknown').slice(0, 64),
+        country: String(fields.country || '').slice(0, 60),
         device_type: String(fields.device_type || 'Unknown').slice(0, 40),
         os: String(fields.os || '').slice(0, 40),
         browser: String(fields.browser || '').slice(0, 40),

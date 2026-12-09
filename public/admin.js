@@ -2576,6 +2576,10 @@ async function renderAnalyticsTab(box) {
   const topLangs = countBy(v => v.lang);
   const topDevices = countBy(v => [v.device_type, v.os].filter(Boolean).join(' · '));
   const topPlaces = countBy(v => v.place_name || v.place_slug || v.page_hash);
+  const topCountries = countBy(v => {
+    if (!v.country) return 'غير محدد';
+    return v.country;
+  });
 
   const renderBars = (entries, color) => {
     if (!entries.length) return '<div style="color:#6b7280;font-size:12.5px">لا توجد بيانات بعد</div>';
@@ -2616,6 +2620,7 @@ async function renderAnalyticsTab(box) {
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <input id="analyticsFilterQ" class="input" style="width:200px;padding:6px 10px;font-size:12.5px" placeholder="بحث بـ IP أو المكان أو اللغة..." oninput="filterAnalyticsTable(this.value)" />
           <button type="button" class="btn btn-soft" onclick="renderAdminTab()">🔄 تحديث</button>
+          <button type="button" class="btn btn-green" onclick="seedSampleAnalytics()">🧪 إضافة أمثلة واقعية</button>
           <button type="button" class="btn btn-gold" onclick="exportAnalyticsCsv()">📥 تصدير CSV</button>
           <button type="button" class="btn btn-danger" onclick="clearAnalyticsLogs()">🗑️ مسح السجل</button>
         </div>
@@ -2642,7 +2647,7 @@ async function renderAnalyticsTab(box) {
 }
 
 function renderAnalyticsRowsHtml(rows) {
-  if (!rows.length) return '<tr><td colspan="6" style="text-align:center;color:#6b7280">لا توجد زيارات مسجلة بعد</td></tr>';
+  if (!rows.length) return '<tr><td colspan="7" style="text-align:center;color:#6b7280">لا توجد زيارات مسجلة بعد</td></tr>';
   return rows.slice(0, 300).map(v => `
     <tr>
       <td style="white-space:nowrap">${esc(String(v.created_at || '').replace('T', ' ').slice(0, 19))}</td>
@@ -2660,13 +2665,13 @@ function filterAnalyticsTable(q) {
   const tbody = document.getElementById('analyticsTableBody');
   if (!tbody) return;
   const filtered = !s ? adminAnalyticsCache : adminAnalyticsCache.filter(v =>
-    `${v.ip} ${v.device_type} ${v.os} ${v.browser} ${v.lang} ${v.place_name} ${v.place_slug} ${v.page_hash}`.toLowerCase().includes(s)
+    `${v.country} ${v.ip} ${v.device_type} ${v.os} ${v.browser} ${v.lang} ${v.place_name} ${v.place_slug} ${v.page_hash}`.toLowerCase().includes(s)
   );
   tbody.innerHTML = renderAnalyticsRowsHtml(filtered);
 }
 
 function exportAnalyticsCsv() {
-  const headers = ['created_at', 'ip', 'device_type', 'os', 'browser', 'lang', 'page_hash', 'place_slug', 'place_name'];
+  const headers = ['created_at', 'country', 'ip', 'device_type', 'os', 'browser', 'lang', 'page_hash', 'place_slug', 'place_name'];
   const csvRows = [headers.join(',')];
   for (const v of adminAnalyticsCache) {
     csvRows.push(headers.map(h => '"' + String(v[h] || '').replace(/"/g, '""') + '"').join(','));
@@ -2682,4 +2687,46 @@ async function clearAnalyticsLogs() {
   if (!confirm('هل تريد مسح سجل الزوار بالكامل؟')) return;
   const r = await reqJson('/api/admin/analytics', { method: 'DELETE' });
   if (r.ok) renderAdminTab();
+}
+
+
+async function seedSampleAnalytics() {
+  const samples = [
+    { session_id: 'demo_sa_1', country: 'السعودية (SA)', ip: '188.54.120.14', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/', place_slug: '', place_name: 'الرئيسية — دليل طيبة' },
+    { session_id: 'demo_sa_1', country: 'السعودية (SA)', ip: '188.54.120.14', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/imams', place_slug: '', place_name: 'أئمة ومؤذنو المسجد النبوي' },
+    { session_id: 'demo_sa_1', country: 'السعودية (SA)', ip: '188.54.120.14', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: 'المسجد النبوي الشريف' },
+    { session_id: 'demo_sa_2', country: 'السعودية (SA)', ip: '5.109.44.82', device_type: 'Mobile (Samsung)', os: 'Android', browser: 'Chrome', lang: 'ar', page_hash: '#/planner', place_slug: '', place_name: 'مخطط الرحلة الذكي' },
+    { session_id: 'demo_sa_2', country: 'السعودية (SA)', ip: '5.109.44.82', device_type: 'Mobile (Samsung)', os: 'Android', browser: 'Chrome', lang: 'ar', page_hash: '#/place/masjid-quba', place_slug: 'masjid-quba', place_name: 'مسجد قباء' },
+    { session_id: 'demo_sa_2', country: 'السعودية (SA)', ip: '5.109.44.82', device_type: 'Mobile (Samsung)', os: 'Android', browser: 'Chrome', lang: 'ar', page_hash: '#/transport', place_slug: '', place_name: 'خارطة النقل وحافلات المدينة' },
+    { session_id: 'demo_sa_3', country: 'السعودية (SA)', ip: '93.168.71.19', device_type: 'Desktop', os: 'Windows', browser: 'Edge', lang: 'ar', page_hash: '#/health', place_slug: '', place_name: 'المرافق الصحية والطوارئ' },
+    { session_id: 'demo_ae_1', country: 'الإمارات (AE)', ip: '94.200.18.45', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: 'المسجد النبوي الشريف' },
+    { session_id: 'demo_ae_1', country: 'الإمارات (AE)', ip: '94.200.18.45', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/place/mount-uhud-martyrs', place_slug: 'mount-uhud-martyrs', place_name: 'جبل أحد وساحة الشهداء' },
+    { session_id: 'demo_id_1', country: 'إندونيسيا (ID)', ip: '114.124.160.33', device_type: 'Mobile (Samsung/Oppo)', os: 'Android', browser: 'Chrome', lang: 'id', page_hash: '#/', place_slug: '', place_name: 'Beranda — Taibah Guide' },
+    { session_id: 'demo_id_1', country: 'إندونيسيا (ID)', ip: '114.124.160.33', device_type: 'Mobile (Samsung/Oppo)', os: 'Android', browser: 'Chrome', lang: 'id', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: 'Masjid Nabawi' },
+    { session_id: 'demo_id_1', country: 'إندونيسيا (ID)', ip: '114.124.160.33', device_type: 'Mobile (Samsung/Oppo)', os: 'Android', browser: 'Chrome', lang: 'id', page_hash: '#/place/masjid-quba', place_slug: 'masjid-quba', place_name: 'Masjid Quba' },
+    { session_id: 'demo_id_2', country: 'إندونيسيا (ID)', ip: '36.73.112.90', device_type: 'Mobile (Xiaomi)', os: 'Android', browser: 'Chrome', lang: 'id', page_hash: '#/place/masjid-al-qiblatayn', place_slug: 'masjid-al-qiblatayn', place_name: 'Masjid Al-Qiblatayn' },
+    { session_id: 'demo_pk_1', country: 'باكستان (PK)', ip: '39.48.201.17', device_type: 'Mobile (Samsung/Tecno)', os: 'Android', browser: 'Chrome', lang: 'ur', page_hash: '#/imams', place_slug: '', place_name: 'مسجد نبوی ائمہ شیڈول' },
+    { session_id: 'demo_pk_1', country: 'باكستان (PK)', ip: '39.48.201.17', device_type: 'Mobile (Samsung/Tecno)', os: 'Android', browser: 'Chrome', lang: 'ur', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: 'مسجد نبوی' },
+    { session_id: 'demo_pk_1', country: 'باكستان (PK)', ip: '39.48.201.17', device_type: 'Mobile (Samsung/Tecno)', os: 'Android', browser: 'Chrome', lang: 'ur', page_hash: '#/place/jannat-al-baqi', place_slug: 'jannat-al-baqi', place_name: 'بقیع الغرقد' },
+    { session_id: 'demo_in_1', country: 'الهند (IN)', ip: '103.87.142.55', device_type: 'Mobile (Xiaomi/Vivo)', os: 'Android', browser: 'Chrome', lang: 'hi', page_hash: '#/search', place_slug: '', place_name: 'मदीना के स्थान खोजें' },
+    { session_id: 'demo_in_1', country: 'الهند (IN)', ip: '103.87.142.55', device_type: 'Mobile (Xiaomi/Vivo)', os: 'Android', browser: 'Chrome', lang: 'hi', page_hash: '#/place/masjid-quba', place_slug: 'masjid-quba', place_name: 'मस्जिद क़ुबा' },
+    { session_id: 'demo_eg_1', country: 'مصر (EG)', ip: '156.210.88.12', device_type: 'Mobile (Samsung/Oppo)', os: 'Android', browser: 'Chrome', lang: 'ar', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: 'المسجد النبوي الشريف' },
+    { session_id: 'demo_eg_1', country: 'مصر (EG)', ip: '156.210.88.12', device_type: 'Mobile (Samsung/Oppo)', os: 'Android', browser: 'Chrome', lang: 'ar', page_hash: '#/place/hejaz-railway-museum', place_slug: 'hejaz-railway-museum', place_name: 'متحف سكة حديد الحجاز' },
+    { session_id: 'demo_tr_1', country: 'تركيا (TR)', ip: '78.180.52.101', device_type: 'Mobile (Samsung)', os: 'Android', browser: 'Chrome', lang: 'tr', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: 'Mescid-i Nebevî' },
+    { session_id: 'demo_tr_1', country: 'تركيا (TR)', ip: '78.180.52.101', device_type: 'Mobile (Samsung)', os: 'Android', browser: 'Chrome', lang: 'tr', page_hash: '#/place/hejaz-railway-museum', place_slug: 'hejaz-railway-museum', place_name: 'Hicaz Demiryolu Müzesi' },
+    { session_id: 'demo_my_1', country: 'ماليزيا (MY)', ip: '175.138.64.29', device_type: 'Mobile (Samsung)', os: 'Android', browser: 'Chrome', lang: 'ms', page_hash: '#/planner', place_slug: '', place_name: 'Perancang Perjalanan Madinah' },
+    { session_id: 'demo_my_1', country: 'ماليزيا (MY)', ip: '175.138.64.29', device_type: 'Mobile (Samsung)', os: 'Android', browser: 'Chrome', lang: 'ms', page_hash: '#/place/masjid-quba', place_slug: 'masjid-quba', place_name: 'Masjid Quba' },
+    { session_id: 'demo_gb_1', country: 'بريطانيا (GB)', ip: '81.145.32.77', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'en', page_hash: '#/map', place_slug: '', place_name: 'Taibah Interactive Map' },
+    { session_id: 'demo_gb_1', country: 'بريطانيا (GB)', ip: '81.145.32.77', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'en', page_hash: '#/place/dar-al-madinah-museum', place_slug: 'dar-al-madinah-museum', place_name: 'Dar Al-Madinah Museum' },
+    { session_id: 'demo_us_1', country: 'أمريكا (US)', ip: '172.58.91.114', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'en', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: "Al-Masjid an-Nabawi" },
+    { session_id: 'demo_fr_1', country: 'فرنسا (FR)', ip: '90.63.140.22', device_type: 'Mobile (Android)', os: 'Android', browser: 'Chrome', lang: 'fr', page_hash: '#/place/seven-mosques-madinah', place_slug: 'seven-mosques-madinah', place_name: 'Les Sept Mosquées' }
+  ];
+  for (const s of samples) {
+    await fetch('/api/analytics/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(s),
+    }).catch(() => {});
+  }
+  renderAdminTab();
 }

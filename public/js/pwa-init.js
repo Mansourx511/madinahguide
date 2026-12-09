@@ -75,7 +75,9 @@ function trackVisitorAnalytics(rawHash) {
 
     setTimeout(async () => {
       try {
-        const ip = await resolvePublicIpCached();
+        const geo = await resolveVisitorGeoCached();
+        const ip = geo.ip;
+        const country = geo.country || '';
         const dev = detectDeviceInfo();
         const lang = String(window.currentLang || localStorage.getItem('mg_lang_pref_v1') || 'ar').slice(0, 16);
         let place_slug = '';
@@ -89,6 +91,7 @@ function trackVisitorAnalytics(rawHash) {
           body: JSON.stringify({
             session_id: getAnalyticsSessionId(),
             ip,
+            country,
             device_type: dev.device_type,
             os: dev.os,
             browser: dev.browser,
