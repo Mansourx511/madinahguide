@@ -390,6 +390,48 @@
           </div>
         </div>
 
+        <div class="card" style="background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%);border:1.5px solid #c9a227;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <div>
+              <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner'}</h2>
+              <div style="font-size:12.5px;color:#4b5563">${isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).'}</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
+            <select id="aiDaysSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Days">
+              <option value="1">${isAr ? 'يوم واحد (1)' : '1 Day'}</option>
+              <option value="2" selected>${isAr ? 'يومان (2)' : '2 Days'}</option>
+              <option value="3">${isAr ? '3 أيام' : '3 Days'}</option>
+            </select>
+            <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Focus">
+              <option value="balanced">${isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)'}</option>
+              <option value="seerah">${isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques'}</option>
+              <option value="heritage">${isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage'}</option>
+              <option value="family">${isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets'}</option>
+            </select>
+            <select id="aiModeSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Transport">
+              <option value="walk">${isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus'}</option>
+              <option value="bus">${isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus'}</option>
+              <option value="car">${isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)'}</option>
+            </select>
+            <select id="aiPaceSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Pace">
+              <option value="3">${isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)'}</option>
+              <option value="4" selected>${isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)'}</option>
+              <option value="5">${isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)'}</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
+              placeholder="${esc(isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...')}" />
+            <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
+              ✨ ${isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan'}
+            </button>
+          </div>
+          <div id="aiPlannerSummary" style="margin-top:10px;display:${global.__mgLastAiSummary ? 'block' : 'none'};background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.65">
+            ${global.__mgLastAiSummary ? esc(global.__mgLastAiSummary) : ''}
+          </div>
+        </div>
+
         <div class="planner-split-grid">
           <div class="planner-panel card" style="margin:0">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
@@ -626,6 +668,48 @@
           `).join('')}
         </div>
 
+        <div class="card" style="background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%);border:1.5px solid #c9a227;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <div>
+              <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner'}</h2>
+              <div style="font-size:12.5px;color:#4b5563">${isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).'}</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
+            <select id="aiDaysSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Days">
+              <option value="1">${isAr ? 'يوم واحد (1)' : '1 Day'}</option>
+              <option value="2" selected>${isAr ? 'يومان (2)' : '2 Days'}</option>
+              <option value="3">${isAr ? '3 أيام' : '3 Days'}</option>
+            </select>
+            <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Focus">
+              <option value="balanced">${isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)'}</option>
+              <option value="seerah">${isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques'}</option>
+              <option value="heritage">${isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage'}</option>
+              <option value="family">${isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets'}</option>
+            </select>
+            <select id="aiModeSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Transport">
+              <option value="walk">${isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus'}</option>
+              <option value="bus">${isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus'}</option>
+              <option value="car">${isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)'}</option>
+            </select>
+            <select id="aiPaceSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Pace">
+              <option value="3">${isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)'}</option>
+              <option value="4" selected>${isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)'}</option>
+              <option value="5">${isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)'}</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
+              placeholder="${esc(isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...')}" />
+            <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
+              ✨ ${isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan'}
+            </button>
+          </div>
+          <div id="aiPlannerSummary" style="margin-top:10px;display:${global.__mgLastAiSummary ? 'block' : 'none'};background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.65">
+            ${global.__mgLastAiSummary ? esc(global.__mgLastAiSummary) : ''}
+          </div>
+        </div>
+
         <div class="planner-split-grid">
           <div class="planner-panel card" style="margin:0">
             <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
@@ -803,6 +887,196 @@
       st.activeDay = 1;
       savePlannerState(st);
       renderPlannerPage();
+    },
+    async generateAiItinerary() {
+      const isAr = (global.currentLang || 'ar') === 'ar';
+      const btn = document.getElementById('aiGenerateBtn');
+      const daysCount = Math.min(3, Math.max(1, Number((document.getElementById('aiDaysSel') || {}).value || 2)));
+      const focus = (document.getElementById('aiFocusSel') || {}).value || 'balanced';
+      const mode = (document.getElementById('aiModeSel') || {}).value || 'walk';
+      const perDay = Math.min(5, Math.max(3, Number((document.getElementById('aiPaceSel') || {}).value || 4)));
+      const note = ((document.getElementById('aiPromptInput') || {}).value || '').trim();
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = isAr ? '⏳ جاري ترتيب المسار الذكي...' : '⏳ Generating smart plan...';
+      }
+
+      try {
+        const places = await ensurePlannerPlaces();
+        const haramLat = 24.467265;
+        const haramLng = 39.611146;
+        const needTotal = daysCount * perDay;
+        let selectedDays = null;
+        let usedCloudAi = false;
+
+        // Optional Cloud Gemini / AI Endpoint if configured by admin
+        const aiEndpoint = global.MG_AI_PLANNER_ENDPOINT || '';
+        if (aiEndpoint && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+          try {
+            const catalog = places.slice(0, 60).map(p => ({
+              slug: p.slug,
+              name: isAr ? p.name_ar : (p.name_en || p.name_ar),
+              cat: p.category_slug,
+              area: p.area || '',
+            }));
+            const resp = await fetch(aiEndpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ daysCount, focus, mode, perDay, note, catalog, lang: isAr ? 'ar' : 'en' }),
+            });
+            const data = await resp.json().catch(() => null);
+            if (resp.ok && data && data.days) {
+              const bySlug = new Map(places.map(p => [p.slug, p]));
+              const built = { 1: [], 2: [], 3: [] };
+              for (let d = 1; d <= daysCount; d++) {
+                const slugs = Array.isArray(data.days[d]) ? data.days[d] : [];
+                built[d] = slugs.map(s => bySlug.get(s)).filter(Boolean).slice(0, perDay);
+              }
+              if ((built[1] || []).length > 0) {
+                selectedDays = built;
+                usedCloudAi = true;
+              }
+            }
+          } catch (_) {}
+        }
+
+        // Built-in Smart Multi-Objective Optimizer (works 100% online & offline)
+        if (!selectedDays) {
+          const nLow = note.toLowerCase();
+          const elderlyOrShort = /كبار|مشي|قريب|عجلة|كرسي|elderly|near|short|easy/i.test(nLow);
+          const wantFood = /مطعم|مطاعم|أكل|قهوة|كافيه|تمر|تمور|food|restaurant|coffee|dates/i.test(nLow);
+          const wantShop = /سوق|أسواق|تسوق|هدايا|مول|shop|market|mall|gift/i.test(nLow);
+          const wantMuseum = /متحف|متاحف|معرض|museum/i.test(nLow);
+
+          const scored = places
+            .filter(p => p && p.slug && p.latitude != null && p.longitude != null)
+            .map(p => {
+              let score = Number(p.avg_rating || p.star_rating || 4.2) * 2;
+              const cat = String(p.category_slug || '');
+              const txt = `${p.name_ar || ''} ${p.name_en || ''} ${p.description_ar || ''} ${p.area || ''}`.toLowerCase();
+              const dist = haversineKm(haramLat, haramLng, Number(p.latitude), Number(p.longitude));
+
+              if (p.slug === 'al-masjid-an-nabawi') score += 40;
+              if (p.slug === 'masjid-quba' || p.slug === 'mount-uhud-martyrs') score += 14;
+
+              if (focus === 'seerah') {
+                if (cat === 'seerah-mosques' || cat === 'central-area') score += 16;
+                if (cat === 'markets' || cat === 'restaurants') score -= 6;
+              } else if (focus === 'heritage') {
+                if (cat === 'tourist-attractions' || cat === 'seerah-mosques') score += 14;
+              } else if (focus === 'family') {
+                if (cat === 'parks-gardens' || cat === 'markets' || cat === 'dates-gifts' || cat === 'restaurants') score += 14;
+              } else {
+                if (cat === 'seerah-mosques' || cat === 'tourist-attractions' || cat === 'parks-gardens') score += 10;
+              }
+
+              if (mode === 'walk') {
+                score += dist <= 2.5 ? 12 : (dist <= 4.5 ? 4 : -10);
+              } else if (mode === 'bus') {
+                score += dist <= 8 ? 6 : -3;
+              }
+
+              if (elderlyOrShort) score += dist <= 2.0 ? 15 : -12;
+              if (wantFood && (cat === 'restaurants' || cat === 'cafes' || cat === 'dates-gifts')) score += 16;
+              if (wantShop && (cat === 'markets' || cat === 'dates-gifts')) score += 16;
+              if (wantMuseum && (/متحف|museum|معرض/i.test(txt) || cat === 'tourist-attractions')) score += 16;
+              if (note && txt.includes(nLow)) score += 18;
+
+              return { p, score, dist };
+            })
+            .sort((a, b) => b.score - a.score);
+
+          // Pick top diverse candidates
+          const picked = [];
+          const catCount = {};
+          const maxPerCat = focus === 'seerah' ? Math.max(4, needTotal) : Math.max(3, Math.ceil(needTotal / 2));
+          for (const item of scored) {
+            if (picked.length >= needTotal) break;
+            const c = item.p.category_slug || 'other';
+            if ((catCount[c] || 0) >= maxPerCat && item.p.slug !== 'al-masjid-an-nabawi') continue;
+            catCount[c] = (catCount[c] || 0) + 1;
+            picked.push(item.p);
+          }
+
+          // Nearest-neighbor geographical ordering starting from Al-Masjid an-Nabawi
+          const ordered = [];
+          const pool = picked.slice();
+          let curLat = haramLat;
+          let curLng = haramLng;
+          const nabIdx = pool.findIndex(x => x.slug === 'al-masjid-an-nabawi');
+          if (nabIdx >= 0) {
+            const first = pool.splice(nabIdx, 1)[0];
+            ordered.push(first);
+            curLat = Number(first.latitude);
+            curLng = Number(first.longitude);
+          }
+          while (pool.length > 0) {
+            let bestI = 0;
+            let bestD = Infinity;
+            for (let i = 0; i < pool.length; i++) {
+              const d = haversineKm(curLat, curLng, Number(pool[i].latitude), Number(pool[i].longitude));
+              if (d < bestD) { bestD = d; bestI = i; }
+            }
+            const nxt = pool.splice(bestI, 1)[0];
+            ordered.push(nxt);
+            curLat = Number(nxt.latitude);
+            curLng = Number(nxt.longitude);
+          }
+
+          selectedDays = { 1: [], 2: [], 3: [] };
+          for (let i = 0; i < ordered.length; i++) {
+            const dayNum = Math.min(daysCount, Math.floor(i / perDay) + 1);
+            selectedDays[dayNum].push(ordered[i]);
+          }
+        }
+
+        const st = loadPlannerState();
+        const tripId = 'ai-trip-' + Date.now();
+        const focusNamesAr = { balanced: 'متوازنة', seerah: 'السيرة والمساجد', heritage: 'التراث والمتاحف', family: 'العائلات والحدائق' };
+        const focusNamesEn = { balanced: 'Balanced', seerah: 'Seerah & Mosques', heritage: 'Heritage & Museums', family: 'Family & Parks' };
+        const tripName = isAr
+          ? `✨ خطة ذكية (${daysCount} ${daysCount === 1 ? 'يوم' : 'أيام'} · ${focusNamesAr[focus] || ''})`
+          : `✨ Smart Plan (${daysCount}D · ${focusNamesEn[focus] || ''})`;
+
+        const formatStop = (p) => ({
+          id: p.id,
+          slug: p.slug,
+          name_ar: p.name_ar,
+          name_en: p.name_en,
+          area: p.area,
+          latitude: p.latitude,
+          longitude: p.longitude,
+          category_icon: p.category_icon || '📍',
+        });
+
+        st.trips.unshift({
+          id: tripId,
+          name: tripName,
+          days: {
+            1: (selectedDays[1] || []).map(formatStop),
+            2: (selectedDays[2] || []).map(formatStop),
+            3: (selectedDays[3] || []).map(formatStop),
+          },
+        });
+        st.activeTripId = tripId;
+        st.activeDay = 1;
+        savePlannerState(st);
+
+        const prayers = computeMadinahPrayerTimes(new Date());
+        const totalStops = (selectedDays[1] || []).length + (selectedDays[2] || []).length + (selectedDays[3] || []).length;
+        global.__mgLastAiSummary = isAr
+          ? `✅ تم توليد خطة ${usedCloudAi ? 'عبر Gemini AI' : 'ذكية مرتبة جغرافياً'} تضم ${totalStops} معالم على ${daysCount} ${daysCount === 1 ? 'يوم' : 'أيام'}. نصيحة التوقيت اليوم: ابدأ صباحاً بعد الشروق (${prayers.sunrise})، وخذ استراحة قبل الظهر (${prayers.dhuhr})، واستكمل الجولات المسائية بعد العصر (${prayers.asr}).`
+          : `✅ Generated a ${usedCloudAi ? 'Gemini AI' : 'geo-optimized smart'} itinerary with ${totalStops} stops across ${daysCount} day(s). Tip: start after Sunrise (${prayers.sunrise}), rest around Dhuhr (${prayers.dhuhr}), and continue after Asr (${prayers.asr}).`;
+
+        await renderPlannerPage();
+      } finally {
+        const b2 = document.getElementById('aiGenerateBtn');
+        if (b2) {
+          b2.disabled = false;
+          b2.textContent = isAr ? '✨ توليد خطة ذكية الآن' : '✨ Generate Smart Plan';
+        }
+      }
     },
     async addBySlug(slug) {
       const places = await ensurePlannerPlaces();
