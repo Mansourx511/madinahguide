@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v35 + Daily Nabawi Imams & Haramain 3D Map) */
-const CACHE_VERSION = 'mg-pwa-fb-v43';
+const CACHE_VERSION = 'mg-pwa-fb-v44';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',

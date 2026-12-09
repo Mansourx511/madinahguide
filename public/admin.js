@@ -2561,7 +2561,7 @@ async function renderAnalyticsTab(box) {
     box.innerHTML = '<div class="card" style="color:#991b1b">تعذر تحميل سجل الإحصائيات. تأكد من صلاحية المدير ونشر قواعد Firestore.</div>';
     return;
   }
-  const visits = Array.isArray(r.visits) ? r.visits : [];
+  const visits = Array.isArray(r.j && r.j.visits) ? r.j.visits : (Array.isArray(r.visits) ? r.visits : []);
   adminAnalyticsCache = visits;
 
   const uniqueIps = new Set(visits.map(v => v.ip).filter(Boolean));
