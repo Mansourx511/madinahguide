@@ -1,0 +1,127 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string
+        && request.resource.data[field].size() >= minLen
+        && request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data)
+        || (request.resource.data[field] is string
+          && request.resource.data[field].size() >= minLen
+          && request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidAnalyticsVisit() {
+      return request.resource.data.keys().hasAll([
+          'session_id',
+          'ip',
+          'device_type',
+          'lang',
+          'page_hash',
+          'created_at'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'session_id',
+          'ip',
+          'device_type',
+          'os',
+          'browser',
+          'lang',
+          'page_hash',
+          'place_slug',
+          'place_name',
+          'created_at'
+        ])
+        && validStringLength('session_id', 4, 80)
+        && validStringLength('ip', 1, 64)
+        && validStringLength('device_type', 1, 40)
+        && isValidOptionalString('os', 0, 40)
+        && isValidOptionalString('browser', 0, 40)
+        && validStringLength('lang', 1, 16)
+        && validStringLength('page_hash', 1, 120)
+        && isValidOptionalString('place_slug', 0, 120)
+        && isValidOptionalString('place_name', 0, 160)
+        && validStringLength('created_at', 10, 40);
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'ab03bad@gmail.com' ||
+        exists(/databases/$(database)/documents/mg_admins/$(request.auth.uid)) ||
+        (request.auth.token.email != null &&
+          exists(/databases/$(database)/documents/mg_admin_emails/$(request.auth.token.email)))
+      );
+    }
+
+    // Public live overlays (places overrides, videos, approved reviews, festivals, about, home order, health, announcements)
+    match /mg_public/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Per-place uploaded/custom images (kept separate to keep main overlay small and fast)
+    match /mg_place_images/{placeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public visitor review submissions (pending moderation)
+    match /mg_inbox_reviews/{docId} {
+      allow create: if request.resource.data.keys().hasAll(['place_id', 'rating', 'comment', 'status'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() >= 2
+        && request.resource.data.comment.size() <= 2000;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Public visitor place submissions & category suggestions (pending moderation)
+    match /mg_inbox_submissions/{docId} {
+      allow create: if request.resource.data.status == 'pending';
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /mg_inbox_suggestions/{docId} {
+      allow create: if request.resource.data.status == 'pending';
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Public visitor analytics visit logs (write-once by visitors, read/delete by admins only)
+    match /mg_analytics_visits/{docId} {
+      allow create: if isValidAnalyticsVisit();
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Admin-only collections (audit logs, full drafts/pending items, staff directory)
+    match /mg_admin/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /mg_admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /mg_admin_emails/{email} {
+      allow read: if isSignedIn() && (request.auth.token.email == email || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

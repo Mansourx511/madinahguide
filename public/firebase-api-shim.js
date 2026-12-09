@@ -2456,6 +2456,46 @@
       return jsonResponse({ ok: true, id: sid, status: 'pending' }, 201);
     }
 
+
+    // Visitor Analytics (Write-once for visitors, Read/Delete for Admins only)
+    if (p === '/api/analytics/visit' && method === 'POST') {
+      const { fields } = await parseBodyOrFormData(init);
+      if (!isOnlineNow()) return jsonResponse({ ok: false, offline: true }, 200);
+      const vid = nextIntId();
+      const docBody = {
+        session_id: String(fields.session_id || 'sess').slice(0, 80),
+        ip: String(fields.ip || 'unknown').slice(0, 64),
+        device_type: String(fields.device_type || 'Unknown').slice(0, 40),
+        os: String(fields.os || '').slice(0, 40),
+        browser: String(fields.browser || '').slice(0, 40),
+        lang: String(fields.lang || 'ar').slice(0, 16),
+        page_hash: String(fields.page_hash || '#/').slice(0, 120),
+        place_slug: String(fields.place_slug || '').slice(0, 120),
+        place_name: String(fields.place_name || '').slice(0, 160),
+        created_at: new Date().toISOString(),
+      };
+      const res = await fsCreateCollectionDoc('mg_analytics_visits', vid, docBody, false);
+      return jsonResponse({ ok: Boolean(res && res.ok), id: vid }, res && res.ok ? 201 : 200);
+    }
+
+    if (p === '/api/admin/analytics' && method === 'GET') {
+      if (!isAdminUser()) return jsonResponse({ error: 'forbidden' }, 403);
+      const raw = await fsListCollection('mg_analytics_visits', true);
+      const visits = (Array.isArray(raw) ? raw : []).sort((a, b) =>
+        String(b.created_at || '').localeCompare(String(a.created_at || ''))
+      );
+      return jsonResponse({ ok: true, visits });
+    }
+
+    if (p === '/api/admin/analytics' && method === 'DELETE') {
+      if (!isAdminUser()) return jsonResponse({ error: 'forbidden' }, 403);
+      const raw = await fsListCollection('mg_analytics_visits', true);
+      for (const v of (Array.isArray(raw) ? raw : [])) {
+        if (v && v._docId) await fsDeleteDoc('mg_analytics_visits/' + encodeURIComponent(v._docId), true);
+      }
+      return jsonResponse({ ok: true });
+    }
+
     if (p.endsWith('/report') && method === 'POST') {
       return jsonResponse({ ok: true, message: 'تم استلام البلاغ.' }, 201);
     }

@@ -218,6 +218,7 @@ async function renderAdminShell() {
         ${isAdmin ? `<button class="btn ${adminTab==='users'?'btn-green':'btn-soft'}" onclick="adminTab='users';renderAdminTab()">👥 إدارة المنسقين</button>` : ''}
         ${isAdmin ? `<button class="btn ${adminTab==='about'?'btn-green':'btn-soft'}" onclick="adminTab='about';renderAdminTab()">ℹ️ نبذة عن التطبيق</button>` : ''}
         ${isAdmin ? `<button class="btn ${adminTab==='logs'?'btn-green':'btn-soft'}" onclick="adminTab='logs';renderAdminTab()">📜 سجل العمليات</button>` : ''}
+        ${isAdmin ? `<button class="btn ${adminTab==='analytics'?'btn-green':'btn-soft'}" onclick="adminTab='analytics';renderAdminTab()">📊 إحصائيات الزوار (IP والأجهزة)</button>` : ''}
       </div>
     </div>
     ${statsHtml}
@@ -240,6 +241,7 @@ async function renderAdminTab() {
   else if (adminTab === 'users') await renderUsersTab(box);
   else if (adminTab === 'about') await renderAboutTab(box);
   else if (adminTab === 'logs') await renderLogsTab(box);
+  else if (adminTab === 'analytics') await renderAnalyticsTab(box);
 }
 
 let adminPlacesCache = [];
@@ -2549,3 +2551,135 @@ async function deleteHealthFacility(id) {
 }
 
 initAdmin();
+
+
+let adminAnalyticsCache = [];
+async function renderAnalyticsTab(box) {
+  box.innerHTML = '<div class="card">⏳ جاري تحميل إحصائيات الزوار وسجل الـ IP والأجهزة...</div>';
+  const r = await reqJson('/api/admin/analytics');
+  if (!r.ok) {
+    box.innerHTML = '<div class="card" style="color:#991b1b">تعذر تحميل سجل الإحصائيات. تأكد من صلاحية المدير ونشر قواعد Firestore.</div>';
+    return;
+  }
+  const visits = Array.isArray(r.visits) ? r.visits : [];
+  adminAnalyticsCache = visits;
+
+  const uniqueIps = new Set(visits.map(v => v.ip).filter(Boolean));
+  const countBy = (fn) => {
+    const m = {};
+    for (const v of visits) {
+      const k = fn(v) || 'غير محدد';
+      m[k] = (m[k] || 0) + 1;
+    }
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  };
+  const topLangs = countBy(v => v.lang);
+  const topDevices = countBy(v => [v.device_type, v.os].filter(Boolean).join(' · '));
+  const topPlaces = countBy(v => v.place_name || v.place_slug || v.page_hash);
+
+  const renderBars = (entries, color) => {
+    if (!entries.length) return '<div style="color:#6b7280;font-size:12.5px">لا توجد بيانات بعد</div>';
+    const max = entries[0][1] || 1;
+    return entries.slice(0, 8).map(([k, cnt]) => {
+      const pct = Math.max(8, Math.round((cnt / max) * 100));
+      return `
+        <div style="margin-bottom:7px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px">
+            <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:78%">${esc(k)}</span>
+            <b>${cnt}</b>
+          </div>
+          <div style="height:6px;background:#f3f4f6;border-radius:999px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:${color};border-radius:999px"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  box.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">إجمالي الزيارات المسجلة</div><div style="font-size:24px;font-weight:900;color:#0f3d2e">${visits.length}</div></div>
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">عناوين IP الفريدة</div><div style="font-size:24px;font-weight:900;color:#0369a1">${uniqueIps.size}</div></div>
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">أكثر لغة استخداماً</div><div style="font-size:20px;font-weight:900;color:#b45309">${esc((topLangs[0] && topLangs[0][0]) || '—')}</div></div>
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">أكثر جهاز استخداماً</div><div style="font-size:16px;font-weight:900;color:#7c3aed">${esc((topDevices[0] && topDevices[0][0]) || '—')}</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px">
+      <div class="card" style="margin:0"><h4 style="margin:0 0 10px">📱 الأجهزة والأنظمة</h4>${renderBars(topDevices, '#0f3d2e')}</div>
+      <div class="card" style="margin:0"><h4 style="margin:0 0 10px">🌐 اللغات المستخدمة</h4>${renderBars(topLangs, '#c9a227')}</div>
+      <div class="card" style="margin:0"><h4 style="margin:0 0 10px">📍 أكثر الأماكن والصفحات زيارة</h4>${renderBars(topPlaces, '#0369a1')}</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h3 style="margin:0">📊 سجل الزوار التفصيلي (IP، الجهاز، اللغة، الأماكن)</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input id="analyticsFilterQ" class="input" style="width:200px;padding:6px 10px;font-size:12.5px" placeholder="بحث بـ IP أو المكان أو اللغة..." oninput="filterAnalyticsTable(this.value)" />
+          <button type="button" class="btn btn-soft" onclick="renderAdminTab()">🔄 تحديث</button>
+          <button type="button" class="btn btn-gold" onclick="exportAnalyticsCsv()">📥 تصدير CSV</button>
+          <button type="button" class="btn btn-danger" onclick="clearAnalyticsLogs()">🗑️ مسح السجل</button>
+        </div>
+      </div>
+      <div style="overflow:auto;max-height:520px">
+        <table class="table" style="width:100%;font-size:12.5px">
+          <thead>
+            <tr>
+              <th>الوقت</th>
+              <th>عنوان IP</th>
+              <th>الجهاز والنظام</th>
+              <th>المتصفح</th>
+              <th>اللغة</th>
+              <th>المكان / الصفحة</th>
+            </tr>
+          </thead>
+          <tbody id="analyticsTableBody">
+            ${renderAnalyticsRowsHtml(visits)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderAnalyticsRowsHtml(rows) {
+  if (!rows.length) return '<tr><td colspan="6" style="text-align:center;color:#6b7280">لا توجد زيارات مسجلة بعد</td></tr>';
+  return rows.slice(0, 300).map(v => `
+    <tr>
+      <td style="white-space:nowrap">${esc(String(v.created_at || '').replace('T', ' ').slice(0, 19))}</td>
+      <td><code>${esc(v.ip || '—')}</code></td>
+      <td>${esc([v.device_type, v.os].filter(Boolean).join(' · ') || '—')}</td>
+      <td>${esc(v.browser || '—')}</td>
+      <td><span class="badge badge-soft">${esc(v.lang || 'ar')}</span></td>
+      <td><b>${esc(v.place_name || v.place_slug || v.page_hash || '—')}</b> <small style="color:#6b7280">${esc(v.page_hash || '')}</small></td>
+    </tr>
+  `).join('');
+}
+
+function filterAnalyticsTable(q) {
+  const s = String(q || '').trim().toLowerCase();
+  const tbody = document.getElementById('analyticsTableBody');
+  if (!tbody) return;
+  const filtered = !s ? adminAnalyticsCache : adminAnalyticsCache.filter(v =>
+    `${v.ip} ${v.device_type} ${v.os} ${v.browser} ${v.lang} ${v.place_name} ${v.place_slug} ${v.page_hash}`.toLowerCase().includes(s)
+  );
+  tbody.innerHTML = renderAnalyticsRowsHtml(filtered);
+}
+
+function exportAnalyticsCsv() {
+  const headers = ['created_at', 'ip', 'device_type', 'os', 'browser', 'lang', 'page_hash', 'place_slug', 'place_name'];
+  const csvRows = [headers.join(',')];
+  for (const v of adminAnalyticsCache) {
+    csvRows.push(headers.map(h => '"' + String(v[h] || '').replace(/"/g, '""') + '"').join(','));
+  }
+  const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'taibah-guide-analytics.csv';
+  a.click();
+}
+
+async function clearAnalyticsLogs() {
+  if (!confirm('هل تريد مسح سجل الزوار بالكامل؟')) return;
+  const r = await reqJson('/api/admin/analytics', { method: 'DELETE' });
+  if (r.ok) renderAdminTab();
+}

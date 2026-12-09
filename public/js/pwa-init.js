@@ -11,6 +11,98 @@ function scrollPageToTop() {
   }
 }
 
+
+let __mgLastTrackedKey = '';
+let __mgLastTrackedAt = 0;
+function getAnalyticsSessionId() {
+  try {
+    let sid = sessionStorage.getItem('mg_analytics_sid');
+    if (!sid) {
+      sid = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem('mg_analytics_sid', sid);
+    }
+    return sid;
+  } catch (_) {
+    return 's_' + Date.now().toString(36);
+  }
+}
+function detectDeviceInfo() {
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+  const isTablet = /iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+  const isMobile = !isTablet && /iPhone|iPod|Android|Mobile|BlackBerry|IEMobile/i.test(ua);
+  const device_type = isTablet ? 'Tablet' : (isMobile ? 'Mobile' : 'Desktop');
+  let os = 'Other';
+  if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+  let browser = 'Browser';
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) browser = 'Native App';
+  else if (/Edg\//i.test(ua)) browser = 'Edge';
+  else if (/Chrome|CriOS/i.test(ua)) browser = 'Chrome';
+  else if (/Safari/i.test(ua)) browser = 'Safari';
+  else if (/Firefox|FxiOS/i.test(ua)) browser = 'Firefox';
+  return { device_type, os, browser };
+}
+async function resolvePublicIpCached() {
+  try {
+    const cached = sessionStorage.getItem('mg_visitor_ip');
+    if (cached) return cached;
+  } catch (_) {}
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => ctrl.abort(), 2200) : null;
+    const r = await fetch('https://api64.ipify.org?format=json', ctrl ? { signal: ctrl.signal } : undefined);
+    if (t) clearTimeout(t);
+    const d = await r.json();
+    if (d && d.ip) {
+      try { sessionStorage.setItem('mg_visitor_ip', String(d.ip)); } catch (_) {}
+      return String(d.ip);
+    }
+  } catch (_) {}
+  return 'unknown';
+}
+function trackVisitorAnalytics(rawHash) {
+  try {
+    if (location.pathname.includes('admin')) return;
+    const hash = String(rawHash || '#/');
+    const now = Date.now();
+    if (hash === __mgLastTrackedKey && (now - __mgLastTrackedAt) < 4000) return;
+    __mgLastTrackedKey = hash;
+    __mgLastTrackedAt = now;
+
+    setTimeout(async () => {
+      try {
+        const ip = await resolvePublicIpCached();
+        const dev = detectDeviceInfo();
+        const lang = String(window.currentLang || localStorage.getItem('mg_lang_pref_v1') || 'ar').slice(0, 16);
+        let place_slug = '';
+        if (hash.startsWith('#/place/')) place_slug = decodeURIComponent(hash.slice(8).split('?')[0]);
+        else if (hash.startsWith('#/health/')) place_slug = decodeURIComponent(hash.slice(9).split('?')[0]);
+        const h1 = document.querySelector('#app h1, #app h2');
+        const place_name = (h1 && h1.textContent ? h1.textContent.trim() : document.title || '').slice(0, 160);
+        await fetch('/api/analytics/visit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: getAnalyticsSessionId(),
+            ip,
+            device_type: dev.device_type,
+            os: dev.os,
+            browser: dev.browser,
+            lang,
+            page_hash: hash.slice(0, 120),
+            place_slug: place_slug.slice(0, 120),
+            place_name,
+          }),
+        });
+      } catch (_) {}
+    }, 450);
+  } catch (_) {}
+}
+
 async function renderRoute() {
   scrollPageToTop();
   const hash = location.hash || '#/';
@@ -68,6 +160,7 @@ async function renderRoute() {
   }
   updateIosTabBarState();
   requestAnimationFrame(scrollPageToTop);
+  trackVisitorAnalytics(hash);
 }
 
 /* ================= PWA Install & Independent Service Worker ================= */
