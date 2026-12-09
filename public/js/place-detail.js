@@ -477,61 +477,6 @@ if (typeof window !== 'undefined' && !window.__mgVideoConnectivityHooked) {
   });
 }
 
-async function renderMadinahAppsPage() {
-  const isAr = currentLang === 'ar';
-  appEl.innerHTML = `<div class="container" style="padding:28px 0"><div class="card">${esc(isAr ? 'جاري تحميل تطبيقات المدينة وفيديوهات اليوتيوب...' : 'Loading Madinah apps & YouTube guides...')}</div></div>`;
-  try {
-    const r = await fetch(`/api/madinah-apps?lang=${encodeURIComponent(currentLang)}`);
-    const d = await r.json();
-    if (!r.ok || !d.ok) throw new Error('apps_failed');
-    const apps = d.apps || [];
-    appEl.innerHTML = `
-      <div class="container" style="padding:22px 0 36px;display:flex;flex-direction:column;gap:16px">
-        <div class="breadcrumb"><a href="#/">${esc(t('home'))}</a> / <span>📱 ${esc(t('appsNav'))}</span></div>
-        <div class="card" style="background:linear-gradient(135deg,#09271d,#0f3d2e);color:#fff">
-          <h1 style="margin:0 0 8px">📱 ${esc(isAr ? 'تطبيقات المدينة المنورة وشروحات يوتيوب' : 'Madinah Visitor Apps & YouTube Guides')}</h1>
-          <p style="margin:0;color:rgba(255,255,255,0.88)">${esc(isAr ? 'أهم التطبيقات الرسمية لزوار المدينة المنورة مع تجارب حقيقية من يوتيوب مترجمة تلقائياً إلى لغة جهازك.' : 'Essential official apps for Madinah visitors with real YouTube tutorials automatically translated to your device language.')}</p>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
-          ${apps.map((a, idx) => {
-            const cKey = `madinahAppVideo_${idx}`;
-            const searchQ = encodeURIComponent(`${a.name_local || a.name_ar} YouTube`);
-            return `
-              <div class="card" id="${esc(cKey)}" style="display:flex;flex-direction:column;gap:10px">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
-                  <div style="flex:1;min-width:200px">
-                    <h3 style="margin:0 0 4px">${esc(a.name_local || a.name_ar)}</h3>
-                    <div style="font-size:13px;color:#4b5563;line-height:1.6">${esc(a.desc_local || (isAr ? a.desc_ar : (a.desc_en || a.desc_ar)) || '')}</div>
-                  </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap">
-                    ${a.ios_url ? `<a class="btn btn-gold" style="white-space:nowrap;font-size:12px;padding:6px 10px" href="${esc(a.ios_url)}" target="_blank" rel="noopener">🍎 App Store ↗</a>` : ''}
-                    ${a.android_url ? `<a class="btn btn-soft" style="white-space:nowrap;font-size:12px;padding:6px 10px" href="${esc(a.android_url)}" target="_blank" rel="noopener">🤖 Google Play ↗</a>` : ''}
-                    ${a.official_url ? `<a class="btn btn-green" style="white-space:nowrap;font-size:12px;padding:6px 10px" href="${esc(a.official_url)}" target="_blank" rel="noopener">${esc(isAr ? 'الموقع الرسمي ↗' : 'Official ↗')}</a>` : ''}
-                  </div>
-                </div>
-                <div class="yt-body-slot mg-online-video-only">${buildYouTubeExperienceBlock(a.videos, `https://www.youtube.com/results?search_query=${searchQ}`, cKey)}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <div class="card mg-online-video-only">
-          <h3 style="margin:0 0 6px">🌐 ${esc(isAr ? 'ترجمة أي فيديو يوتيوب إلى لغتك' : 'Translate Any YouTube Video to Your Language')}</h3>
-          <p style="margin:0 0 10px;font-size:13.5px;color:#4b5563">${esc(isAr ? 'ألصق رابط أي فيديو يوتيوب وسنقوم بعرضه مع ترجمة عنوانه ووصفه للغة جهازك.' : 'Paste any YouTube URL to play it with translated title and summary in your device language.')}</p>
-          <form onsubmit="submitAdHocVideoTranslation(event)" style="display:flex;gap:8px;flex-wrap:wrap">
-            <input class="input" id="adhocYtUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..." style="flex:1;min-width:240px" />
-            <button type="submit" class="btn btn-gold">${esc(isAr ? 'ترجمة ومشاهدة' : 'Translate & Watch')}</button>
-          </form>
-          <div id="adhocYtResult" style="margin-top:12px"></div>
-        </div>
-      </div>
-    `;
-  } catch (_) {
-    appEl.innerHTML = `<div class="container" style="padding:28px 0"><div class="card">${esc(isAr ? 'تعذر تحميل صفحة التطبيقات.' : 'Could not load apps page.')}</div></div>`;
-  }
-}
-
 async function submitAdHocVideoTranslation(ev) {
   ev.preventDefault();
   const urlInput = document.getElementById('adhocYtUrl');

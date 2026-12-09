@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v35 + Daily Nabawi Imams & Haramain 3D Map) */
-const CACHE_VERSION = 'mg-pwa-fb-v36';
+const CACHE_VERSION = 'mg-pwa-fb-v37';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
@@ -37,9 +37,9 @@ const CORE_ASSETS = [
   '/i18n.js?v=27',
   '/transport-data.js?v=31',
   '/walkable-subsites.js?v=26',
-  '/planner.js?v=31',
-  '/taibah-custom-map.js?v=31',
-  '/js/core.js?v=34', '/js/map-transit.js?v=26', '/js/home-search.js?v=35', '/js/place-detail.js?v=35', '/js/health.js?v=26', '/js/festivals.js?v=30', '/js/nabawi-imams.js?v=35', '/js/visitor.js?v=24', '/js/pwa-init.js?v=35',
+  '/planner.js?v=36',
+  '/taibah-custom-map.js?v=36',
+  '/js/core.js?v=34', '/js/map-transit.js?v=26', '/js/home-search.js?v=35', '/js/place-detail.js?v=36', '/js/health.js?v=26', '/js/festivals.js?v=30', '/js/nabawi-imams.js?v=36', '/js/visitor.js?v=24', '/js/pwa-init.js?v=36',
   '/static-api/bundle-core.json?v=32',
   '/static-api/bundle-details.json?v=32',
   '/static-api/visitmadinah-events.json',
