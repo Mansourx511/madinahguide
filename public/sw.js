@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v35 + Daily Nabawi Imams & Haramain 3D Map) */
-const CACHE_VERSION = 'mg-pwa-fb-v42';
+const CACHE_VERSION = 'mg-pwa-fb-v43';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
@@ -31,7 +31,7 @@ const CORE_ASSETS = [
   '/vector-map/fonts/Noto%20Sans%20Regular/8192-8447.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/64256-64511.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/65024-65279.pbf',
-  '/firebase-api-shim.js?v=34',
+  '/firebase-api-shim.js?v=35',
   '/offline-engine.js?v=32',
   '/native-bridge.js?v=18',
   '/i18n.js?v=27',

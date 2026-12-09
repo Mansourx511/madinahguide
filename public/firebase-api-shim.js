@@ -2308,6 +2308,26 @@
       return jsonResponse({ ok: true, logs: adminSt.logs || [] });
     }
 
+
+    if (p === '/api/admin/analytics' && method === 'GET') {
+      const tok = await getValidIdToken();
+      if (!tok) return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
+      const raw = await fsListCollection('mg_analytics_visits', true);
+      const visits = (Array.isArray(raw) ? raw : []).sort((a, b) =>
+        String(b.created_at || '').localeCompare(String(a.created_at || ''))
+      );
+      return jsonResponse({ ok: true, visits });
+    }
+    if (p === '/api/admin/analytics' && method === 'DELETE') {
+      const tok = await getValidIdToken();
+      if (!tok) return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
+      const raw = await fsListCollection('mg_analytics_visits', true);
+      for (const v of (Array.isArray(raw) ? raw : [])) {
+        if (v && v._docId) await fsDeleteDoc('mg_analytics_visits/' + encodeURIComponent(v._docId), true);
+      }
+      return jsonResponse({ ok: true });
+    }
+
     return jsonResponse({ ok: false, error: 'endpoint_not_implemented' }, 404);
   }
 
