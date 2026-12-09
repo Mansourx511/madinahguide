@@ -91,17 +91,15 @@
   ]);
 
   const PRESETS = [
-    { id: 'all', icon: '🗺️', ar: 'الكل (التاريخية والنقل)', en: 'All Heritage & Transit', layers: ['places', 'subsites', 'transit', 'visitor', 'festivals', 'heritage', 'nabawi'], cats: null },
-    { id: 'nabawi-3d', icon: '🕌', ar: 'داخل الحرم 3D', en: 'Nabawi 3D Indoor', layers: ['nabawi'], cats: null, focusNabawi: true },
-    { id: 'seerah', icon: '🕌', ar: 'السيرة والمساجد', en: 'Seerah & Mosques', layers: ['places', 'subsites', 'heritage', 'nabawi'], cats: ['seerah-mosques', 'central-area'] },
+    { id: 'all', icon: '🗺️', ar: 'الكل (التاريخية والنقل)', en: 'All Heritage & Transit', layers: ['places', 'subsites', 'transit', 'visitor', 'festivals', 'heritage'], cats: null },
+    { id: 'seerah', icon: '🕌', ar: 'السيرة والمساجد', en: 'Seerah & Mosques', layers: ['places', 'subsites', 'heritage'], cats: ['seerah-mosques', 'central-area'] },
     { id: 'heritage', icon: '🏛️', ar: 'المتاحف والمعالم', en: 'Museums & Heritage', layers: ['places', 'subsites', 'heritage'], cats: ['tourist-attractions', 'parks-gardens', 'dates-gifts'] },
     { id: 'transit', icon: '🚌', ar: 'النقل والحافلات', en: 'Transit & Buses', layers: ['transit', 'places'], cats: ['services-other'] },
     { id: 'my-trip', icon: '🧭', ar: 'مساري الشخصي', en: 'My Trip', layers: ['planner', 'places'], cats: null, plannerOnly: true },
   ];
 
   const LAYER_DEFS = [
-    { id: 'nabawi', icon: '🕌', ar: 'داخل الحرم 3D', en: 'Nabawi 3D' },
-    { id: 'places', icon: '📍', ar: 'المواقع التاريخية', en: 'Historic Sites' },
+    { id: 'places', icon: '🕌', ar: 'المواقع التاريخية', en: 'Historic Sites' },
     { id: 'subsites', icon: '🚶', ar: 'معالم مشياً', en: 'Walkable' },
     { id: 'transit', icon: '🚌', ar: 'النقل', en: 'Transit' },
     { id: 'visitor', icon: '👀', ar: 'إضافات الزوار', en: 'Visitor Places' },
@@ -121,9 +119,7 @@
     is3D: true,
     theme: 'heritage', // 'heritage' | 'night' | 'focus'
     preset: 'all',
-    layers: { nabawi: true, places: true, subsites: true, transit: true, visitor: true, festivals: true, heritage: true },
-    nabawiFloor: 'ground',
-    nabawiData: null,
+    layers: { places: true, subsites: true, transit: true, visitor: true, festivals: true, heritage: true },
     searchQuery: '',
     items: [],
     selectedItem: null,
@@ -491,13 +487,11 @@
   /* ================= 2. Unified 6-Layer Data Loader ================= */
   async function collectAllMapItems() {
     const isAr = isArLang();
-    const [placesRes, visitorRes, festRes, nabawiRes] = await Promise.all([
+    const [placesRes, visitorRes, festRes] = await Promise.all([
       fetch('/api/places').then((r) => r.json()).catch(() => ({})),
       fetch('/api/visitor-places').then((r) => r.json()).catch(() => ({})),
       fetch('/api/festivals').then((r) => r.json()).catch(() => ({})),
-      fetch('/static-api/nabawi-indoor.json').then((r) => r.json()).catch(() => null),
     ]);
-    state.nabawiData = nabawiRes;
 
     const items = [];
     const placesList = Array.isArray(placesRes && placesRes.places) ? placesRes.places : [];
@@ -656,37 +650,6 @@
       });
     }
 
-    // Layer 7: Al-Masjid an-Nabawi Offline 3D Indoor Points (Gates, Prayer Zones, Wudu, Parking, Services)
-    if (nabawiRes && Array.isArray(nabawiRes.points)) {
-      const floorLabels = {
-        ground: isAr ? 'الأرضي والساحات' : 'Ground & Courtyards',
-        roof: isAr ? 'السطح (B1–B57)' : 'Roof (B1–B57)',
-        parking: isAr ? 'المواقف السفلية' : 'Underground Parking',
-      };
-      for (const np of nabawiRes.points) {
-        const lat = Number(np.lat);
-        const lng = Number(np.lng);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-        items.push({
-          uid: `nabawi:${np.id}`,
-          slug: `nabawi-${np.id}`,
-          layer: 'nabawi',
-          floor: np.floor || 'ground',
-          kind: np.kind || 'gate',
-          icon: np.icon || '🕌',
-          color: np.kind === 'rawdah' ? '#059669' : (np.kind === 'clinic' ? '#dc2626' : (np.kind === 'wudu' ? '#0284c7' : (np.floor === 'parking' ? '#1e3a8a' : '#b45309'))),
-          cat_label: (isAr ? 'المسجد النبوي · ' : 'Nabawi · ') + (floorLabels[np.floor || 'ground'] || ''),
-          name_ar: np.ar || '',
-          name_en: np.en || np.ar || '',
-          subtitle: floorLabels[np.floor || 'ground'] || '',
-          desc: isAr ? (np.desc_ar || '') : (np.desc_en || np.desc_ar || ''),
-          lat,
-          lng,
-          routeHash: '#/imams',
-        });
-      }
-    }
-
     return items;
   }
 
@@ -714,7 +677,6 @@
 
     return state.items.filter((it) => {
       if (!state.layers[it.layer]) return false;
-      if (it.layer === 'nabawi' && it.floor && it.floor !== 'all' && it.floor !== state.nabawiFloor) return false;
       if (pr.plannerOnly) {
         if (!plannerSlugs.has(String(it.slug || ''))) return false;
       } else if (Array.isArray(pr.cats) && it.layer === 'places') {
@@ -799,13 +761,6 @@
       geometry: { type: 'LineString', coordinates: state.routePts.map((pt) => [pt[1], pt[0]]) },
     }] : [];
 
-    const nabawiFeatures = (state.layers.nabawi && state.nabawiData && state.nabawiData.polygons && Array.isArray(state.nabawiData.polygons.features))
-      ? state.nabawiData.polygons.features.filter((f) => {
-          const fl = f.properties && f.properties.floor;
-          return !fl || fl === 'all' || fl === state.nabawiFloor;
-        })
-      : [];
-
     const upsertGeo = (srcId, fc) => {
       const s = m.getSource(srcId);
       if (s) s.setData(fc);
@@ -831,21 +786,6 @@
     upsertGeo('tmap-active-route', { type: 'FeatureCollection', features: activeRouteFeatures });
     if (!m.getLayer('tmap-active-route-layer')) {
       m.addLayer({ id: 'tmap-active-route-layer', type: 'line', source: 'tmap-active-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 6, 'line-opacity': 0.95 } });
-    }
-
-    upsertGeo('tmap-nabawi-3d', { type: 'FeatureCollection', features: nabawiFeatures });
-    if (!m.getLayer('tmap-nabawi-3d-extrusion')) {
-      m.addLayer({
-        id: 'tmap-nabawi-3d-extrusion',
-        type: 'fill-extrusion',
-        source: 'tmap-nabawi-3d',
-        paint: {
-          'fill-extrusion-color': ['coalesce', ['get', 'color'], '#d8ceb4'],
-          'fill-extrusion-height': ['coalesce', ['get', 'height'], 8],
-          'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
-          'fill-extrusion-opacity': 0.9,
-        },
-      });
     }
   }
 
@@ -880,14 +820,8 @@
         state.mlMarkers.push(cm);
       }
 
-      const floorBar = document.getElementById('tmapNabawiFloorBar');
-      if (floorBar) floorBar.style.display = state.layers.nabawi ? 'flex' : 'none';
-
       for (const it of filtered) {
         if (it.layer === 'subsites' && zoom < 14.2 && !(state.selectedItem && state.selectedItem.uid === it.uid)) {
-          continue;
-        }
-        if (it.layer === 'nabawi' && state.preset !== 'nabawi-3d' && zoom < 15.2 && !(state.selectedItem && state.selectedItem.uid === it.uid)) {
           continue;
         }
         const dom = createPinDom(it);
@@ -920,18 +854,6 @@
         L.polyline(QUBA_WALKWAY_LINE.map((c) => [c[1], c[0]]), {
           color: '#c9a227', weight: 4.5, dashArray: '6,5', opacity: 0.9,
         }).addTo(state.lfHeritageLayer);
-      }
-      if (state.layers.nabawi && state.nabawiData && state.nabawiData.polygons && Array.isArray(state.nabawiData.polygons.features)) {
-        for (const f of state.nabawiData.polygons.features) {
-          const fl = f.properties && f.properties.floor;
-          if (fl && fl !== 'all' && fl !== state.nabawiFloor) continue;
-          const ring = f.geometry && f.geometry.coordinates && f.geometry.coordinates[0];
-          if (!Array.isArray(ring) || ring.length < 3) continue;
-          const col = (f.properties && f.properties.color) || '#0f3d2e';
-          L.polygon(ring.map((c) => [c[1], c[0]]), {
-            color: col, fillColor: col, fillOpacity: 0.55, weight: 1.5,
-          }).addTo(state.lfHeritageLayer).bindTooltip(esc(isArLang() ? (f.properties.ar || '') : (f.properties.en || '')));
-        }
       }
 
       if (state.layers.transit && (state.preset === 'all' || state.preset === 'transit') && global.MG_TRANSPORT) {
@@ -1445,18 +1367,6 @@
               </button>
             `).join('')}
           </div>
-          <div class="tmap-chips" id="tmapNabawiFloorBar" style="display:${state.layers.nabawi ? 'flex' : 'none'};margin-top:4px;align-items:center">
-            <span style="font-size:11.5px;font-weight:800;color:#0f3d2e;padding:0 4px">🕌 ${esc(isAr ? 'طوابق المسجد النبوي:' : 'Nabawi Floor:')}</span>
-            ${[
-              { id: 'ground', ar: 'الأرضي والساحات', en: 'Ground & Courtyards' },
-              { id: 'roof', ar: 'السطح (B1–B57)', en: 'Roof (B1–B57)' },
-              { id: 'parking', ar: 'المواقف السفلية', en: 'Underground Parking' },
-            ].map((fl) => `
-              <button type="button" class="tmap-chip ${state.nabawiFloor === fl.id ? 'is-active' : ''}" data-nabawi-floor="${fl.id}" onclick="MG_CUSTOM_MAP.setNabawiFloor('${fl.id}')">
-                ${esc(isAr ? fl.ar : fl.en)}
-              </button>
-            `).join('')}
-          </div>
         </div>
 
         <div id="taibahCustomMapCanvas" class="tmap-canvas"></div>
@@ -1483,10 +1393,6 @@
     `;
 
     await mountMapEngine(state.engine === 'leaflet' ? 'leaflet' : 'auto');
-
-    if (activePreset && activePreset.focusNabawi) {
-      setTimeout(() => flyToCoords(24.4682, 39.61115, 17.2), 250);
-    }
 
     if (focusSlug) {
       const target = state.items.find((x) => String(x.slug) === focusSlug || String(x.uid) === focusSlug);
@@ -1533,27 +1439,10 @@
         b.classList.toggle('is-on', Boolean(state.layers[b.getAttribute('data-layer')]));
       });
       renderMarkersAndLayers();
-      if (pr.focusNabawi) {
-        flyToCoords(24.4682, 39.61115, 17.2);
-        return;
-      }
       const items = getFilteredItems();
       if (items.length > 0 && items.length <= 25) {
         fitBoundsToPoints(items.map((x) => [x.lat, x.lng]));
       }
-    },
-    setNabawiFloor(floorId) {
-      state.nabawiFloor = floorId || 'ground';
-      state.layers.nabawi = true;
-      document.querySelectorAll('#tmapNabawiFloorBar [data-nabawi-floor]').forEach((b) => {
-        b.classList.toggle('is-active', b.getAttribute('data-nabawi-floor') === state.nabawiFloor);
-      });
-      document.querySelectorAll('#tmapLayersRow .tmap-layer-pill').forEach((b) => {
-        if (b.getAttribute('data-layer') === 'nabawi') b.classList.add('is-on');
-      });
-      renderMarkersAndLayers();
-      const z = state.mlMap && state.mlMap.getZoom ? state.mlMap.getZoom() : (state.lfMap && state.lfMap.getZoom ? state.lfMap.getZoom() : 14);
-      if (z < 16) flyToCoords(24.4682, 39.61115, 17.2);
     },
     toggleLayer(layerId) {
       state.layers[layerId] = !state.layers[layerId];

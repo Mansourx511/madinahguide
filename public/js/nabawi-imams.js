@@ -298,11 +298,8 @@
             </p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <a class="btn btn-gold" style="text-decoration:none" href="#/map?preset=nabawi-3d">
-              🕌 ${esc(isAr ? 'خريطة المسجد النبوي 3D (أوفلاين)' : 'Nabawi 3D Map (Offline)')}
-            </a>
-            <button type="button" class="btn btn-soft mg-online-video-only" onclick="MG_IMAMS.toggleHaramainMapFrame('haramain3dMapSlot')">
-              🗺️ ${esc(isAr ? 'فتح الخريطة الرسمية 3D هنا' : 'Open Official 3D Map Here')}
+            <button type="button" class="btn btn-gold mg-online-video-only" onclick="MG_IMAMS.toggleHaramainMapFrame('haramain3dMapSlot')">
+              🗺️ ${esc(isAr ? 'فتح الخريطة التفاعلية 3D هنا' : 'Open 3D Indoor Map Here')}
             </button>
             <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="tel:1966">📞 ${esc(isAr ? 'العناية بالضيوف 1966' : 'Guest Care 1966')}</a>
             <a class="btn btn-outline mg-online-video-only" style="color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="${esc(mapUrl)}" target="_blank" rel="noopener">↗ ${esc(isAr ? 'بملء الشاشة' : 'Full Screen')}</a>

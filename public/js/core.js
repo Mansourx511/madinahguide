@@ -48,7 +48,7 @@ function ensureLazyFeature(name) {
   }
   if (name === 'customMap') {
     return Promise.all([ensureLazyFeature('transport'), ensureLazyFeature('subsites')])
-      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=31')));
+      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=37')));
   }
   if (name === 'health') {
     return typeof window.renderHealthPage === 'function'

@@ -1,7 +1,18 @@
 'use strict';
 /* Taibah Guide — SPA Router, PWA Install, Service Worker, Announcements & Bootstrap */
 
+function scrollPageToTop() {
+  try {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  } catch (_) {
+    window.scrollTo(0, 0);
+  }
+}
+
 async function renderRoute() {
+  scrollPageToTop();
   const hash = location.hash || '#/';
   if (!(hash === '#/map' || hash.startsWith('#/map?')) && window.MG_CUSTOM_MAP && window.MG_CUSTOM_MAP.destroyCustomMap) {
     window.MG_CUSTOM_MAP.destroyCustomMap();
@@ -56,6 +67,7 @@ async function renderRoute() {
     renderHome();
   }
   updateIosTabBarState();
+  requestAnimationFrame(scrollPageToTop);
 }
 
 /* ================= PWA Install & Independent Service Worker ================= */
