@@ -63,7 +63,6 @@
         <button type="button" class="nav-link" onclick="closeMobileNav();jumpToSection('categoriesSection')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span data-i18n="categoriesNav" data-strip-emoji="1">التصنيفات</span></button>
         <button type="button" class="nav-link" data-nav="planner" onclick="closeMobileNav();navigateTo('#/planner')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span data-i18n="plannerNav" data-strip-emoji="1">خطط رحلتك</span></button>
         <button type="button" class="nav-link" data-nav="transport" onclick="closeMobileNav();navigateTo('#/transport')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg><span data-i18n="transportNav" data-strip-emoji="1">خارطة النقل</span></button>
-        <button type="button" class="nav-link" data-nav="apps" onclick="closeMobileNav();navigateTo('#/apps')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg><span data-i18n="appsNav" data-strip-emoji="1">تطبيقات المدينة</span></button>
         <button type="button" class="nav-link" data-nav="map" onclick="closeMobileNav();navigateTo('#/map')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="mapNav" data-strip-emoji="1">الخريطة</span></button>
         <button type="button" class="nav-link" data-nav="visitor-places" onclick="closeMobileNav();navigateTo('#/visitor-places')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg><span data-i18n="visitorPlacesNav" data-strip-emoji="1">مواقع أضافها الزوار</span></button>
         <button type="button" class="nav-link" data-nav="favorites" onclick="closeMobileNav();navigateTo('#/favorites')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span data-i18n="favoritesNav" data-strip-emoji="1">مفضلتي</span></button>
@@ -154,7 +153,7 @@
         <div class="footer-links">
           <a href="#/planner" data-i18n="plannerNav">🗓️ خطط رحلتك</a>
           <a href="#/transport" data-i18n="transportNav">🚌 خارطة النقل</a>
-          <a href="#/apps" data-i18n="appsNav">📱 تطبيقات المدينة</a>
+          <a href="#/imams">🕌 أئمة الحرم النبوي</a>
           <a href="#/search" data-i18n="footerExploreAll">🔎 استكشف جميع الأماكن</a>
           <a href="#/health" data-i18n="footerHealth">🏥 الصحة والعناية الطبية</a>
           <a href="#/favorites" data-i18n="footerFavorites">❤️ مواقعي المفضلة</a>
@@ -163,6 +162,39 @@
           <a href="/support.html">🛟 الدعم الفني</a>
         </div>
         <div class="footer-meta" data-i18n="footerMeta">المدينة المنورة، المملكة العربية السعودية · دليل عام مفتوح للجميع دون تسجيل دخول</div>
+      </div>
+    </div>
+    <div class="container footer-sources" aria-label="مصادر البيانات">
+      <div class="footer-sources-title">مصادر البيانات والجهات الرسمية والمفتوحة</div>
+      <div class="footer-sources-list">
+        <a class="footer-source-pill" href="https://prh.gov.sa/" target="_blank" rel="noopener noreferrer" title="رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3c-3 2-5 4.8-5 8v9h10v-9c0-3.2-2-6-5-8Z"/><path d="M4 20h16M12 2v1"/></svg>
+          <span>رئاسة الشؤون الدينية</span>
+        </a>
+        <a class="footer-source-pill" href="https://maps.alharamain.gov.sa/navQ/default-kiosk/2" target="_blank" rel="noopener noreferrer" title="الهيئة العامة للعناية بشؤون المسجد الحرام والمسجد النبوي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>
+          <span>الهيئة العامة للعناية بالحرمين</span>
+        </a>
+        <a class="footer-source-pill" href="https://visitmadinahsa.com/" target="_blank" rel="noopener noreferrer" title="زوروا المدينة — Visit Madinah">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.2 1 5.8L12 15.4 6.8 18.2l1-5.8L3.5 8.2l5.9-.9L12 2Z"/></svg>
+          <span>زوروا المدينة</span>
+        </a>
+        <a class="footer-source-pill" href="https://madinahbus.mda.gov.sa/" target="_blank" rel="noopener noreferrer" title="حافلات المدينة — هيئة تطوير منطقة المدينة المنورة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/></svg>
+          <span>حافلات المدينة</span>
+        </a>
+        <a class="footer-source-pill" href="https://sar.hhr.sa/" target="_blank" rel="noopener noreferrer" title="الخطوط الحديدية السعودية — قطار الحرمين">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 19l2-3h8l2 3"/><rect x="6" y="4" width="12" height="12" rx="3"/><path d="M6 10h12"/></svg>
+          <span>قطار الحرمين (SAR)</span>
+        </a>
+        <a class="footer-source-pill" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" title="OpenStreetMap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5 8 12 8 12s8-7 8-12a8 8 0 0 0-8-8Z"/></svg>
+          <span>OpenStreetMap</span>
+        </a>
+        <a class="footer-source-pill" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" title="Open-Meteo Weather">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17.5 19H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 9.5a4.5 4.5 0 0 1 .5 9.5Z"/></svg>
+          <span>Open-Meteo</span>
+        </a>
       </div>
     </div>
     <div class="container footer-bottom">
@@ -201,9 +233,9 @@
       </span>
       <span class="ios-tab-lbl" data-i18n="favoritesNav" data-strip-emoji="1">مفضلتي</span>
     </button>
-    <button type="button" class="ios-tab" data-tab="apps" onclick="handleTabNav('#/apps')">
-      <span class="ios-tab-ico"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></span>
-      <span class="ios-tab-lbl" data-i18n="appsNav" data-strip-emoji="1">تطبيقات</span>
+    <button type="button" class="ios-tab" data-tab="imams" onclick="handleTabNav('#/imams')">
+      <span class="ios-tab-ico"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3 2-5 4.8-5 8v9h10v-9c0-3.2-2-6-5-8Z"/><path d="M4 20h16"/></svg></span>
+      <span class="ios-tab-lbl">الأئمة 3D</span>
     </button>
   </nav>
 

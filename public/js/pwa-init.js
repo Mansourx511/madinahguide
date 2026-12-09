@@ -19,7 +19,8 @@ async function renderRoute() {
   } else if (hash === '#/imams' || hash.startsWith('#/imams?')) {
     if (window.MG_IMAMS) window.MG_IMAMS.renderImamsPage();
   } else if (hash === '#/apps' || hash.startsWith('#/apps?')) {
-    renderMadinahAppsPage();
+    navigateTo('#/');
+    return;
   } else if (hash === '#/about' || hash.startsWith('#/about?')) {
     renderAboutPage();
   } else if (hash === '#/health' || hash.startsWith('#/health?')) {
@@ -481,8 +482,8 @@ function updateIosTabBarState() {
     tab = 'planner';
   } else if (hash.startsWith('#/favorites')) {
     tab = 'favorites';
-  } else if (hash.startsWith('#/apps')) {
-    tab = 'apps';
+  } else if (hash.startsWith('#/imams')) {
+    tab = 'imams';
   } else if (hash.startsWith('#/transport')) {
     tab = 'map';
   } else {

@@ -2061,3 +2061,44 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
 .editorial-mini-thumb {
   background: linear-gradient(135deg, #efe8d8 0%, #e4dac2 100%);
 }
+.footer-sources {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 16px 0 12px;
+  margin-top: 8px;
+}
+.footer-sources-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold-bright, #fde68a);
+  margin-bottom: 10px;
+}
+.footer-sources-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.footer-source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e5f5ee;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.footer-source-pill:hover {
+  background: rgba(201, 162, 39, 0.22);
+  border-color: rgba(253, 230, 138, 0.55);
+  color: #fde68a;
+}
+.footer-source-pill svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #fde68a;
+}
