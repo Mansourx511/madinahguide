@@ -289,8 +289,6 @@ async function renderHome(isBackgroundRefresh = false) {
 
       ${window.MG_PLANNER ? window.MG_PLANNER.renderMadinahEssentialsBar() : ''}
 
-      <section id="homeImamsSection" style="margin:22px 0"></section>
-
       ${renderHomeSection(`🔥 ${t('mostVisited')}`, mostVisited, '#/search?sort=most_visited', 'places-grid-3', 'mostVisitedSection')}
 
       <section id="homeEventsSection" style="margin:26px 0"></section>
@@ -365,8 +363,8 @@ async function renderHome(isBackgroundRefresh = false) {
     </div>
   `;
 
-  if (window.MG_IMAMS && typeof window.MG_IMAMS.renderImamsWidget === 'function') {
-    window.MG_IMAMS.renderImamsWidget('homeImamsSection', { compact: true });
+  if (window.MG_IMAMS && typeof window.MG_IMAMS.mountUnifiedPrayerImamsBar === 'function') {
+    window.MG_IMAMS.mountUnifiedPrayerImamsBar('madinahPrayerImamsWrap');
   }
   if (typeof renderHomeFestivalsStrip === 'function') {
     renderHomeFestivalsStrip('homeEventsSection');

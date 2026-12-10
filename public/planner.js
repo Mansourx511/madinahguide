@@ -96,13 +96,18 @@
     const escFn = global.esc || (v => String(v || ''));
     return `
       <section class="madinah-essentials-bar">
-        <div class="essentials-prayer-wrap">
-          <div class="essentials-title">🕌 ${escFn(isAr ? 'مواقيت الصلاة في المدينة المنورة' : 'Madinah Prayer Times')}</div>
-          <div class="prayer-pills">
+        <div class="essentials-prayer-wrap is-unified" id="madinahPrayerImamsWrap">
+          <div class="essentials-prayer-head">
+            <div class="essentials-title">🕌 ${escFn(isAr ? 'مواقيت الصلاة وأئمة ومؤذنو المسجد النبوي الشريف' : 'Madinah Prayer Times & Prophet’s Mosque Imams')}</div>
+            <a class="essentials-more-link" href="#/imams">${escFn(isAr ? 'الأئمة والخريطة 3D ←' : 'Imams & 3D Map →')}</a>
+          </div>
+          <div class="prayer-pills is-unified">
             ${times.map(p => `
               <div class="prayer-pill ${p.key === nextKey ? 'is-next' : ''}">
-                <span class="prayer-name">${escFn(isAr ? p.ar : p.en)}</span>
-                <span class="prayer-time">${escFn(p.time)}</span>
+                <div class="prayer-pill-top">
+                  <span class="prayer-name">${escFn(isAr ? p.ar : p.en)}</span>
+                  <span class="prayer-time">${escFn(p.time)}</span>
+                </div>
               </div>
             `).join('')}
           </div>
@@ -833,6 +838,7 @@
   }
 
   global.MG_PLANNER = {
+    computeMadinahPrayerTimes,
     renderPlannerPage,
     renderMadinahEssentialsBar,
     loadMadinahWeather,

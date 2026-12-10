@@ -2,10 +2,10 @@
   "ok": true,
   "source": "visitmadinahsa.com",
   "source_url": "https://visitmadinahsa.com/ar/events",
-  "synced_at": "2026-12-09T06:50:01.300Z",
+  "synced_at": "2026-12-10T11:43:50.114Z",
   "count": 61,
-  "ongoing_count": 4,
-  "upcoming_count": 57,
+  "ongoing_count": 5,
+  "upcoming_count": 56,
   "events": [
     {
       "id": 10039,
@@ -15,6 +15,7 @@
       "title": "شتاء فن فاكت في مركز المدينة للفنون",
       "title_en": "Fun Fact Winter at Madinah Arts Center 2026–2027",
       "poster_url": "/images/events/fun-fact-madinah-arts-winter-2026-27.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/d4c1836e-3306-415e-b032-299f905f8c8b/fun-fact-arts-pottery.jpg",
       "description": "تلوين وزراعة في الفخار وورش حرفية وتصوير فوري في مركز المدينة للفنون.\nالوجهة: مركز المدينة للفنون، حديقة الملك فهد، المدينة المنورة",
       "description_en": "Pottery painting, planting, craft workshops and instant photo prints at Madinah Arts Center.",
       "starts_at": "2026-11-02T00:00:00+03:00",
@@ -31,8 +32,7 @@
       "festival_phase": "started",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/d4c1836e-3306-415e-b032-299f905f8c8b/fun-fact-arts-pottery.jpg"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10004,
@@ -42,6 +42,7 @@
       "title": "سوق الجمعة",
       "title_en": "Friday Market",
       "poster_url": "/images/events/friday-market.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/a8be8c32-130c-5f7f-8c2b-4ebff51ddfcc/season-p05-1.webp",
       "description": "اجعلوا لجولتكم يوم الجمعة نكهة محلية. سوق شعبي يجمع المنتجات المحلية والأكلات الشعبية والحرفيين في مكان واحد.",
       "description_en": "Give your Friday outing a local flavour. A popular market that brings local products, traditional food, and craftspeople together in one place.",
       "starts_at": "2026-11-27T00:00:00+03:00",
@@ -58,8 +59,7 @@
       "festival_phase": "started",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/a8be8c32-130c-5f7f-8c2b-4ebff51ddfcc/season-p05-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10041,
@@ -69,6 +69,7 @@
       "title": "شتاء فن فاكت في حديقة خزامى",
       "title_en": "Fun Fact Winter at Khuzama Park",
       "poster_url": "/images/events/fun-fact-khuzama-winter-2026-27.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/b074bfcd-9b2c-4920-8065-eaa817383c20/fun-fact-khuzama-dig.jpg",
       "description": "ليالٍ عائلية في حديقة خزامى تجمع صيد الأسماك وتجربة التنقيب وتلوين الفخار.\nالوجهة: حديقة خزامى، الفرع الرئيسي لفن فاكت، المدينة المنورة",
       "description_en": "Family evenings at Khuzama Park with fishing, a simulated archaeological dig and pottery painting.",
       "starts_at": "2026-12-01T00:00:00+03:00",
@@ -85,8 +86,7 @@
       "festival_phase": "started",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/b074bfcd-9b2c-4920-8065-eaa817383c20/fun-fact-khuzama-dig.jpg"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10015,
@@ -96,6 +96,7 @@
       "title": "شروق الجبل",
       "title_en": "Sunrise on the Mountain",
       "poster_url": "/images/events/sunrise-on-the-mountain.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/11c2b3db-ee1a-55cb-80fb-d0578c585047/season-p12-4.webp",
       "description": "ابدأوا يومكم بمشهد الشروق من جبل عير. صعود قبل الفجر برفقة مرشدين، يختتم بإفطار وإطلالة على المدينة من أعلى.",
       "description_en": "Start your day with sunrise from Jabal Ayr. A climb before dawn with guides, ending with breakfast and a view of the city from above.",
       "starts_at": "2026-12-05T00:00:00+03:00",
@@ -112,8 +113,7 @@
       "festival_phase": "started",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/11c2b3db-ee1a-55cb-80fb-d0578c585047/season-p12-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10006,
@@ -123,12 +123,13 @@
       "title": "أسبوع الثقافة المدينية",
       "title_en": "Madinah Culture Week",
       "poster_url": "/images/events/madinah-culture-week.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/ba07cc3b-5d2e-5055-8842-78c96ebbb4ed/season-p04-1.webp",
       "description": "عيشوا ثقافة المدينة من خلال فنونها وأصواتها. أسبوع يجمع الأدب والموسيقى والعروض التفاعلية في احتفاء بالهوية المدينية.",
       "description_en": "Live the culture of Al Madinah through its arts and voices. A week that brings together literature, music, and interactive performances in a celebration of Madinah identity.",
       "starts_at": "2026-12-10T00:00:00+03:00",
       "ends_at": "2026-12-17T23:59:59+03:00",
       "date_label_ar": "10 – 17 ديسمبر",
-      "date_label_en": "Coming soon",
+      "date_label_en": "Happening now",
       "has_start_time": false,
       "has_end_time": false,
       "location_name": "الحي",
@@ -136,11 +137,10 @@
       "tickets_url": "https://hayy.sa/ar/destinations/%D8%AD%D9%8A-%D8%A7%D9%84%D9%85%D8%BA%D9%8A%D8%B3%D9%84%D8%A9-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7%D8%AB%D9%8A/",
       "contact_info": "",
       "status": "published",
-      "festival_phase": "soon",
+      "festival_phase": "started",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/ba07cc3b-5d2e-5055-8842-78c96ebbb4ed/season-p04-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10016,
@@ -150,6 +150,7 @@
       "title": "رحلة جبل عير «أفلا يتفكرون» — للفتيات",
       "title_en": "Jabal Ayr Journey “Will They Not Reflect?” — for Girls",
       "poster_url": "/images/events/jabal-ayr-journey-will-they-not-reflect-for-girls.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/e0a5d4ae-abae-571a-8c16-1c8990e34e8c/season-p13-2.webp",
       "description": "امنحوا بناتكم فرصة للتعلم وسط الطبيعة. رحلة إلى جبل عير للفتيات من 10 إلى 15 سنة تجمع الاستكشاف والتأمل.",
       "description_en": "Give your daughters a chance to learn in nature. A journey to Jabal Ayr for girls aged 10 to 15 that combines exploration and reflection.",
       "starts_at": "2026-12-12T00:00:00+03:00",
@@ -166,8 +167,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/e0a5d4ae-abae-571a-8c16-1c8990e34e8c/season-p13-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10017,
@@ -177,6 +177,7 @@
       "title": "جبل عير البدايات",
       "title_en": "Jabal Ayr: Beginnings",
       "poster_url": "/images/events/jabal-ayr-beginnings.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/25912313-57d3-54df-8612-880f53817304/season-p13-4.webp",
       "description": "خذي استراحة من أيام الدراسة إلى طبيعة جبل عير. رحلة لطالبات الجامعة تجمع الاستكشاف والتأمل في إطلالات الجبل.",
       "description_en": "Take a break from study days in the nature of Jabal Ayr. A journey for university students that combines exploration and reflection on the mountain views.",
       "starts_at": "2026-12-26T00:00:00+03:00",
@@ -193,8 +194,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/25912313-57d3-54df-8612-880f53817304/season-p13-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10029,
@@ -204,6 +204,7 @@
       "title": "باكثون جبل عير",
       "title_en": "Jabal Ayr Bikeathon",
       "poster_url": "/images/events/jabal-ayr-bikeathon.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/780d4d63-c0e5-5538-8760-887effb71bfb/season-p23-2.webp",
       "description": "خوضوا تحدي الدراجات على مسارات جبل عير. سباق يجمع حماس المنافسة وطبيعة الجبل بإطلالات واسعة على المدينة.",
       "description_en": "Take on the cycling challenge on the paths of Jabal Ayr. A race that combines the energy of competition with the mountain's nature and wide views of the city.",
       "starts_at": "2027-01-09T00:00:00+03:00",
@@ -220,8 +221,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/780d4d63-c0e5-5538-8760-887effb71bfb/season-p23-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10033,
@@ -231,6 +231,7 @@
       "title": "ماراثون الحي",
       "title_en": "Al Hayy Marathon",
       "poster_url": "/images/events/al-hayy-marathon.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/853c039f-8e9d-5cd9-8571-451973f32080/season-p23-1.webp",
       "description": "انطلقوا من قلب الحي نحو خط النهاية. سباق يجمع العائلات والشباب والزوار، ويختتم بإطلالة جبلية.",
       "description_en": "Set off from the heart of Al Hayy toward the finish line. A race for families, young people, and visitors, ending with a mountain view.",
       "starts_at": "2027-01-12T00:00:00+03:00",
@@ -247,8 +248,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/853c039f-8e9d-5cd9-8571-451973f32080/season-p23-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10032,
@@ -258,6 +258,7 @@
       "title": "استرخاء في الطبيعة",
       "title_en": "Rest in Nature",
       "poster_url": "/images/events/rest-in-nature.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/90f35560-641f-5c96-8bea-14dfd747b98e/season-p23-4.webp",
       "description": "امنحوا يومكم لحظات من الهدوء على جبل عير. تجربة في الهواء الطلق للاستمتاع بأجواء الطبيعة والاسترخاء بعيدًا عن صخب اليوم.",
       "description_en": "Give your day quiet moments on Jabal Ayr. An outdoor experience for enjoying nature and resting away from the noise of the day.",
       "starts_at": "2027-01-16T00:00:00+03:00",
@@ -274,8 +275,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/90f35560-641f-5c96-8bea-14dfd747b98e/season-p23-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10030,
@@ -285,6 +285,7 @@
       "title": "المشي في فيافيرتا",
       "title_en": "Walking at Via Ferrata",
       "poster_url": "/images/events/walking-at-via-ferrata.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/ad3d23b6-07b0-58cf-8ddb-5474dae23a58/season-p24-4.webp",
       "description": "انطلقوا للمشي بين المسارات الجبلية. تجربة تجمع الحركة والاستكشاف في أجواء الطبيعة، للاستمتاع بالمشهد وخوض مغامرة مختلفة.",
       "description_en": "Set off walking among the mountain paths. An experience that combines movement and exploration in nature, to enjoy the view and a different adventure.",
       "starts_at": "2027-01-16T00:00:00+03:00",
@@ -301,8 +302,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/ad3d23b6-07b0-58cf-8ddb-5474dae23a58/season-p24-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10034,
@@ -312,6 +312,7 @@
       "title": "الدراجات في فيافيرتا",
       "title_en": "Cycling at Via Ferrata",
       "poster_url": "/images/events/cycling-at-via-ferrata.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/861fb3de-27f9-5f82-8ec4-f6a64a5146e3/season-p24-4.webp",
       "description": "اكتشفوا متعة الانطلاق على الدراجات. جولة تجمع النشاط والاستكشاف وسط الطبيعة.",
       "description_en": "Discover the pleasure of setting off on a bicycle. A ride that combines activity and exploration in nature.",
       "starts_at": "2027-01-16T00:00:00+03:00",
@@ -328,8 +329,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/861fb3de-27f9-5f82-8ec4-f6a64a5146e3/season-p24-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10035,
@@ -339,6 +339,7 @@
       "title": "تسلق الصخور في فيافيرتا",
       "title_en": "Rock Climbing at Via Ferrata",
       "poster_url": "/images/events/rock-climbing-at-via-ferrata.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/53169440-fdda-5714-81f3-bcf8f00f11d8/season-p24-4.webp",
       "description": "اختبروا مهاراتكم في تسلق الصخور. تجربة للمغامرة والتحدي بين التكوينات الصخرية.",
       "description_en": "Test your skill at rock climbing. An adventure and a challenge among the rock formations.",
       "starts_at": "2027-01-16T00:00:00+03:00",
@@ -355,8 +356,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/53169440-fdda-5714-81f3-bcf8f00f11d8/season-p24-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10031,
@@ -366,6 +366,7 @@
       "title": "النزول بالحبال في فيافيرتا",
       "title_en": "Abseiling at Via Ferrata",
       "poster_url": "/images/events/abseiling-at-via-ferrata.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/47c808f9-c6be-59aa-891b-6ebe14215c6a/season-p24-4.webp",
       "description": "عيشوا تجربة النزول بالحبال. مغامرة تجمع التركيز والتحدي ومتعة الاستكشاف.",
       "description_en": "Try abseiling. An adventure that combines concentration, challenge, and the pleasure of exploration.",
       "starts_at": "2027-01-16T00:00:00+03:00",
@@ -382,8 +383,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/47c808f9-c6be-59aa-891b-6ebe14215c6a/season-p24-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10018,
@@ -393,6 +393,7 @@
       "title": "شعبنة للفتيات",
       "title_en": "A Sha'ban Gathering for Girls",
       "poster_url": "/images/events/a-sha-ban-gathering-for-girls.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/c086e5e4-db76-5e85-86a5-9e75d1610413/season-p14-1.webp",
       "description": "استقبلن أجواء شعبان بلقاء في الطبيعة. برنامج للفتيات يجمع الأنشطة المتنوعة والتجارب التربوية والروحية.",
       "description_en": "Welcome the days of Sha'ban with a meeting in nature. A programme for girls that combines varied activities with educational and spiritual experiences.",
       "starts_at": "2027-01-22T00:00:00+03:00",
@@ -409,8 +410,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/c086e5e4-db76-5e85-86a5-9e75d1610413/season-p14-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10036,
@@ -420,6 +420,7 @@
       "title": "مخيم تعرّف الخليجي",
       "title_en": "The Gulf Taaruf Camp",
       "poster_url": "/images/events/the-gulf-taaruf-camp.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/7c000717-c760-5f79-8107-af9ef6f10a09/season-p24-2.webp",
       "description": "تجارب جديدة تنمي مهارات الفتيات وتفتح لهن باب التعلم. مخيم للفتيات من 9 إلى 14 سنة يجمع الرياضة والتعلم والأنشطة العملية.",
       "description_en": "New experiences that build girls' skills and open a door to learning. A camp for girls aged 9 to 14 that combines sport, learning, and practical activities.",
       "starts_at": "2027-01-27T00:00:00+03:00",
@@ -436,8 +437,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/7c000717-c760-5f79-8107-af9ef6f10a09/season-p24-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10047,
@@ -447,6 +447,7 @@
       "title": "فعالية لتعارفوا",
       "title_en": "An Event So That You May Know One Another",
       "poster_url": "/images/events/an-event-so-that-you-may-know-one-another.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/5a214e01-5e41-51be-831f-0e0ec118f003/season-p17-1.webp",
       "description": "يوم في المزرعة يفتح بابًا لصداقات جديدة. أنشطة ترفيهية وتوعوية للفتيات من 10 إلى 15 سنة تشجع التعارف والتواصل.",
       "description_en": "A day on the farm that opens a door to new friendships. Entertainment and awareness activities for girls aged 10 to 15 that encourage meeting and conversation.",
       "starts_at": "2027-01-29T00:00:00+03:00",
@@ -463,8 +464,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/5a214e01-5e41-51be-831f-0e0ec118f003/season-p17-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10037,
@@ -474,6 +474,7 @@
       "title": "فعاليات رياضية ودينية وتربوية",
       "title_en": "Sporting, Religious, and Educational Events",
       "poster_url": "/images/events/sporting-religious-and-educational-events.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/1ac30c03-bac0-5c3f-807f-de5c24d85086/season-p24-3.webp",
       "description": "برنامج متكامل يضم أنشطة رياضية، وفعاليات دينية وتربوية لتعزيز الصحة البدنية والروحية، لجميع الفئات.",
       "description_en": "A full programme of sporting activities and religious and educational events, to strengthen physical and spiritual health, for every age.",
       "starts_at": "2027-02-09T00:00:00+03:00",
@@ -490,8 +491,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/1ac30c03-bac0-5c3f-807f-de5c24d85086/season-p24-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10048,
@@ -501,6 +501,7 @@
       "title": "بازار الحي",
       "title_en": "Al Hayy Bazaar",
       "poster_url": "/images/events/al-hayy-bazaar.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/08cc3bb2-0082-538b-8ed6-15bb7fa16796/season-p16-1.webp",
       "description": "ابحثوا عن قطعة محلية أو نكهة شعبية في بازار الحي. جولة تسوق تجمع الحرف اليدوية والمنتجات المحلية والمأكولات في أجواء تراثية.",
       "description_en": "Look for a local piece or a traditional flavour at Al Hayy Bazaar. A shopping walk that brings handmade crafts, local products, and food together in a heritage setting.",
       "starts_at": "2027-02-13T00:00:00+03:00",
@@ -517,8 +518,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/08cc3bb2-0082-538b-8ed6-15bb7fa16796/season-p16-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10025,
@@ -528,6 +528,7 @@
       "title": "مهرجان التمر والقهوة",
       "title_en": "Dates and Coffee Festival",
       "poster_url": "/images/events/dates-and-coffee-festival.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/691a264f-9a75-5a4f-8fbf-42ccf6a388b5/season-p10-2.webp",
       "description": "تذوقوا تمور المدينة على رائحة القهوة المحمصة. تحميص مباشر ومسابقات ومنتجات مزارعين محليين في مهرجان التمر والقهوة.",
       "description_en": "Taste the dates of Al Madinah with the scent of freshly roasted coffee. Live roasting, competitions, and local farmers' products at the Dates and Coffee Festival.",
       "starts_at": "2027-02-20T00:00:00+03:00",
@@ -544,8 +545,7 @@
       "festival_phase": "soon",
       "pillar": "culinary",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/691a264f-9a75-5a4f-8fbf-42ccf6a388b5/season-p10-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10038,
@@ -555,6 +555,7 @@
       "title": "مسارات عير",
       "title_en": "Ayr Trails",
       "poster_url": "/images/events/ayr-trails.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/90a1d932-8228-5c26-8577-4c73c5c3653d/season-p23-3.webp",
       "description": "اختاروا مساركم وابدأوا تحدي المشي على جبل عير. ثلاثة مسارات متفاوتة الصعوبة بإطلالات للتصوير وشارة إتمام لكل مشارك.",
       "description_en": "Choose your path and start the walking challenge on Jabal Ayr. Three trails of different difficulty, with views for photography and a completion badge for every participant.",
       "starts_at": "2027-03-06T00:00:00+03:00",
@@ -571,8 +572,7 @@
       "festival_phase": "soon",
       "pillar": "sports",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/90a1d932-8228-5c26-8577-4c73c5c3653d/season-p23-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10023,
@@ -582,6 +582,7 @@
       "title": "أثر",
       "title_en": "Athar",
       "poster_url": "/images/events/athar.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/6e226489-5451-5029-82f7-fd360d478c45/season-p14-2.webp",
       "description": "تعرفوا على النخلة ودورها في بيئتنا. تجربة معرفية تستكشف علاقتها بالشتاء والاستدامة وحماية البيئة.",
       "description_en": "Learn about the palm and its role in our environment. A knowledge experience that explores its relationship to winter, sustainability, and protecting the environment.",
       "starts_at": "",
@@ -598,8 +599,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/6e226489-5451-5029-82f7-fd360d478c45/season-p14-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10022,
@@ -609,6 +609,7 @@
       "title": "الأم وبنتها — بستان المستظل",
       "title_en": "Mother and Daughter — Bustan Al-Mustadhal",
       "poster_url": "/images/events/mother-and-daughter-bustan-al-mustadhal.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/4cbba59e-6bcc-546c-80e2-bc5d11e0ce2d/season-p13-3.webp",
       "description": "شاركي ابنتك يومًا تقضيان فيه وقتًا أقرب. لقاء في بستان المستظل يجمع التواصل والاسترخاء وسط أجواء البستان.",
       "description_en": "Share a day with your daughter in which you spend closer time together. A meeting at Bustan Al-Mustadhal that combines conversation and rest in the orchard.",
       "starts_at": "",
@@ -625,8 +626,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/4cbba59e-6bcc-546c-80e2-bc5d11e0ce2d/season-p13-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10028,
@@ -636,6 +636,7 @@
       "title": "المائدة النبوية",
       "title_en": "The Prophetic Table",
       "poster_url": "/images/events/the-prophetic-table.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/31f03bc7-7e35-5707-8267-7dc8d18a9d8e/season-p10-5.webp",
       "description": "تعرفوا على أطعمة ارتبطت بالسيرة النبوية. تجربة تجمع التذوق وحكاية الطعام، وتضيف إلى زيارتكم معرفة بنكهات المائدة.",
       "description_en": "Learn about foods linked to the Prophet's life. An experience that combines tasting and the story of food, and adds knowledge of the table's flavours to your visit.",
       "starts_at": "",
@@ -652,8 +653,7 @@
       "festival_phase": "soon",
       "pillar": "culinary",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/31f03bc7-7e35-5707-8267-7dc8d18a9d8e/season-p10-5.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10050,
@@ -663,6 +663,7 @@
       "title": "براعم الحي",
       "title_en": "Buds of Al Hayy",
       "poster_url": "/images/events/buds-of-al-hayy.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/d04dfc7d-aed9-5805-803c-efd94bf60369/season-p16-2.webp",
       "description": "دعوا أطفالكم يقتربون من تراث المدينة باللعب. رسم على الفخار وحكايات وألعاب شعبية تمنحهم مساحة للتعلم والتجربة.",
       "description_en": "Let your children come closer to the heritage of Al Madinah through play. Painting on pottery, stories, and folk games that give them room to learn and try.",
       "starts_at": "",
@@ -679,8 +680,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/d04dfc7d-aed9-5805-803c-efd94bf60369/season-p16-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10026,
@@ -690,6 +690,7 @@
       "title": "بركة",
       "title_en": "Baraka",
       "poster_url": "/images/events/baraka.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/a21a9a60-48d2-5a9a-85e5-014493e27ed1/season-p10-4.webp",
       "description": "اقتربوا من حكاية التمر على المائدة الرمضانية. تجربة تعرفكم بمكانته في الثقافة الإسلامية وحضوره في عادات شهر رمضان.",
       "description_en": "Come closer to the story of dates on the Ramadan table. An experience that introduces their place in Islamic culture and their presence in the customs of Ramadan.",
       "starts_at": "",
@@ -706,8 +707,7 @@
       "festival_phase": "soon",
       "pillar": "culinary",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/a21a9a60-48d2-5a9a-85e5-014493e27ed1/season-p10-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10052,
@@ -717,6 +717,7 @@
       "title": "بيت الرعب",
       "title_en": "The House of Horror",
       "poster_url": "/images/events/the-house-of-horror.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/90f14679-35f8-50a1-8b8b-a9a6a6a66ac1/season-p16-4.webp",
       "description": "اختبروا جرأتكم في بيت الرعب. تجربة ترفيهية تعيشون فيها أجواء الإثارة والتشويق بصحبة محبي التحدي.",
       "description_en": "Test your courage in the House of Horror. An entertainment experience of suspense and thrill, in the company of people who like a challenge.",
       "starts_at": "",
@@ -733,8 +734,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/90f14679-35f8-50a1-8b8b-a9a6a6a66ac1/season-p16-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10011,
@@ -744,6 +744,7 @@
       "title": "تشكيل",
       "title_en": "Tashkeel",
       "poster_url": "/images/events/tashkeel.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/987ad2ba-b8ce-5b5c-8389-1ae16cee89c8/season-p05-4.webp",
       "description": "شاهدوا النخلة كما يراها الفنانون. برنامج في الرسم والتصميم والفنون البصرية يستلهم جذورها ونقوشها ورموزها.",
       "description_en": "See the palm as artists see it. A programme in drawing, design, and visual arts inspired by its roots, patterns, and symbols.",
       "starts_at": "",
@@ -760,8 +761,7 @@
       "festival_phase": "soon",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/987ad2ba-b8ce-5b5c-8389-1ae16cee89c8/season-p05-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10005,
@@ -771,6 +771,7 @@
       "title": "حكّايا الحي",
       "title_en": "Storytellers of Al Hayy",
       "poster_url": "/images/events/storytellers-of-al-hayy.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/e8cb21c2-f6f0-567c-8507-8d68671bf965/season-p04-3.webp",
       "description": "امنحوا مساءكم حكاية من المدينة القديمة. جلسة في ساحة الحي تستعيد سير أهل المدينة وأمثالهم الشعبية.",
       "description_en": "Give your evening a story from the old city. A gathering in the square of Al Hayy that brings back the lives of the people of Al Madinah and their folk sayings.",
       "starts_at": "",
@@ -787,8 +788,7 @@
       "festival_phase": "soon",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/e8cb21c2-f6f0-567c-8507-8d68671bf965/season-p04-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10040,
@@ -798,6 +798,7 @@
       "title": "حوش البزورة",
       "title_en": "The Children's Yard",
       "poster_url": "/images/events/the-children-s-yard.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/cb63d457-7e05-5d45-87aa-f2830fd6ef25/season-p17-4.webp",
       "description": "اجعلوا للصغار نصيبًا من متعة الجولة. حوش يجمع ألعاب الأطفال ومنتجاتهم وخيارات الترفيه والتعلم المبكر.",
       "description_en": "Give the little ones their share of the outing. A yard that brings children's toys, their products, and choices for play and early learning together.",
       "starts_at": "",
@@ -814,8 +815,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/cb63d457-7e05-5d45-87aa-f2830fd6ef25/season-p17-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10001,
@@ -825,6 +825,7 @@
       "title": "حوش التراث",
       "title_en": "The Heritage Yard",
       "poster_url": "/images/events/the-heritage-yard.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/11e24779-d051-5d95-8759-5e70672f8eca/season-p08-5.webp",
       "description": "تعرفوا على تراث المدينة وحضوره في ضيافتها وعمرانها. حوش يجمع الجهات الثقافية والتراثية مع قطاعات التطوير والضيافة.",
       "description_en": "Learn about the heritage of Al Madinah and its presence in hospitality and architecture. A yard that brings cultural and heritage organisations together with development and hospitality.",
       "starts_at": "",
@@ -841,8 +842,7 @@
       "festival_phase": "soon",
       "pillar": "history",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/11e24779-d051-5d95-8759-5e70672f8eca/season-p08-5.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10003,
@@ -852,6 +852,7 @@
       "title": "حوش الثقافة",
       "title_en": "The Culture Yard",
       "poster_url": "/images/events/the-culture-yard.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/934162fe-8b82-50ec-8349-da9ab9b1caa1/season-p06-3.webp",
       "description": "امنحوا فضولكم جولة في حوش الثقافة. تعرفوا على إصدارات دور النشر والمكتبات وخدمات الجهات التعليمية.",
       "description_en": "Give your curiosity a tour of the Culture Yard. Learn about publishers' titles, bookshops, and the services of educational organisations.",
       "starts_at": "",
@@ -868,8 +869,7 @@
       "festival_phase": "soon",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/934162fe-8b82-50ec-8349-da9ab9b1caa1/season-p06-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10007,
@@ -879,6 +879,7 @@
       "title": "حوش الحرفيين",
       "title_en": "The Craftspeople's Yard",
       "poster_url": "/images/events/the-craftspeople-s-yard.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/a635c14b-a03e-5974-85e4-ad300966849a/season-p06-2.webp",
       "description": "اقتربوا من عالم الحرف والصناعات اليدوية. حوش للتعرف على منتجات الحرفيين وبرامج دعم مشاريعهم الصغيرة.",
       "description_en": "Come closer to the world of crafts and handmade work. A yard for meeting craftspeople's products and programmes that support their small projects.",
       "starts_at": "",
@@ -895,8 +896,7 @@
       "festival_phase": "soon",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/a635c14b-a03e-5974-85e4-ad300966849a/season-p06-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10043,
@@ -906,6 +906,7 @@
       "title": "حوش الرفق",
       "title_en": "The Kindness Yard",
       "poster_url": "/images/events/the-kindness-yard.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/fa622f31-9885-591d-8889-7b253b2def69/season-p18-2.webp",
       "description": "تعرفوا على خيارات العناية بحيواناتكم الأليفة. حوش يجمع المتاجر والأغذية المتخصصة والعيادات البيطرية في مكان واحد.",
       "description_en": "Learn about ways to care for your pets. A yard that brings shops, specialised food, and veterinary clinics together in one place.",
       "starts_at": "",
@@ -922,8 +923,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/fa622f31-9885-591d-8889-7b253b2def69/season-p18-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10024,
@@ -933,6 +933,7 @@
       "title": "حوش الطباخين",
       "title_en": "The Cooks' Yard",
       "poster_url": "/images/events/the-cooks-yard.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/f01b94de-26ed-521f-8da5-6c58c7e22a5a/season-p10-1.webp",
       "description": "خذوا جولة بين خيارات الطعام وما يلزم لإعداده. حوش يجمع الأغذية والمشروبات وأدوات المطبخ وخدمات توصيل الطعام.",
       "description_en": "Take a walk among food and what it takes to prepare it. A yard that brings food, drink, kitchen tools, and food-delivery services together.",
       "starts_at": "",
@@ -949,8 +950,7 @@
       "festival_phase": "soon",
       "pillar": "culinary",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/f01b94de-26ed-521f-8da5-6c58c7e22a5a/season-p10-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10010,
@@ -960,6 +960,7 @@
       "title": "حوش العطارين",
       "title_en": "The Perfumers' Yard",
       "poster_url": "/images/events/the-perfumers-yard.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/df171d59-2b2a-581f-8d38-b03ff8ba9ca2/season-p06-4.webp",
       "description": "اختاروا لرحلتكم تذكارًا من عالم العطور. جولة بين البخور والعطور والأعشاب الطبيعية ومنتجات العناية في حوش العطارين.",
       "description_en": "Choose a souvenir from the world of perfume for your journey. A walk among incense, perfumes, natural herbs, and care products in the Perfumers' Yard.",
       "starts_at": "",
@@ -976,8 +977,7 @@
       "festival_phase": "soon",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/df171d59-2b2a-581f-8d38-b03ff8ba9ca2/season-p06-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10027,
@@ -987,6 +987,7 @@
       "title": "حوش المزارعين",
       "title_en": "The Farmers' Yard",
       "poster_url": "/images/events/the-farmers-yard.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/2aeae48b-6150-57ba-87dc-dd13093a0487/season-p10-3.webp",
       "description": "اقتربوا من عالم الزراعة والمنتجات التي تصل إلى موائدكم. مساحة تجمع التمور والأغذية والجهات المتخصصة في الزراعة والري.",
       "description_en": "Come closer to farming and the products that reach your table. A space that brings dates, food, and organisations specialised in agriculture and irrigation together.",
       "starts_at": "",
@@ -1003,8 +1004,7 @@
       "festival_phase": "soon",
       "pillar": "culinary",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/2aeae48b-6150-57ba-87dc-dd13093a0487/season-p10-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10042,
@@ -1014,6 +1014,7 @@
       "title": "حوش المناخة",
       "title_en": "The Manakha Yard",
       "poster_url": "/images/events/the-manakha-yard.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/0e3d88f1-f35b-5235-89a3-90026cdcd7fb/season-p18-1.webp",
       "description": "تسوقوا وتعرفوا على خيارات الشراء في حوش المناخة. مساحة تجمع متاجر التجزئة والتجارة الإلكترونية مع خدمات الدفع والشحن.",
       "description_en": "Shop and learn about what you can buy in the Manakha Yard. A space that brings retail shops and online commerce together with payment and shipping services.",
       "starts_at": "",
@@ -1030,8 +1031,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/0e3d88f1-f35b-5235-89a3-90026cdcd7fb/season-p18-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10021,
@@ -1041,6 +1041,7 @@
       "title": "سماء المدينة",
       "title_en": "The Sky of Al Madinah",
       "poster_url": "/images/events/the-sky-of-al-madinah.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/bb09d52b-c992-5951-8ce1-da516f46c8d2/season-p12-3.webp",
       "description": "ارفعوا أنظاركم إلى سماء المدينة، واقتربوا من أسرارها. رصد للكواكب والمجرات بالتلسكوبات مع متخصصين وركن للتصوير الفلكي.",
       "description_en": "Lift your eyes to the sky of Al Madinah and come closer to its secrets. Observation of planets and galaxies through telescopes, with specialists and a corner for astrophotography.",
       "starts_at": "",
@@ -1057,8 +1058,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/bb09d52b-c992-5951-8ce1-da516f46c8d2/season-p12-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10051,
@@ -1068,6 +1068,7 @@
       "title": "سينما الحي",
       "title_en": "Al Hayy Cinema",
       "poster_url": "/images/events/al-hayy-cinema.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/e6a420a9-928b-5fa8-852e-8d7a3c43a562/season-p16-3.webp",
       "description": "شاهدوا فيلمكم تحت سماء المدينة. أفلام سعودية وعربية في الهواء الطلق، مع جلسات دافئة ووجبات خفيفة.",
       "description_en": "Watch your film under the sky of Al Madinah. Saudi and Arab films outdoors, with warm gatherings and light food.",
       "starts_at": "",
@@ -1084,8 +1085,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/e6a420a9-928b-5fa8-852e-8d7a3c43a562/season-p16-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10009,
@@ -1095,6 +1095,7 @@
       "title": "شارع الحي",
       "title_en": "Al Hayy Street",
       "poster_url": "/images/events/al-hayy-street.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/a9fd7e1e-8df6-5fba-89da-7f306f0d5799/season-p05-3.webp",
       "description": "خذوا جولة بين لغة المدينة وتراثها وفنونها. ثلاثة مسارات ثقافية في شارع الحي، يقدم كل منها جانبًا من هوية المكان.",
       "description_en": "Take a walk through the language, heritage, and arts of Al Madinah. Three cultural paths on Al Hayy Street, each presenting one side of the place's identity.",
       "starts_at": "",
@@ -1111,8 +1112,7 @@
       "festival_phase": "soon",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/a9fd7e1e-8df6-5fba-89da-7f306f0d5799/season-p05-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10059,
@@ -1122,6 +1122,7 @@
       "title": "شتويات العالية مول",
       "title_en": "Alia Mall Winters",
       "poster_url": "/images/events/alia-mall-winters.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/c753ebbf-4525-5e57-8100-84e288277dac/season-p21-2.webp",
       "description": "اجمعوا جولة التسوق ووقت العائلة في العالية مول. تجربة تعيشون فيها أجواء الموسم، وتختارون ما يناسب يومكم معًا.",
       "description_en": "Combine a shopping walk and family time at Alia Mall. An experience of the season, where you choose together what suits your day.",
       "starts_at": "",
@@ -1138,8 +1139,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/c753ebbf-4525-5e57-8100-84e288277dac/season-p21-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10014,
@@ -1149,6 +1149,7 @@
       "title": "شتويات المربد",
       "title_en": "Al-Merbad Winters",
       "poster_url": "/images/events/al-merbad-winters.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/aef2670d-b37d-52be-8eeb-9c3597d4e01d/season-p14-3.webp",
       "description": "خذوا استراحة شتوية وسط خضرة المربد. جولة في المزرعة ووقت هادئ في الهواء الطلق للاستمتاع بالطبيعة.",
       "description_en": "Take a winter break among the greenery of Al-Merbad. A walk on the farm and quiet time outdoors to enjoy nature.",
       "starts_at": "",
@@ -1165,8 +1166,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/aef2670d-b37d-52be-8eeb-9c3597d4e01d/season-p14-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10046,
@@ -1176,6 +1176,7 @@
       "title": "شتويات المطل",
       "title_en": "Al-Matal Winters",
       "poster_url": "/images/events/al-matal-winters.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/57bd5b51-4953-5de0-806e-ed4b9afaf968/season-p20-3.webp",
       "description": "خذوا من تحبون إلى إطلالة المطل في الشتاء. تجربة تجمع الأهل والأصدقاء للاستمتاع بالمشهد وأجواء الموسم.",
       "description_en": "Take the people you love to the view from Al-Matal in winter. An experience that brings family and friends together to enjoy the scene and the season.",
       "starts_at": "",
@@ -1192,8 +1193,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/57bd5b51-4953-5de0-806e-ed4b9afaf968/season-p20-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10013,
@@ -1203,6 +1203,7 @@
       "title": "شتويات سوشال فارم",
       "title_en": "Social Farm Winters",
       "poster_url": "/images/events/social-farm-winters.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/cd1d0948-fd9c-55f6-8482-9e951dfa5042/season-p14-4.webp",
       "description": "اجعلوا للقهوة والطعام موعدًا بين الجبال والنخيل. مطاعم ومقاهٍ وجلسات متنوعة في سوشال فارم تعيشون فيها الشتاء وسط الطبيعة.",
       "description_en": "Give coffee and food a place among the mountains and palms. Restaurants, cafés, and varied gatherings at Social Farm, where you spend the winter in nature.",
       "starts_at": "",
@@ -1219,8 +1220,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/cd1d0948-fd9c-55f6-8482-9e951dfa5042/season-p14-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10045,
@@ -1230,6 +1230,7 @@
       "title": "شتويات عالم ريو",
       "title_en": "Rio World Winters",
       "poster_url": "/images/events/rio-world-winters.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/f612f633-ea5d-5a57-8265-dfc0a5eebbf9/season-p20-4.webp",
       "description": "اقتربوا من عالم الحيوانات في جولة بعالم ريو. تعرفوا على أنواع نادرة ومتنوعة في زيارة تجمع المشاهدة والتعلم.",
       "description_en": "Come closer to the world of animals on a visit to Rio World. Meet rare and varied species on a visit that combines watching and learning.",
       "starts_at": "",
@@ -1246,8 +1247,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/f612f633-ea5d-5a57-8265-dfc0a5eebbf9/season-p20-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10044,
@@ -1257,6 +1257,7 @@
       "title": "شتويات مقصد قباء",
       "title_en": "Maqsid Quba Winters",
       "poster_url": "/images/events/maqsid-quba-winters.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/ebdd6b3b-5a45-584c-88b0-92b6f9039707/season-p20-2.webp",
       "description": "اجعلوا لجولتكم قرب مسجد قباء محطة للطعام والقهوة. مطاعم ومقاهٍ وجلسات في مقصد قباء للاستمتاع بأجواء الشتاء والتجول.",
       "description_en": "Give your walk near Quba Mosque a stop for food and coffee. Restaurants, cafés, and gatherings at Maqsid Quba, for the winter and for wandering.",
       "starts_at": "",
@@ -1273,8 +1274,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/ebdd6b3b-5a45-584c-88b0-92b6f9039707/season-p20-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10049,
@@ -1284,6 +1284,7 @@
       "title": "شتويات وسط المدينة",
       "title_en": "City Centre Winters",
       "poster_url": "/images/events/city-centre-winters.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/1e031f6b-771d-5c21-809e-876d4c809eda/season-p20-1.webp",
       "description": "أكملوا يومكم بجولة شتوية بجوار مسجد القبلتين. مطاعم ومقاهٍ في وسط المدينة، وتفاصيل معمارية تستلهم هوية المكان.",
       "description_en": "Complete your day with a winter walk beside the Qiblatayn Mosque. Restaurants and cafés in the city centre, and architectural details inspired by the identity of the place.",
       "starts_at": "",
@@ -1300,8 +1301,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/1e031f6b-771d-5c21-809e-876d4c809eda/season-p20-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10012,
@@ -1311,6 +1311,7 @@
       "title": "صوت",
       "title_en": "Sawt",
       "poster_url": "/images/events/sawt.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/57201779-5416-53e2-8563-3e4bcba6b3d1/season-p06-1.webp",
       "description": "أنصتوا لحكاية النخلة في الشعر والذاكرة. تجربة أدبية تتبع حضورها في القصائد والأمثال الشعبية وما تحمله من معانٍ.",
       "description_en": "Listen to the palm's story in poetry and memory. A literary experience that follows its presence in poems and folk sayings, and the meanings it carries.",
       "starts_at": "",
@@ -1327,8 +1328,7 @@
       "festival_phase": "soon",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/57201779-5416-53e2-8563-3e4bcba6b3d1/season-p06-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10002,
@@ -1338,6 +1338,7 @@
       "title": "عمار",
       "title_en": "Ammar",
       "poster_url": "/images/events/ammar.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/1e47cbf2-5e07-55b6-8171-98be7fe226eb/season-p08-4.webp",
       "description": "اكتشفوا أثر النخلة في بيوت المدينة القديمة. تجربة معرفية تعرفكم بعلاقتها بالعمارة التقليدية ودورها في تفاصيل البناء.",
       "description_en": "Discover the palm's mark on the old houses of Al Madinah. A knowledge experience that introduces its relationship to traditional architecture and its role in the details of building.",
       "starts_at": "",
@@ -1354,8 +1355,7 @@
       "festival_phase": "soon",
       "pillar": "history",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/1e47cbf2-5e07-55b6-8171-98be7fe226eb/season-p08-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10008,
@@ -1365,6 +1365,7 @@
       "title": "ليالي الحي",
       "title_en": "Nights of Al Hayy",
       "poster_url": "/images/events/nights-of-al-hayy.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/ef7f3b7a-2a6c-5506-8193-b9e03b312905/season-p05-2.webp",
       "description": "أكملوا يومكم بليلة من ليالي الحي. عروض فنية وفلكلور وجلسات دافئة تجمع الترفيه بطابع المدينة التراثي.",
       "description_en": "End your day with a night at Al Hayy. Artistic performances, folklore, and warm gatherings that join entertainment to the heritage character of Al Madinah.",
       "starts_at": "",
@@ -1381,8 +1382,7 @@
       "festival_phase": "soon",
       "pillar": "culture",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/ef7f3b7a-2a6c-5506-8193-b9e03b312905/season-p05-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10019,
@@ -1392,6 +1392,7 @@
       "title": "ليلة بدرية",
       "title_en": "A Full-Moon Night",
       "poster_url": "/images/events/a-full-moon-night.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/067dd6cc-b9cc-5f63-85f4-ddac0d8a2b33/season-p12-1.webp",
       "description": "امنحوا مساءكم إطلالة من جبل عير تحت ضوء البدر. ليلة تجمع التأمل والموسيقى الهادئة والجلسات على قمة الجبل.",
       "description_en": "Give your evening a view from Jabal Ayr under the light of the full moon. A night of reflection, quiet music, and gatherings on the summit.",
       "starts_at": "",
@@ -1408,8 +1409,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/067dd6cc-b9cc-5f63-85f4-ddac0d8a2b33/season-p12-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10020,
@@ -1419,6 +1419,7 @@
       "title": "مخيم عير الشتوي",
       "title_en": "The Jabal Ayr Winter Camp",
       "poster_url": "/images/events/the-jabal-ayr-winter-camp.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/f7394d2a-6dde-512e-8db5-d5d9847b6314/season-p12-2.webp",
       "description": "اقضوا ليلة شتوية على قمة جبل عير. خيام مجهزة وجلسات حول النار والقهوة، يعقبها إفطار صباحي بين إطلالات الجبل.",
       "description_en": "Spend a winter night on the summit of Jabal Ayr. Equipped tents and gatherings around the fire and coffee, followed by breakfast among the mountain views.",
       "starts_at": "",
@@ -1435,8 +1436,7 @@
       "festival_phase": "soon",
       "pillar": "nature",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/f7394d2a-6dde-512e-8db5-d5d9847b6314/season-p12-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10060,
@@ -1446,6 +1446,7 @@
       "title": "منطقة أطفال بستان المستظل",
       "title_en": "The Children's Area at Bustan Al-Mustadhal",
       "poster_url": "/images/events/the-children-s-area-at-bustan-al-mustadhal.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/6d1f9ac5-97c7-522e-8fa2-032e5a546198/season-p21-1.webp",
       "description": "دعوا الصغار يكملون متعة يومهم في بستان المستظل. منطقة للأطفال تجمع اللعب والمشاركة ضمن أجواء البستان وفعالياته الشتوية.",
       "description_en": "Let the little ones complete the pleasure of their day at Bustan Al-Mustadhal. A children's area that combines play and taking part, within the orchard and its winter events.",
       "starts_at": "",
@@ -1462,8 +1463,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/6d1f9ac5-97c7-522e-8fa2-032e5a546198/season-p21-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10061,
@@ -1473,6 +1473,7 @@
       "title": "مهرجان المدينة المنورة الدولي للعمارة 2026",
       "title_en": "Madinah International Architecture Festival (MIAF 2026)",
       "poster_url": "/images/events/madinah-international-architecture-festival-miaf-2026.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/2d95e795-a57f-4b81-81b1-9f570231f6ee/Codex_Image_Nov_10_2026_12_47_15_PM.png",
       "description": "مهرجان المدينة المنورة الدولي للعمارة 2026 ينطلق مهرجان المدينة المنورة الدولي للعمارة 2026 ليمنح زواره تجربة ثرية تجمع بين المعرفة والإلهام واستكشاف مستقبل المدن. حيث يلتقي الزائر بنخبة من المعماريين والمطورين والخبراء الدوليين\nالوجهة: https://maps.app.goo.gl/Z2m6HCpB2wXYnias9",
       "description_en": "The Madinah International Architecture Festival 2026 offers visitors a rich experience that combines knowledge, inspiration, and an exploration of the future of cities. It serves as a meeting point where attendees can connect with a distinguished group of international architects, developers, and experts.",
       "starts_at": "",
@@ -1489,8 +1490,7 @@
       "festival_phase": "soon",
       "pillar": "business",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/2d95e795-a57f-4b81-81b1-9f570231f6ee/Codex_Image_Nov_10_2026_12_47_15_PM.png"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10054,
@@ -1500,6 +1500,7 @@
       "title": "ورشة تلوين الأكواب",
       "title_en": "A Cup-Painting Workshop",
       "poster_url": "/images/events/a-cup-painting-workshop.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/18b56b0d-ddbb-52d4-8234-e954e454f25e/season-p19-1.webp",
       "description": "حوّلوا كوبًا بسيطًا إلى قطعة تحمل ألوانكم. ورشة لتلوين الأكواب تمنحكم مساحة للرسم وتجربة الأفكار بلمستكم الخاصة.",
       "description_en": "Turn a plain cup into a piece that carries your colours. A cup-painting workshop that gives you room to draw and try ideas in your own way.",
       "starts_at": "",
@@ -1516,8 +1517,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/18b56b0d-ddbb-52d4-8234-e954e454f25e/season-p19-1.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10057,
@@ -1527,6 +1527,7 @@
       "title": "ورشة تلوين الصحون",
       "title_en": "A Dish-Painting Workshop",
       "poster_url": "/images/events/a-dish-painting-workshop.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/3350457c-7718-5586-8f50-7e560eedf6de/season-p19-4.webp",
       "description": "امنحوا قطعكم الصغيرة مكانًا يحمل ذوقكم. ورشة لتلوين صحون الإكسسوارات وتزيينها برسومات وألوان من اختياركم.",
       "description_en": "Give your small pieces a place that carries your taste. A workshop for painting accessory dishes and decorating them with drawings and colours you choose.",
       "starts_at": "",
@@ -1543,8 +1544,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/3350457c-7718-5586-8f50-7e560eedf6de/season-p19-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10056,
@@ -1554,6 +1554,7 @@
       "title": "ورشة تلوين على المرايا",
       "title_en": "A Mirror-Painting Workshop",
       "poster_url": "/images/events/a-mirror-painting-workshop.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/fd62349f-e459-5002-8c9e-e99667c1ed62/season-p19-2.webp",
       "description": "اجعلوا للمرآة شكلًا من اختياركم. ورشة للرسم والتلوين على المرايا تحول أفكاركم إلى تفاصيل فنية.",
       "description_en": "Give a mirror a shape of your choosing. A workshop for drawing and painting on mirrors that turns your ideas into artistic details.",
       "starts_at": "",
@@ -1570,8 +1571,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/fd62349f-e459-5002-8c9e-e99667c1ed62/season-p19-2.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10053,
@@ -1581,6 +1581,7 @@
       "title": "ورشة تنسيق الورد",
       "title_en": "A Flower-Arranging Workshop",
       "poster_url": "/images/events/a-flower-arranging-workshop.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/da9c2ad1-bd01-5aa1-85b8-d357b4da2a84/season-p18-4.webp",
       "description": "نسقوا الورد بلمستكم الخاصة. ورشة تجربون فيها ترتيب الزهور وتنسيق ألوانها في تكوين تختارونه بأنفسكم.",
       "description_en": "Arrange flowers in your own way. A workshop where you try ordering flowers and composing their colours into an arrangement you choose.",
       "starts_at": "",
@@ -1597,8 +1598,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/da9c2ad1-bd01-5aa1-85b8-d357b4da2a84/season-p18-4.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10058,
@@ -1608,6 +1608,7 @@
       "title": "ورشة صناعة ورد",
       "title_en": "A Flower-Making Workshop",
       "poster_url": "/images/events/a-flower-making-workshop.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/d7b6be14-80ec-5059-8d6a-6025bfe47a73/season-p19-3.webp",
       "description": "اصنعوا وردة تبقى معكم بألوانها. ورشة لتشكيل الزهور بأعواد الشانيل أو المخمل، بألوان من اختياركم.",
       "description_en": "Make a flower that stays with you, colours and all. A workshop for shaping flowers from chenille stems or velvet, in colours you choose.",
       "starts_at": "",
@@ -1624,8 +1625,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/d7b6be14-80ec-5059-8d6a-6025bfe47a73/season-p19-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     },
     {
       "id": 10055,
@@ -1635,6 +1635,7 @@
       "title": "ورشة فصفصة",
       "title_en": "A Popcorn Workshop",
       "poster_url": "/images/events/a-popcorn-workshop.webp",
+      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/d6b890be-9857-556e-80ff-e735198abb8b/season-p18-3.webp",
       "description": "أضيفوا إلى طلعتكم في كلو تجربة خارج المعتاد. ورشة فصفصة ضمن البرنامج الشتوي لقضاء وقت ممتع في المقهى.",
       "description_en": "Add something out of the ordinary to your visit to Clue. A popcorn workshop in the winter programme, for an enjoyable time at the café.",
       "starts_at": "",
@@ -1651,8 +1652,7 @@
       "festival_phase": "soon",
       "pillar": "entertainment",
       "notify_version": 1,
-      "published_at": "2026-12-09T06:50:01.300Z",
-      "poster_remote_url": "https://visitmadinahsa.com/storage/v1/object/public/content/events/d6b890be-9857-556e-80ff-e735198abb8b/season-p18-3.webp"
+      "published_at": "2026-12-10T11:43:50.114Z"
     }
   ]
 }

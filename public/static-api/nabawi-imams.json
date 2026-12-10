@@ -5,76 +5,9 @@
   "source_name_ar": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
   "source_name_en": "Presidency of Religious Affairs of the Two Holy Mosques",
   "source_url": "https://prh.gov.sa/ar/almasjed_alnabawi/imem-muadhen-madina",
-  "synced_at": "2026-12-09T09:32:53.857Z",
+  "synced_at": "2026-12-10T11:43:56.303Z",
   "days_count": 10,
   "days": {
-    "2026-12-07": {
-      "date": "2026-12-07",
-      "day_of_week": 1,
-      "hijri_ar": "27 جمادى الآخرة 1448 هـ",
-      "prayers": [
-        {
-          "prayer": "preFajr",
-          "datetimestampz": "2026-12-07T01:30:00.000Z",
-          "time_ar": "4:30 ص",
-          "time_en": "4:30 AM",
-          "imam": "",
-          "imam_img": "",
-          "muezzin": "إياد بن أحمد شكري",
-          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740996185437_iyed_chokri.png"
-        },
-        {
-          "prayer": "fajr",
-          "datetimestampz": "2026-12-07T02:30:00.000Z",
-          "time_ar": "5:30 ص",
-          "time_en": "5:30 AM",
-          "imam": "أ.د.محمد بن أحمد برهجي",
-          "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989919128_mohamed_benahmed_borhji.jpg",
-          "muezzin": "أنس بن نزيه الشريف",
-          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740995983484_anas_cherif.png"
-        },
-        {
-          "prayer": "dhuhr",
-          "datetimestampz": "2026-12-07T09:13:00.000Z",
-          "time_ar": "12:13 م",
-          "time_en": "12:13 PM",
-          "imam": "د. عبدالباري بن عواض الثبيتي",
-          "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989639643_abel_bari_althibiti.jpg",
-          "muezzin": "عصام بن حسين بخاري",
-          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740996941755_issam-boukhari.png"
-        },
-        {
-          "prayer": "asr",
-          "datetimestampz": "2026-12-07T12:13:00.000Z",
-          "time_ar": "3:13 م",
-          "time_en": "3:13 PM",
-          "imam": "صالح عواد المغامسي",
-          "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1772056727926_f547a4c6-eff4-4940-8354-82fc88a63b11.jpeg",
-          "muezzin": "عبدالمجيد بن سلامة السريحي",
-          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740995513091_abdelmajid-serihi.png"
-        },
-        {
-          "prayer": "maghrib",
-          "datetimestampz": "2026-12-07T14:34:00.000Z",
-          "time_ar": "5:34 م",
-          "time_en": "5:34 PM",
-          "imam": "د.علي بن عبدالرحمن الحذيفي",
-          "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989572640_ali_benabderrahmen_houdhayfi.jpg",
-          "muezzin": "سعود بن عبدالعزيز بخاري",
-          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740996269883_saoud-boukhari.png"
-        },
-        {
-          "prayer": "isha",
-          "datetimestampz": "2026-12-07T16:04:00.000Z",
-          "time_ar": "7:04 م",
-          "time_en": "7:04 PM",
-          "imam": "د.عبد الله بن عبد الرحمن البعيجان",
-          "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989211141_abelllah_albaayjan.jpg",
-          "muezzin": "سامي بن محمد ديولي",
-          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740996321294_sami-dayouli.png"
-        }
-      ]
-    },
     "2026-12-08": {
       "date": "2026-12-08",
       "day_of_week": 2,
@@ -308,18 +241,18 @@
           "time_en": "11:45 AM",
           "imam": "",
           "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
+          "muezzin": "مهدي بن يوسف بري",
+          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740996801180_mahdi-bari.png"
         },
         {
           "prayer": "dhuhr",
           "datetimestampz": "2026-12-11T09:15:00.000Z",
           "time_ar": "12:15 م",
           "time_en": "12:15 PM",
-          "imam": "",
-          "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
+          "imam": "د.أحمد بن علي الحذيفي",
+          "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989840495_ahmed_benabderrahmen_houdhayfi.jpg",
+          "muezzin": "عمر بن نبيل سنبل",
+          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740996608587_omar-sonbol.png"
         },
         {
           "prayer": "asr",
@@ -679,6 +612,73 @@
         {
           "prayer": "isha",
           "datetimestampz": "2026-12-16T16:06:00.000Z",
+          "time_ar": "7:06 م",
+          "time_en": "7:06 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        }
+      ]
+    },
+    "2026-12-17": {
+      "date": "2026-12-17",
+      "day_of_week": 4,
+      "hijri_ar": "8 رجب 1448 هـ",
+      "prayers": [
+        {
+          "prayer": "preFajr",
+          "datetimestampz": "2026-12-17T01:35:00.000Z",
+          "time_ar": "4:35 ص",
+          "time_en": "4:35 AM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "fajr",
+          "datetimestampz": "2026-12-17T02:35:00.000Z",
+          "time_ar": "5:35 ص",
+          "time_en": "5:35 AM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "dhuhr",
+          "datetimestampz": "2026-12-17T09:18:00.000Z",
+          "time_ar": "12:18 م",
+          "time_en": "12:18 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "asr",
+          "datetimestampz": "2026-12-17T12:17:00.000Z",
+          "time_ar": "3:17 م",
+          "time_en": "3:17 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "maghrib",
+          "datetimestampz": "2026-12-17T14:36:00.000Z",
+          "time_ar": "5:36 م",
+          "time_en": "5:36 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "isha",
+          "datetimestampz": "2026-12-17T16:06:00.000Z",
           "time_ar": "7:06 م",
           "time_en": "7:06 PM",
           "imam": "",

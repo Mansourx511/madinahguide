@@ -390,11 +390,129 @@
     await renderImamsWidget('imamsPageScheduleHost', { compact: false });
   }
 
+  function renderUnifiedPrayerImamsMarkup(hostId, dateStr, dayObj) {
+    const esc = global.esc || (s => String(s || ''));
+    const isAr = (global.currentLang || 'ar') === 'ar';
+    const todayStr = getKsaDateStr(0);
+    const isToday = dateStr === todayStr;
+    const dateObj = new Date(dateStr + 'T12:00:00Z');
+    const computed = (global.MG_PLANNER && typeof global.MG_PLANNER.computeMadinahPrayerTimes === 'function')
+      ? global.MG_PLANNER.computeMadinahPrayerTimes(isToday ? new Date() : dateObj)
+      : { times: [], nextKey: '' };
+    const times = Array.isArray(computed.times) ? computed.times : [];
+    const nextKey = isToday ? computed.nextKey : '';
+
+    const prhList = (dayObj && Array.isArray(dayObj.prayers)) ? dayObj.prayers : [];
+    const byKey = {};
+    for (const row of prhList) {
+      if (row && row.prayer) byKey[row.prayer] = row;
+    }
+    const dow = dayObj ? dayObj.day_of_week : dateObj.getUTCDay();
+    const dayName = isAr ? DAYS_AR[dow] : DAYS_EN[dow];
+    const hijriTxt = (dayObj && dayObj.hijri_ar) ? dayObj.hijri_ar : '';
+    const chips = buildDayChips(dateStr, isAr);
+    const preFajrRow = byKey.preFajr || null;
+    const preDhuhrRow = byKey.preDhuhr || null;
+
+    return `
+      <div class="essentials-prayer-head">
+        <div class="essentials-title-block">
+          <div class="essentials-title">🕌 ${esc(isAr ? 'مواقيت الصلاة وأئمة ومؤذنو المسجد النبوي الشريف' : 'Madinah Prayer Times & Prophet’s Mosque Imams')}</div>
+          <div class="essentials-sub-meta">
+            <span>📅 ${esc(dayName)} · ${esc(dateStr)}${hijriTxt ? ` · <b>${esc(hijriTxt)}</b>` : ''}</span>
+            <span class="essentials-source-pill">✓ ${esc(isAr ? 'رئاسة الشؤون الدينية' : 'Religious Affairs Presidency')}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <a class="essentials-more-link" href="#/imams">${esc(isAr ? 'الجدول الكامل + الخريطة 3D ←' : 'Full Schedule & 3D Map →')}</a>
+        </div>
+      </div>
+
+      <div class="essentials-day-row">
+        ${chips.map(ch => `
+          <button type="button" class="essentials-day-chip ${ch.active ? 'is-active' : ''}"
+                  onclick="MG_IMAMS.selectUnifiedDay('${esc(hostId)}', '${esc(ch.date)}')">
+            ${esc(ch.label)}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="prayer-pills is-unified">
+        ${times.map(p => {
+          const isFriDhuhr = dow === 5 && p.key === 'dhuhr';
+          const pName = isFriDhuhr
+            ? (isAr ? 'صلاة الجمعة' : 'Jumuah')
+            : (isAr ? p.ar : p.en);
+          const prh = byKey[p.key] || null;
+          const displayTime = (prh && (isAr ? prh.time_ar : prh.time_en)) || p.time;
+          const isNext = p.key === nextKey;
+          let staffHtml = '';
+          if (p.key === 'sunrise') {
+            if (preFajrRow && preFajrRow.muezzin) {
+              staffHtml = `
+                <div class="prayer-pill-staff">
+                  <div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الفجر الأول:' : '1st Fajr:')}</span> <span class="prayer-staff-val">${esc(preFajrRow.muezzin)}</span></div>
+                  ${preDhuhrRow && preDhuhrRow.muezzin ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الجمعة الأول:' : '1st Jumuah:')}</span> <span class="prayer-staff-val">${esc(preDhuhrRow.muezzin)}</span></div>` : ''}
+                </div>`;
+            } else {
+              staffHtml = `<div class="prayer-pill-staff"><div class="prayer-staff-row"><span class="prayer-staff-val">☀️ ${esc(isAr ? 'وقت إشراق الشمس' : 'Sunrise Time')}</span></div></div>`;
+            }
+          } else if (prh) {
+            staffHtml = `
+              <div class="prayer-pill-staff">
+                ${prh.imam ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الإمام:' : 'Imam:')}</span> <b class="prayer-staff-imam">${esc(prh.imam)}</b></div>` : ''}
+                ${prh.muezzin ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'المؤذن:' : 'Muezzin:')}</span> <span class="prayer-staff-val">${esc(prh.muezzin)}</span></div>` : ''}
+              </div>`;
+          } else {
+            staffHtml = `<div class="prayer-pill-staff"><div class="prayer-staff-row"><span class="prayer-staff-val" style="opacity:.75">${esc(isAr ? 'جاري التحديث...' : 'Updating...')}</span></div></div>`;
+          }
+          return `
+            <div class="prayer-pill ${isNext ? 'is-next' : ''}">
+              <div class="prayer-pill-top">
+                <span class="prayer-name">${esc(pName)}${isNext ? ` · <small>${esc(isAr ? 'القادمة' : 'Next')}</small>` : ''}</span>
+                <span class="prayer-time">${esc(displayTime)}</span>
+              </div>
+              ${staffHtml}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  async function mountUnifiedPrayerImamsBar(hostId, dateStr) {
+    const host = document.getElementById(hostId);
+    if (!host) return;
+    const targetDate = dateStr || getKsaDateStr(0);
+    host.dataset.selectedDate = targetDate;
+    const st = await ensureSnapshotLoaded();
+    if (!host.isConnected) return;
+
+    const initialDay = st.days[targetDate] || null;
+    host.innerHTML = renderUnifiedPrayerImamsMarkup(hostId, targetDate, initialDay);
+    if (global.currentLang !== 'ar' && global.MG_I18N && global.MG_I18N.scheduleDomTranslation) {
+      global.MG_I18N.scheduleDomTranslation(global.currentLang);
+    }
+
+    fetchLiveDayFromPrh(targetDate).then((liveDay) => {
+      if (!liveDay || !host.isConnected) return;
+      if (host.dataset.selectedDate && host.dataset.selectedDate !== targetDate) return;
+      host.innerHTML = renderUnifiedPrayerImamsMarkup(hostId, targetDate, liveDay);
+      if (global.currentLang !== 'ar' && global.MG_I18N && global.MG_I18N.scheduleDomTranslation) {
+        global.MG_I18N.scheduleDomTranslation(global.currentLang);
+      }
+    });
+  }
+
   global.MG_IMAMS = {
     renderImamsWidget,
     renderImamsPage,
+    mountUnifiedPrayerImamsBar,
     renderNabawiIndoorGuideHtml,
     toggleHaramainMapFrame,
+    selectUnifiedDay(hostId, dateStr) {
+      mountUnifiedPrayerImamsBar(hostId, dateStr);
+    },
     selectDay(containerId, dateStr, compact) {
       const host = document.getElementById(containerId);
       if (host) host.dataset.selectedDate = dateStr;
