@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v46 Unified Prayer Times + Nabawi Imams & Muezzins) */
-const CACHE_VERSION = 'mg-pwa-fb-v47';
+const CACHE_VERSION = 'mg-pwa-fb-v48';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
@@ -31,7 +31,7 @@ const CORE_ASSETS = [
   '/vector-map/fonts/Noto%20Sans%20Regular/8192-8447.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/64256-64511.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/65024-65279.pbf',
-  '/firebase-api-shim.js?v=35',
+  '/firebase-api-shim.js?v=36',
   '/offline-engine.js?v=33',
   '/native-bridge.js?v=18',
   '/i18n.js?v=27',
@@ -39,10 +39,10 @@ const CORE_ASSETS = [
   '/walkable-subsites.js?v=26',
   '/planner.js?v=46',
   '/taibah-custom-map.js?v=38',
-  '/js/core.js?v=35', '/js/map-transit.js?v=26', '/js/home-search.js?v=46', '/js/place-detail.js?v=36', '/js/health.js?v=26', '/js/festivals.js?v=30', '/js/nabawi-imams.js?v=46', '/js/visitor.js?v=24', '/js/pwa-init.js?v=39',
+  '/js/core.js?v=35', '/js/map-transit.js?v=26', '/js/home-search.js?v=47', '/js/place-detail.js?v=36', '/js/health.js?v=26', '/js/festivals.js?v=31', '/js/nabawi-imams.js?v=46', '/js/visitor.js?v=24', '/js/pwa-init.js?v=39',
   '/static-api/bundle-core.json?v=32',
   '/static-api/bundle-details.json?v=32',
-  '/static-api/visitmadinah-events.json',
+  '/static-api/visitmadinah-events.json?v=36',
   '/static-api/nabawi-imams.json',
   '/static-api/offline-routes.json',
   '/offline-tiles/manifest.json',
@@ -151,7 +151,9 @@ self.addEventListener('fetch', (event) => {
       caches.match(req, { ignoreSearch: true }).then((cached) => {
         if (cached) return cached;
         return fetch(req).then((res) => {
-          if (res && res.status === 200) {
+          const ct = String((res && res.headers && res.headers.get('content-type')) || '').toLowerCase();
+          const isValidImage = !url.pathname.startsWith('/images/') || ct.startsWith('image/');
+          if (res && res.status === 200 && isValidImage) {
             const targetCache = (url.pathname.startsWith('/offline-tiles/') || url.pathname.startsWith('/vector-map/')) ? MAP_CACHE : CACHE_VERSION;
             const copy = res.clone();
             caches.open(targetCache).then((c) => c.put(req, copy)).catch(() => {});

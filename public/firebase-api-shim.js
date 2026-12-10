@@ -10,7 +10,7 @@
   const FS_BASE = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(FB_CONFIG.projectId) + '/databases/(default)/documents';
   const SESSION_KEY = 'mg_fb_session_v1';
   const PUBLIC_LIVE_LS_KEY = 'mg_public_live_cache_v1';
-  const VISIT_EVENTS_LS_KEY = 'mg_visitmadinah_events_v1';
+  const VISIT_EVENTS_LS_KEY = 'mg_visitmadinah_events_v2';
   const WEATHER_LS_KEY = 'mg_weather_cache_v1';
   const OWNER_EMAIL = 'ab03bad@gmail.com';
   const SHIM_VERSION = '32';
@@ -420,7 +420,7 @@
       return syncedEventsCache;
     }
     try {
-      const r = await fetchWithTimeout('/static-api/visitmadinah-events.json', { cache: 'no-cache' }, 3200);
+      const r = await fetchWithTimeout('/static-api/visitmadinah-events.json?v=36', { cache: 'no-cache' }, 3200);
       if (r && r.ok) {
         const j = await r.json();
         if (j && Array.isArray(j.events)) {
@@ -774,7 +774,11 @@
       if (titleKey && seenTitles.has(titleKey)) return;
       if (slugKey) seenSlugs.add(slugKey);
       if (titleKey) seenTitles.add(titleKey);
-      mergedFestivals.push({ ...item, festival_phase: phase });
+      mergedFestivals.push({
+        ...item,
+        poster_url: item.poster_url || item.poster_remote_url || '/images/cat-entertainment.webp',
+        festival_phase: phase,
+      });
     };
     // Put fresh synced VisitMadinah events first (ongoing first), then manual/base events
     for (const sf of syncedEvents) pushFestival(sf);

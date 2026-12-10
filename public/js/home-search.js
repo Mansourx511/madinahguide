@@ -168,20 +168,6 @@ async function renderHome(isBackgroundRefresh = false) {
   const seenKeys = new Set();
   const sideReservedRx = /^(dar al madinah museum|quba walkway.*|al-baqi cemetery|the seven mosques.*|masjid al-ghamama|hejaz railway museum)$/i;
   const manualMode = Boolean(homeData && homeData.manual_home_mode);
-  const mostVisited = manualMode
-    ? (Array.isArray(homeData.home_most_visited) ? homeData.home_most_visited : [])
-    : allPlacesCache
-      .slice()
-      .sort((a, b) => scorePlace(b) - scorePlace(a))
-      .filter(p => {
-        if (!getPlacePhoto(p)) return false;
-        if (sideReservedRx.test(String(p.name_en || '').trim())) return false;
-        const k = normalizePlaceKey(p);
-        if (seenKeys.has(k)) return false;
-        seenKeys.add(k);
-        return true;
-      })
-      .slice(0, 6);
 
   const pickUnique = (candidates, limit) => {
     const out = [];
@@ -257,7 +243,7 @@ async function renderHome(isBackgroundRefresh = false) {
             <button type="submit" class="btn btn-gold">🔍 ${t('searchBtn')}</button>
           </form>
           <div class="hero-ctas">
-            <button type="button" class="btn btn-gold" onclick="jumpToSection('mostVisitedSection')">🧭 ${t('explore')}</button>
+            <button type="button" class="btn btn-gold" onclick="jumpToSection('categoriesSection')">🧭 ${t('explore')}</button>
             <button type="button" class="btn btn-outline" onclick="jumpToSection('mapSection')">🗺️ ${t('exploreMapBtn')}</button>
           </div>
           <div style="margin-top:14px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:rgba(9,39,29,0.72);border:1px solid rgba(245,223,152,0.55);color:#fef3c7;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;backdrop-filter:blur(6px);cursor:pointer" onclick="openAboutModal()">
@@ -288,8 +274,6 @@ async function renderHome(isBackgroundRefresh = false) {
       </section>
 
       ${window.MG_PLANNER ? window.MG_PLANNER.renderMadinahEssentialsBar() : ''}
-
-      ${renderHomeSection(`🔥 ${t('mostVisited')}`, mostVisited, '#/search?sort=most_visited', 'places-grid-3', 'mostVisitedSection')}
 
       <section id="homeEventsSection" style="margin:26px 0"></section>
 
