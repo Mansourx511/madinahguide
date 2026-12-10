@@ -108,7 +108,7 @@ function trackVisitorAnalytics(rawHash) {
 
 async function renderRoute() {
   scrollPageToTop();
-  const hash = location.hash || '#/';
+  const hash = typeof getAppRoute === 'function' ? getAppRoute() : (location.hash || '#/');
   if (!(hash === '#/map' || hash.startsWith('#/map?')) && window.MG_CUSTOM_MAP && window.MG_CUSTOM_MAP.destroyCustomMap) {
     window.MG_CUSTOM_MAP.destroyCustomMap();
   }
@@ -582,7 +582,7 @@ function updateIosTabFavBadge() {
 }
 
 function updateIosTabBarState() {
-  const hash = location.hash || '#/';
+  const hash = typeof getAppRoute === 'function' ? getAppRoute() : (location.hash || '#/');
   let tab = 'home';
   if (activeTabOverride === 'map' && (hash === '#/' || hash === '')) {
     tab = 'map';
@@ -592,10 +592,8 @@ function updateIosTabBarState() {
     tab = 'planner';
   } else if (hash.startsWith('#/favorites')) {
     tab = 'favorites';
-  } else if (hash.startsWith('#/imams')) {
-    tab = 'imams';
   } else if (hash.startsWith('#/transport')) {
-    tab = 'map';
+    tab = 'transport';
   } else {
     tab = 'home';
   }
@@ -660,7 +658,21 @@ function initIosInstallBanner() {
 window.handleTabNav = handleTabNav;
 window.dismissIosInstallBanner = dismissIosInstallBanner;
 
+window.renderRoute = renderRoute;
 window.addEventListener('hashchange', renderRoute);
+window.addEventListener('popstate', renderRoute);
+document.addEventListener('click', (e) => {
+  const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  if (a.target && a.target !== '_self') return;
+  if (a.hasAttribute('download')) return;
+  const href = a.getAttribute('href') || '';
+  if (!href.startsWith('/')) return;
+  if (/^\/(admin\.html|privacy\.html|support\.html|static-api\/|images\/|icons\/)/.test(href)) return;
+  e.preventDefault();
+  navigateTo(href);
+});
 initLanguageSystem().then(() => {
   renderRoute();
   updateIosTabBarState();

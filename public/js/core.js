@@ -53,12 +53,12 @@ function ensureLazyFeature(name) {
   if (name === 'health') {
     return typeof window.renderHealthPage === 'function'
       ? Promise.resolve(true)
-      : loadScriptOnce('/js/health.js?v=26');
+      : loadScriptOnce('/js/health.js?v=27');
   }
   if (name === 'visitor') {
     return (typeof window.openVisitorSubmitModal === 'function' && !window.openVisitorSubmitModal.__lazyStub)
       ? Promise.resolve(true)
-      : loadScriptOnce('/js/visitor.js?v=24');
+      : loadScriptOnce('/js/visitor.js?v=25');
   }
   return Promise.resolve(true);
 }
@@ -154,7 +154,7 @@ function jumpToSection(sectionId) {
     const el = document.getElementById(sectionId);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  if (location.hash && location.hash !== '#/' && location.hash !== '#') {
+  if (typeof getAppRoute === 'function' ? getAppRoute() !== '#/' : (location.hash && location.hash !== '#/' && location.hash !== '#')) {
     navigateTo('#/');
     setTimeout(scrollTarget, 350);
   } else {
@@ -317,8 +317,49 @@ function toggleLang() {
   setAppLanguage(currentLang === 'ar' ? 'en' : 'ar');
 }
 
-function navigateTo(hash) {
-  location.hash = hash;
+function toHashRoute(target) {
+  let s = String(target || '').trim();
+  if (!s || s === '/' || s === '#' || s === '#/') return '#/';
+  if (s.startsWith('#/')) return s;
+  if (s.startsWith('#')) return '#/' + s.slice(1).replace(/^\/+/, '');
+  if (s.startsWith('/')) return '#' + s;
+  return '#/' + s;
+}
+
+function toCleanPath(target) {
+  const h = toHashRoute(target);
+  const body = h.slice(1); // '/...'
+  return body || '/';
+}
+
+function getAppRoute() {
+  if (location.protocol !== 'file:' && location.hash && location.hash.startsWith('#/')) {
+    const clean = toCleanPath(location.hash);
+    try { history.replaceState(null, '', clean); } catch (_) {}
+    return toHashRoute(clean);
+  }
+  if (location.protocol !== 'file:') {
+    const p = (location.pathname || '/') + (location.search || '');
+    return toHashRoute(p);
+  }
+  return toHashRoute(location.hash || '#/');
+}
+window.getAppRoute = getAppRoute;
+window.toCleanPath = toCleanPath;
+
+function navigateTo(target) {
+  const clean = toCleanPath(target);
+  if (location.protocol !== 'file:' && typeof history !== 'undefined' && typeof history.pushState === 'function') {
+    const cur = (location.pathname || '/') + (location.search || '');
+    if (cur !== clean || location.hash) {
+      history.pushState(null, '', clean);
+    }
+    if (typeof window.renderRoute === 'function') {
+      window.renderRoute();
+    }
+    return;
+  }
+  location.hash = toHashRoute(target);
 }
 
 async function apiGet(url) {

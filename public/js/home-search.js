@@ -114,7 +114,8 @@ async function renderHome(isBackgroundRefresh = false) {
   const prevSig = computeHomeSignature(homePayloadCache);
   if (usedLocalCache && !isBackgroundRefresh) {
     fetchFreshHome().then((fresh) => {
-      if (fresh && fresh.ok && (location.hash === '' || location.hash === '#/')) {
+      const curRoute = typeof getAppRoute === 'function' ? getAppRoute() : (location.hash || '#/');
+      if (fresh && fresh.ok && (curRoute === '' || curRoute === '#/')) {
         // Avoid wiping DOM & reloading all images if data has not changed
         if (computeHomeSignature(fresh) !== prevSig) {
           renderHome(true);
@@ -464,7 +465,7 @@ async function renderCategoryOrSearch(catSlug, queryString) {
 }
 
 function updateSearchParam(k, v) {
-  const hash = location.hash;
+  const hash = typeof getAppRoute === 'function' ? getAppRoute() : location.hash;
   const [base, qs] = hash.split('?');
   const p = new URLSearchParams(qs || '');
   if (v) p.set(k, v); else p.delete(k);
@@ -486,10 +487,11 @@ function applyFilters(catSlug) {
 function applyNearbySearch() {
   if (!navigator.geolocation) return alert('المتصفح لا يدعم تحديد الموقع');
   navigator.geolocation.getCurrentPosition(pos => {
-    const p = new URLSearchParams(location.hash.split('?')[1] || '');
+    const cur = typeof getAppRoute === 'function' ? getAppRoute() : (location.hash || '#/search');
+    const p = new URLSearchParams(cur.split('?')[1] || '');
     p.set('lat', pos.coords.latitude.toFixed(5));
     p.set('lng', pos.coords.longitude.toFixed(5));
     p.set('sort', 'nearest');
-    navigateTo((location.hash.split('?')[0] || '#/search') + '?' + p.toString());
+    navigateTo((cur.split('?')[0] || '#/search') + '?' + p.toString());
   }, () => alert('تعذر الحصول على الموقع الجغرافي'));
 }

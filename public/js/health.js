@@ -79,12 +79,13 @@ function renderHealthCard(f) {
 }
 
 function updateHealthParam(key, value) {
-  const hashParts = (location.hash || '#/health').split('?');
+  const route = typeof getAppRoute === 'function' ? getAppRoute() : (location.hash || '#/health');
+  const hashParts = route.split('?');
   const params = new URLSearchParams(hashParts[1] || '');
   if (value === '' || value === false || value === null || value === undefined) params.delete(key);
   else params.set(key, String(value));
   const qs = params.toString();
-  location.hash = qs ? `#/health?${qs}` : '#/health';
+  navigateTo(qs ? `/health?${qs}` : '/health');
 }
 
 function requestNearestHealth() {

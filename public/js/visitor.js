@@ -369,7 +369,8 @@ function applyFavoriteToggle(placeId) {
   }
   saveFavoritesList(list);
   syncFavoriteButtonsUI();
-  if (location.hash === '#/favorites' || location.hash.startsWith('#/favorites?')) {
+  const curRoute = typeof getAppRoute === 'function' ? getAppRoute() : (location.hash || '');
+  if (curRoute === '#/favorites' || curRoute.startsWith('#/favorites?')) {
     renderFavoritesPage();
   }
 }
