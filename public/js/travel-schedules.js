@@ -129,7 +129,7 @@
 
     if (!f) {
       return `
-        <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:12px 14px">
+        <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:10px 12px">
           <div style="font-size:12px;font-weight:800;color:${accent};margin-bottom:4px">${title}</div>
           <div style="font-size:13px;color:#6b7280">${isAr ? 'لا توجد رحلات متاحة حالياً' : 'No flights available'}</div>
         </div>
@@ -141,22 +141,22 @@
     const statusTxt = isAr ? (f.statusAr || f.statusEn) : (f.statusEn || f.statusAr);
 
     return `
-      <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div style="min-width:0;flex:1">
-          <div style="font-size:12px;font-weight:800;color:${accent};margin-bottom:4px">${title}</div>
-          <div style="font-size:15px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+          <div style="font-size:11.5px;font-weight:800;color:${accent};margin-bottom:3px">${title}</div>
+          <div style="font-size:14.5px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
             ${escHtml(dirLabel)}: ${escHtml(city)} ${f.iata ? `<span style="color:#64748b;font-weight:700">(${escHtml(f.iata)})</span>` : ''}
           </div>
-          <div style="font-size:12.5px;color:#475569;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div style="font-size:12px;color:#475569;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <span style="font-weight:800;color:${accent}">${escHtml(f.flight)}</span>
             <span>· ${escHtml(f.airline)}</span>
             ${gateTxt ? `<span>· ${escHtml(gateTxt)}</span>` : ''}
-            ${statusTxt ? `<span class="badge badge-soft" style="font-size:11px">${escHtml(statusTxt)}</span>` : ''}
+            ${statusTxt ? `<span class="badge badge-soft" style="font-size:10.5px">${escHtml(statusTxt)}</span>` : ''}
           </div>
         </div>
-        <div style="text-align:center;background:#fff;border:1px solid ${border};border-radius:10px;padding:6px 12px;min-width:74px">
-          <div style="font-size:18px;font-weight:900;color:${accent};line-height:1.1">${escHtml(f.time)}</div>
-          <div style="font-size:10.5px;color:#64748b;margin-top:2px">${escHtml(f.date || '')}</div>
+        <div style="text-align:center;background:#fff;border:1px solid ${border};border-radius:10px;padding:5px 10px;min-width:68px">
+          <div style="font-size:17px;font-weight:900;color:${accent};line-height:1.1">${escHtml(f.time)}</div>
+          <div style="font-size:10px;color:#64748b;margin-top:2px">${escHtml(f.date || '')}</div>
         </div>
       </div>
     `;
@@ -173,7 +173,7 @@
 
     if (!tr) {
       return `
-        <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:12px 14px">
+        <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:10px 12px">
           <div style="font-size:12px;font-weight:800;color:${accent};margin-bottom:4px">${title}</div>
           <div style="font-size:13px;color:#6b7280">${isAr ? 'لا توجد رحلات متاحة حالياً' : 'No trains available'}</div>
         </div>
@@ -190,21 +190,21 @@
       : (isAr ? `${tr.stops} توقف` : `${tr.stops} stops`);
 
     return `
-      <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div style="min-width:0;flex:1">
-          <div style="font-size:12px;font-weight:800;color:${accent};margin-bottom:4px">${title}</div>
-          <div style="font-size:15px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+          <div style="font-size:11.5px;font-weight:800;color:${accent};margin-bottom:3px">${title}</div>
+          <div style="font-size:14.5px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
             ${escHtml(dirLabel)}: ${escHtml(station)}
           </div>
-          <div style="font-size:12.5px;color:#475569;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div style="font-size:12px;color:#475569;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <span>⏱️ ${escHtml(dur)}</span>
             <span>· ${escHtml(stopsTxt)}</span>
             <span>· ${isAr ? 'الوصول' : 'Arr'} ${escHtml(tr.arrTime)}</span>
           </div>
         </div>
-        <div style="text-align:center;background:#fff;border:1px solid ${border};border-radius:10px;padding:6px 12px;min-width:74px">
-          <div style="font-size:18px;font-weight:900;color:${accent};line-height:1.1">${escHtml(tr.depTime)}</div>
-          <div style="font-size:10.5px;color:#64748b;margin-top:2px">${escHtml(tr.depDate || '')}</div>
+        <div style="text-align:center;background:#fff;border:1px solid ${border};border-radius:10px;padding:5px 10px;min-width:68px">
+          <div style="font-size:17px;font-weight:900;color:${accent};line-height:1.1">${escHtml(tr.depTime)}</div>
+          <div style="font-size:10px;color:#64748b;margin-top:2px">${escHtml(tr.depDate || '')}</div>
         </div>
       </div>
     `;
@@ -229,51 +229,102 @@
     const hhrSync = formatSyncBadge(hData && hData.synced_at, isAr);
 
     host.innerHTML = `
-      <div style="display:grid;gap:16px">
-        <div class="card" style="margin:0;border:1px solid #d1fae5;background:#fff;padding:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-            <div>
-              <h2 class="section-title" style="margin:0;font-size:18px">✈️ ${isAr ? 'رحلات مطار الأمير محمد بن عبدالعزيز الدولي (MED)' : 'Madinah Airport Live Flights (MED)'}</h2>
-              ${flightsSync ? `<div style="font-size:12px;color:#64748b;margin-top:3px">⏱️ ${isAr ? 'آخر تحديث:' : 'Updated:'} ${escHtml(flightsSync)}</div>` : ''}
+      <div class="card" style="margin:0;border:1.5px solid #d4af37;background:#fff;padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <div>
+            <h2 class="section-title" style="margin:0;font-size:19px">✈️🚄 ${isAr ? 'رحلات مطار المدينة وقطار الحرمين السريع' : 'Madinah Airport & Haramain Railway Live'}</h2>
+            <div style="font-size:12px;color:#64748b;margin-top:3px">
+              ${flightsSync ? `<span>✈️ ${escHtml(flightsSync)}</span>` : ''}
+              ${flightsSync && hhrSync ? ' · ' : ''}
+              ${hhrSync ? `<span>🚄 ${escHtml(hhrSync)}</span>` : ''}
             </div>
-            <button type="button" class="btn btn-green" onclick="navigateTo('#/flights')">${isAr ? 'جدول الرحلات الكامل ←' : 'Full Flight Schedule →'}</button>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
-            ${renderFlightHighlightCard(nextDepFlight, 'DEPARTURE', isAr)}
-            ${renderFlightHighlightCard(nextArrFlight, 'ARRIVAL', isAr)}
-          </div>
+          <button type="button" class="btn btn-green" onclick="navigateTo('#/travel')">${isAr ? 'عرض جدول المطار والقطار ←' : 'View Full Airport & Train Schedules →'}</button>
         </div>
 
-        <div class="card" style="margin:0;border:1px solid #fde68a;background:#fff;padding:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-            <div>
-              <h2 class="section-title" style="margin:0;font-size:18px">🚄 ${isAr ? 'قطار الحرمين السريع — محطة المدينة المنورة' : 'Haramain High Speed Railway — Madinah'}</h2>
-              ${hhrSync ? `<div style="font-size:12px;color:#64748b;margin-top:3px">⏱️ ${isAr ? 'آخر تحديث:' : 'Updated:'} ${escHtml(hhrSync)}</div>` : ''}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
+          <div style="border:1px solid #d1fae5;border-radius:14px;padding:12px;background:#fcfefd">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <strong style="color:#0f3d2e;font-size:14.5px">✈️ ${isAr ? 'مطار الأمير محمد بن عبدالعزيز (MED)' : 'Madinah Airport (MED)'}</strong>
+              <span style="font-size:11.5px;color:#0f766e;font-weight:700">${flights.length} ${isAr ? 'رحلة' : 'flights'}</span>
             </div>
-            <button type="button" class="btn btn-gold" onclick="navigateTo('#/haramain-train')">${isAr ? 'جدول قطار الحرمين ←' : 'Full Train Timetable →'}</button>
+            <div style="display:grid;gap:8px">
+              ${renderFlightHighlightCard(nextDepFlight, 'DEPARTURE', isAr)}
+              ${renderFlightHighlightCard(nextArrFlight, 'ARRIVAL', isAr)}
+            </div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
-            ${renderTrainHighlightCard(nextDepTrain, 'DEPARTURE', isAr)}
-            ${renderTrainHighlightCard(nextArrTrain, 'ARRIVAL', isAr)}
+
+          <div style="border:1px solid #fde68a;border-radius:14px;padding:12px;background:#fffdf7">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <strong style="color:#92400e;font-size:14.5px">🚄 ${isAr ? 'قطار الحرمين — محطة المدينة' : 'Haramain Railway — Madinah'}</strong>
+              <span style="font-size:11.5px;color:#b45309;font-weight:700">${hDep.length + hArr.length} ${isAr ? 'رحلة' : 'trips'}</span>
+            </div>
+            <div style="display:grid;gap:8px">
+              ${renderTrainHighlightCard(nextDepTrain, 'DEPARTURE', isAr)}
+              ${renderTrainHighlightCard(nextArrTrain, 'ARRIVAL', isAr)}
+            </div>
           </div>
         </div>
       </div>
     `;
   }
 
-  async function renderFlightsPage() {
+  async function renderTravelHubPage() {
     const app = document.getElementById('app');
     if (!app) return;
     const isAr = isArLang();
-    app.innerHTML = `<div class="container" style="padding:36px 0;text-align:center"><div class="card">${isAr ? 'جاري تحميل جدول رحلات مطار المدينة...' : 'Loading Madinah Airport schedule...'}</div></div>`;
+    app.innerHTML = `<div class="container" style="padding:36px 0;text-align:center"><div class="card">${isAr ? 'جاري تحميل جدول المطار وقطار الحرمين...' : 'Loading Madinah Airport & Haramain Railway schedules...'}</div></div>`;
 
-    const data = await getFlightsData();
-    const allFlights = (data && Array.isArray(data.flights)) ? data.flights : [];
-    const nextDep = findNearestFlight(allFlights, 'DEPARTURE');
-    const nextArr = findNearestFlight(allFlights, 'ARRIVAL');
-    const syncStr = formatSyncBadge(data && data.synced_at, isAr);
+    const [fData, hData] = await Promise.all([getFlightsData(), getHhrData()]);
+    if (!app.isConnected) return;
 
-    const paint = () => {
+    const allFlights = (fData && Array.isArray(fData.flights)) ? fData.flights : [];
+    const nextDepFlight = findNearestFlight(allFlights, 'DEPARTURE');
+    const nextArrFlight = findNearestFlight(allFlights, 'ARRIVAL');
+    const flightsSync = formatSyncBadge(fData && fData.synced_at, isAr);
+
+    const departures = (hData && Array.isArray(hData.departures)) ? hData.departures : [];
+    const arrivals = (hData && Array.isArray(hData.arrivals)) ? hData.arrivals : [];
+    const nextDepTrain = findNearestTrain(departures);
+    const nextArrTrain = findNearestTrain(arrivals);
+    const hhrSync = formatSyncBadge(hData && hData.synced_at, isAr);
+    const stations = (hData && hData.stations) || {
+      1: { ar: 'مكة المكرمة', en: 'Makkah' },
+      2: { ar: 'جدة - السليمانية', en: 'Jeddah Al-Sulaymaniyah' },
+      3: { ar: 'مطار جدة (KAIA)', en: 'Jeddah Airport (KAIA)' },
+      4: { ar: 'مدينة الملك عبدالله الاقتصادية', en: 'KAEC' },
+    };
+    const officialHhrUrl = (hData && hData.source_url) || 'https://sar.hhr.sa/ar/timetable';
+
+    app.innerHTML = `
+      <div class="container" style="padding:24px 0 40px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${isAr ? 'العودة للرئيسية' : 'Back Home'}</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-outline" href="https://tibahairports.com/ar-SA/passenger-ar/flights-ar/departure-flights-ar" target="_blank" rel="noopener">✈️ ${isAr ? 'موقع مطار المدينة الرسمي' : 'Tibah Airports'}</a>
+            <a class="btn btn-gold" href="${escHtml(officialHhrUrl)}" target="_blank" rel="noopener">🚄 ${isAr ? 'موقع قطار الحرمين الرسمي' : 'SAR Haramain'}</a>
+          </div>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,#0f3d2e 0%,#16543f 65%,#78350f 100%);color:#fff;margin-bottom:16px;padding:18px 20px">
+          <h1 style="margin:0 0 6px;font-size:21px;color:#fff">✈️🚄 ${isAr ? 'جدول رحلات مطار المدينة المنورة وقطار الحرمين السريع' : 'Madinah Airport Flights & Haramain Railway Timetable'}</h1>
+          <div style="font-size:13px;color:#e2e8f0;display:flex;gap:14px;flex-wrap:wrap">
+            <span>✈️ ${allFlights.length} ${isAr ? 'رحلة طيران' : 'Flights'} ${flightsSync ? `(${escHtml(flightsSync)})` : ''}</span>
+            <span>🚄 ${departures.length + arrivals.length} ${isAr ? 'رحلة قطار' : 'Train Trips'} ${hhrSync ? `(${escHtml(hhrSync)})` : ''}</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;align-items:start">
+          <section id="flightsPanel" class="card" style="padding:16px;margin:0;border:1.5px solid #bbf7d0"></section>
+          <section id="haramainPanel" class="card" style="padding:16px;margin:0;border:1.5px solid #fde68a"></section>
+        </div>
+      </div>
+    `;
+
+    const paintFlightsPanel = () => {
+      const host = document.getElementById('flightsPanel');
+      if (!host) return;
+      const isDep = flightsTab === 'DEPARTURE';
       const q = flightsQuery.trim().toLowerCase();
       const filtered = allFlights.filter((f) => {
         if (f.leg !== flightsTab) return false;
@@ -285,94 +336,78 @@
         return true;
       });
 
-      const isDep = flightsTab === 'DEPARTURE';
-      app.innerHTML = `
-        <div class="container" style="padding:24px 0 40px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-            <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${isAr ? 'العودة للرئيسية' : 'Back Home'}</button>
-            <a class="btn btn-outline" href="https://tibahairports.com/ar-SA/passenger-ar/flights-ar/departure-flights-ar" target="_blank" rel="noopener">🌐 ${isAr ? 'المصدر الرسمي (طيبة للمطارات)' : 'Official Tibah Airports'}</a>
-          </div>
-
-          <div class="card" style="background:linear-gradient(135deg,#0f3d2e,#16543f);color:#fff;margin-bottom:16px;padding:20px">
-            <h1 style="margin:0 0 6px;font-size:22px;color:#fff">✈️ ${isAr ? 'جدول رحلات مطار الأمير محمد بن عبدالعزيز الدولي (MED)' : 'Prince Mohammad bin Abdulaziz Airport (MED) Flights'}</h1>
-            <div style="font-size:13px;color:#d1fae5;display:flex;gap:12px;flex-wrap:wrap">
-              <span>🛫 ${allFlights.filter(x => x.leg === 'DEPARTURE').length} ${isAr ? 'رحلة مغادرة' : 'Departures'}</span>
-              <span>🛬 ${allFlights.filter(x => x.leg === 'ARRIVAL').length} ${isAr ? 'رحلة وصول' : 'Arrivals'}</span>
-              ${syncStr ? `<span>⏱️ ${isAr ? 'آخر تحديث:' : 'Updated:'} ${escHtml(syncStr)}</span>` : ''}
-            </div>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px">
-            ${renderFlightHighlightCard(nextDep, 'DEPARTURE', isAr)}
-            ${renderFlightHighlightCard(nextArr, 'ARRIVAL', isAr)}
-          </div>
-
-          <div class="card" style="padding:16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="button" class="btn ${isDep ? 'btn-green' : 'btn-soft'}" data-ftab="DEPARTURE">🛫 ${isAr ? 'المغادرة' : 'Departures'}</button>
-                <button type="button" class="btn ${!isDep ? 'btn-green' : 'btn-soft'}" data-ftab="ARRIVAL">🛬 ${isAr ? 'الواصلة' : 'Arrivals'}</button>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <button type="button" class="btn ${flightsCat === 'ALL' ? 'btn-gold' : 'btn-soft'}" style="padding:6px 12px;font-size:12.5px" data-fcat="ALL">${isAr ? 'الكل' : 'All'}</button>
-                <button type="button" class="btn ${flightsCat === 'INTERNATIONAL' ? 'btn-gold' : 'btn-soft'}" style="padding:6px 12px;font-size:12.5px" data-fcat="INTERNATIONAL">${isAr ? 'دولي' : 'International'}</button>
-                <button type="button" class="btn ${flightsCat === 'DOMESTIC' ? 'btn-gold' : 'btn-soft'}" style="padding:6px 12px;font-size:12.5px" data-fcat="DOMESTIC">${isAr ? 'داخلي' : 'Domestic'}</button>
-              </div>
-              <input id="flightSearchInp" type="search" value="${escHtml(flightsQuery)}" placeholder="${isAr ? 'ابحث برقم الرحلة أو المدينة أو شركة الطيران...' : 'Search flight, city, airline...'}" style="flex:1;min-width:210px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit" />
-            </div>
-
-            ${filtered.length === 0 ? `<div style="padding:24px;text-align:center;color:#64748b">${isAr ? 'لا توجد رحلات مطابقة للبحث' : 'No matching flights'}</div>` : `
-              <div style="overflow-x:auto">
-                <table style="width:100%;border-collapse:collapse;font-size:13.5px">
-                  <thead>
-                    <tr style="background:#f8fafc;border-bottom:2px solid #e2e8f0;text-align:${isAr ? 'right' : 'left'}">
-                      <th style="padding:10px 8px">${isAr ? 'الوقت' : 'Time'}</th>
-                      <th style="padding:10px 8px">${isAr ? 'الرحلة' : 'Flight'}</th>
-                      <th style="padding:10px 8px">${isAr ? 'شركة الطيران' : 'Airline'}</th>
-                      <th style="padding:10px 8px">${isDep ? (isAr ? 'الوجهة' : 'Destination') : (isAr ? 'قادمة من' : 'Origin')}</th>
-                      <th style="padding:10px 8px">${isDep ? (isAr ? 'البوابة' : 'Gate') : (isAr ? 'السير' : 'Belt')}</th>
-                      <th style="padding:10px 8px">${isAr ? 'الحالة' : 'Status'}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${filtered.map((f) => {
-                      const city = isAr ? (f.cityAr || f.cityEn) : (f.cityEn || f.cityAr);
-                      const status = isAr ? (f.statusAr || f.statusEn) : (f.statusEn || f.statusAr);
-                      const loc = isDep ? (f.gate || '—') : (f.carousel || '—');
-                      const timeChanged = f.schedTime && f.schedTime !== f.time;
-                      return `
-                        <tr style="border-bottom:1px solid #f1f5f9">
-                          <td style="padding:10px 8px;white-space:nowrap">
-                            <b style="color:#0f3d2e;font-size:15px">${escHtml(f.time)}</b>
-                            ${timeChanged ? `<div style="font-size:11px;color:#94a3b8;text-decoration:line-through">${escHtml(f.schedTime)}</div>` : ''}
-                          </td>
-                          <td style="padding:10px 8px;font-weight:800;white-space:nowrap">${escHtml(f.flight)}</td>
-                          <td style="padding:10px 8px">${escHtml(f.airline)}</td>
-                          <td style="padding:10px 8px;font-weight:700">${escHtml(city)} ${f.iata ? `<span style="color:#64748b;font-weight:500">(${escHtml(f.iata)})</span>` : ''}</td>
-                          <td style="padding:10px 8px">${escHtml(loc)}</td>
-                          <td style="padding:10px 8px">${status ? `<span class="badge badge-soft">${escHtml(status)}</span>` : '—'}</td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            `}
-          </div>
+      host.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <h2 style="margin:0;font-size:17.5px;color:#0f3d2e">✈️ ${isAr ? 'جدول رحلات مطار المدينة (MED)' : 'Madinah Airport Flights (MED)'}</h2>
+          <span class="badge badge-green">${filtered.length} ${isAr ? 'رحلة' : 'flights'}</span>
         </div>
+
+        <div style="display:grid;gap:8px;margin-bottom:12px">
+          ${renderFlightHighlightCard(nextDepFlight, 'DEPARTURE', isAr)}
+          ${renderFlightHighlightCard(nextArrFlight, 'ARRIVAL', isAr)}
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          <button type="button" class="btn ${isDep ? 'btn-green' : 'btn-soft'}" style="padding:7px 12px;font-size:13px" data-ftab="DEPARTURE">🛫 ${isAr ? 'المغادرة' : 'Departures'}</button>
+          <button type="button" class="btn ${!isDep ? 'btn-green' : 'btn-soft'}" style="padding:7px 12px;font-size:13px" data-ftab="ARRIVAL">🛬 ${isAr ? 'الواصلة' : 'Arrivals'}</button>
+          <button type="button" class="btn ${flightsCat === 'ALL' ? 'btn-gold' : 'btn-soft'}" style="padding:7px 10px;font-size:12px" data-fcat="ALL">${isAr ? 'الكل' : 'All'}</button>
+          <button type="button" class="btn ${flightsCat === 'INTERNATIONAL' ? 'btn-gold' : 'btn-soft'}" style="padding:7px 10px;font-size:12px" data-fcat="INTERNATIONAL">${isAr ? 'دولي' : 'Intl'}</button>
+          <button type="button" class="btn ${flightsCat === 'DOMESTIC' ? 'btn-gold' : 'btn-soft'}" style="padding:7px 10px;font-size:12px" data-fcat="DOMESTIC">${isAr ? 'داخلي' : 'Dom'}</button>
+        </div>
+
+        <input id="flightSearchInp" type="search" value="${escHtml(flightsQuery)}" placeholder="${isAr ? 'ابحث برقم الرحلة أو المدينة أو الناقل...' : 'Search flight, city, airline...'}" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-bottom:12px" />
+
+        ${filtered.length === 0 ? `<div style="padding:20px;text-align:center;color:#64748b">${isAr ? 'لا توجد رحلات مطابقة للبحث' : 'No matching flights'}</div>` : `
+          <div style="overflow:auto;max-height:540px;border:1px solid #e2e8f0;border-radius:10px">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+              <thead style="position:sticky;top:0;background:#f8fafc;z-index:1">
+                <tr style="border-bottom:2px solid #e2e8f0;text-align:${isAr ? 'right' : 'left'}">
+                  <th style="padding:9px 8px">${isAr ? 'الوقت' : 'Time'}</th>
+                  <th style="padding:9px 8px">${isAr ? 'الرحلة' : 'Flight'}</th>
+                  <th style="padding:9px 8px">${isDep ? (isAr ? 'الوجهة' : 'Dest') : (isAr ? 'من' : 'From')}</th>
+                  <th style="padding:9px 8px">${isDep ? (isAr ? 'البوابة' : 'Gate') : (isAr ? 'السير' : 'Belt')}</th>
+                  <th style="padding:9px 8px">${isAr ? 'الحالة' : 'Status'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map((f) => {
+                  const city = isAr ? (f.cityAr || f.cityEn) : (f.cityEn || f.cityAr);
+                  const status = isAr ? (f.statusAr || f.statusEn) : (f.statusEn || f.statusAr);
+                  const loc = isDep ? (f.gate || '—') : (f.carousel || '—');
+                  const timeChanged = f.schedTime && f.schedTime !== f.time;
+                  return `
+                    <tr style="border-bottom:1px solid #f1f5f9">
+                      <td style="padding:8px;white-space:nowrap">
+                        <b style="color:#0f3d2e">${escHtml(f.time)}</b>
+                        ${timeChanged ? `<div style="font-size:10.5px;color:#94a3b8;text-decoration:line-through">${escHtml(f.schedTime)}</div>` : ''}
+                      </td>
+                      <td style="padding:8px">
+                        <div style="font-weight:800;white-space:nowrap">${escHtml(f.flight)}</div>
+                        <div style="font-size:11px;color:#64748b">${escHtml(f.airline)}</div>
+                      </td>
+                      <td style="padding:8px;font-weight:700">${escHtml(city)} ${f.iata ? `<span style="color:#64748b;font-weight:500">(${escHtml(f.iata)})</span>` : ''}</td>
+                      <td style="padding:8px">${escHtml(loc)}</td>
+                      <td style="padding:8px">${status ? `<span class="badge badge-soft" style="font-size:11px">${escHtml(status)}</span>` : '—'}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
       `;
 
-      app.querySelectorAll('[data-ftab]').forEach((btn) => {
-        btn.onclick = () => { flightsTab = btn.getAttribute('data-ftab'); paint(); };
+      host.querySelectorAll('[data-ftab]').forEach((btn) => {
+        btn.onclick = () => { flightsTab = btn.getAttribute('data-ftab'); paintFlightsPanel(); };
       });
-      app.querySelectorAll('[data-fcat]').forEach((btn) => {
-        btn.onclick = () => { flightsCat = btn.getAttribute('data-fcat'); paint(); };
+      host.querySelectorAll('[data-fcat]').forEach((btn) => {
+        btn.onclick = () => { flightsCat = btn.getAttribute('data-fcat'); paintFlightsPanel(); };
       });
       const inp = document.getElementById('flightSearchInp');
       if (inp) {
         inp.oninput = () => {
           flightsQuery = inp.value;
-          paint();
+          paintFlightsPanel();
           const nextInp = document.getElementById('flightSearchInp');
           if (nextInp) {
             nextInp.focus();
@@ -382,30 +417,9 @@
       }
     };
 
-    paint();
-  }
-
-  async function renderHaramainPage() {
-    const app = document.getElementById('app');
-    if (!app) return;
-    const isAr = isArLang();
-    app.innerHTML = `<div class="container" style="padding:36px 0;text-align:center"><div class="card">${isAr ? 'جاري تحميل جدول قطار الحرمين...' : 'Loading Haramain Railway timetable...'}</div></div>`;
-
-    const data = await getHhrData();
-    const departures = (data && Array.isArray(data.departures)) ? data.departures : [];
-    const arrivals = (data && Array.isArray(data.arrivals)) ? data.arrivals : [];
-    const nextDep = findNearestTrain(departures);
-    const nextArr = findNearestTrain(arrivals);
-    const syncStr = formatSyncBadge(data && data.synced_at, isAr);
-    const stations = (data && data.stations) || {
-      1: { ar: 'مكة المكرمة', en: 'Makkah' },
-      2: { ar: 'جدة - السليمانية', en: 'Jeddah Al-Sulaymaniyah' },
-      3: { ar: 'مطار جدة (KAIA)', en: 'Jeddah Airport (KAIA)' },
-      4: { ar: 'مدينة الملك عبدالله الاقتصادية', en: 'KAEC' },
-    };
-    const officialUrl = (data && data.source_url) || 'https://sar.hhr.sa/ar/timetable';
-
-    const paint = () => {
+    const paintHaramainPanel = () => {
+      const host = document.getElementById('haramainPanel');
+      if (!host) return;
       const isDep = hhrTab === 'DEPARTURE';
       const baseList = isDep ? departures : arrivals;
       const filtered = baseList.filter((tr) => {
@@ -414,96 +428,83 @@
         return String(targetId) === String(hhrStationFilter);
       });
 
-      app.innerHTML = `
-        <div class="container" style="padding:24px 0 40px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-            <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${isAr ? 'العودة للرئيسية' : 'Back Home'}</button>
-            <a class="btn btn-gold" href="${escHtml(officialUrl)}" target="_blank" rel="noopener">🎫 ${isAr ? 'الموقع الرسمي وحجز التذاكر (سار / الحرمين)' : 'Official HHR Timetable & Booking'}</a>
-          </div>
-
-          <div class="card" style="background:linear-gradient(135deg,#78350f,#b45309);color:#fff;margin-bottom:16px;padding:20px">
-            <h1 style="margin:0 0 6px;font-size:22px;color:#fff">🚄 ${isAr ? 'جدول رحلات قطار الحرمين السريع — محطة المدينة المنورة' : 'Haramain High Speed Railway — Al-Madinah Station'}</h1>
-            <div style="font-size:13px;color:#fef3c7;display:flex;gap:12px;flex-wrap:wrap">
-              <span>🚆 ${departures.length} ${isAr ? 'رحلة مغادرة' : 'Departures'}</span>
-              <span>🚉 ${arrivals.length} ${isAr ? 'رحلة وصول' : 'Arrivals'}</span>
-              ${syncStr ? `<span>⏱️ ${isAr ? 'آخر تحديث:' : 'Updated:'} ${escHtml(syncStr)}</span>` : ''}
-            </div>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px">
-            ${renderTrainHighlightCard(nextDep, 'DEPARTURE', isAr)}
-            ${renderTrainHighlightCard(nextArr, 'ARRIVAL', isAr)}
-          </div>
-
-          <div class="card" style="padding:16px">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-              <button type="button" class="btn ${isDep ? 'btn-green' : 'btn-soft'}" data-htab="DEPARTURE">🚆 ${isAr ? 'المغادرة من المدينة' : 'Departing Madinah'}</button>
-              <button type="button" class="btn ${!isDep ? 'btn-green' : 'btn-soft'}" data-htab="ARRIVAL">🚉 ${isAr ? 'القادمة إلى المدينة' : 'Arriving at Madinah'}</button>
-            </div>
-
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
-              <button type="button" class="btn ${hhrStationFilter === 'ALL' ? 'btn-gold' : 'btn-soft'}" style="padding:6px 12px;font-size:12.5px" data-hst="ALL">${isAr ? 'جميع المحطات' : 'All Stations'}</button>
-              ${['1', '2', '3', '4'].map((sid) => {
-                const st = stations[sid];
-                if (!st) return '';
-                return `<button type="button" class="btn ${hhrStationFilter === sid ? 'btn-gold' : 'btn-soft'}" style="padding:6px 12px;font-size:12.5px" data-hst="${sid}">${escHtml(isAr ? st.ar : st.en)}</button>`;
-              }).join('')}
-            </div>
-
-            ${filtered.length === 0 ? `<div style="padding:24px;text-align:center;color:#64748b">${isAr ? 'لا توجد رحلات لهذه المحطة حالياً' : 'No trips found for this station'}</div>` : `
-              <div style="overflow-x:auto">
-                <table style="width:100%;border-collapse:collapse;font-size:13.5px">
-                  <thead>
-                    <tr style="background:#f8fafc;border-bottom:2px solid #e2e8f0;text-align:${isAr ? 'right' : 'left'}">
-                      <th style="padding:10px 8px">${isAr ? 'المغادرة' : 'Departure'}</th>
-                      <th style="padding:10px 8px">${isAr ? 'الوصول' : 'Arrival'}</th>
-                      <th style="padding:10px 8px">${isDep ? (isAr ? 'إلى محطة' : 'To Station') : (isAr ? 'من محطة' : 'From Station')}</th>
-                      <th style="padding:10px 8px">${isAr ? 'المدة' : 'Duration'}</th>
-                      <th style="padding:10px 8px">${isAr ? 'التوقف' : 'Stops'}</th>
-                      <th style="padding:10px 8px">${isAr ? 'المقاعد المتاحة' : 'Seats'}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${filtered.map((tr) => {
-                      const stName = isDep ? (isAr ? tr.toAr : tr.toEn) : (isAr ? tr.fromAr : tr.fromEn);
-                      const dur = isAr ? tr.durationAr : tr.durationEn;
-                      const stopsTxt = tr.stops === 0 ? (isAr ? 'مباشر' : 'Direct') : (isAr ? `${tr.stops} توقف` : `${tr.stops} stops`);
-                      const seatsTxt = (tr.businessSeats != null || tr.economySeats != null)
-                        ? `${isAr ? 'أعمال' : 'Biz'}: ${tr.businessSeats ?? '-'} · ${isAr ? 'سياحية' : 'Eco'}: ${tr.economySeats ?? '-'}`
-                        : '—';
-                      return `
-                        <tr style="border-bottom:1px solid #f1f5f9">
-                          <td style="padding:10px 8px;white-space:nowrap"><b style="color:#0f3d2e;font-size:15px">${escHtml(tr.depTime)}</b><div style="font-size:11px;color:#64748b">${escHtml(tr.depDate)}</div></td>
-                          <td style="padding:10px 8px;white-space:nowrap"><b>${escHtml(tr.arrTime)}</b></td>
-                          <td style="padding:10px 8px;font-weight:700">${escHtml(stName)}</td>
-                          <td style="padding:10px 8px;white-space:nowrap">${escHtml(dur)}</td>
-                          <td style="padding:10px 8px"><span class="badge badge-soft">${escHtml(stopsTxt)}</span></td>
-                          <td style="padding:10px 8px;font-size:12.5px;color:#475569">${escHtml(seatsTxt)}</td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            `}
-          </div>
+      host.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <h2 style="margin:0;font-size:17.5px;color:#92400e">🚄 ${isAr ? 'جدول قطار الحرمين السريع' : 'Haramain Railway Timetable'}</h2>
+          <span class="badge" style="background:#fef3c7;color:#92400e">${filtered.length} ${isAr ? 'رحلة' : 'trips'}</span>
         </div>
+
+        <div style="display:grid;gap:8px;margin-bottom:12px">
+          ${renderTrainHighlightCard(nextDepTrain, 'DEPARTURE', isAr)}
+          ${renderTrainHighlightCard(nextArrTrain, 'ARRIVAL', isAr)}
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          <button type="button" class="btn ${isDep ? 'btn-green' : 'btn-soft'}" style="padding:7px 12px;font-size:13px" data-htab="DEPARTURE">🚆 ${isAr ? 'المغادرة من المدينة' : 'From Madinah'}</button>
+          <button type="button" class="btn ${!isDep ? 'btn-green' : 'btn-soft'}" style="padding:7px 12px;font-size:13px" data-htab="ARRIVAL">🚉 ${isAr ? 'القادمة إلى المدينة' : 'To Madinah'}</button>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          <button type="button" class="btn ${hhrStationFilter === 'ALL' ? 'btn-gold' : 'btn-soft'}" style="padding:6px 10px;font-size:12px" data-hst="ALL">${isAr ? 'جميع المحطات' : 'All'}</button>
+          ${['1', '2', '3', '4'].map((sid) => {
+            const st = stations[sid];
+            if (!st) return '';
+            return `<button type="button" class="btn ${hhrStationFilter === sid ? 'btn-gold' : 'btn-soft'}" style="padding:6px 10px;font-size:12px" data-hst="${sid}">${escHtml(isAr ? st.ar : st.en)}</button>`;
+          }).join('')}
+        </div>
+
+        ${filtered.length === 0 ? `<div style="padding:20px;text-align:center;color:#64748b">${isAr ? 'لا توجد رحلات لهذه المحطة حالياً' : 'No trips found'}</div>` : `
+          <div style="overflow:auto;max-height:540px;border:1px solid #e2e8f0;border-radius:10px">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+              <thead style="position:sticky;top:0;background:#fffbeb;z-index:1">
+                <tr style="border-bottom:2px solid #fde68a;text-align:${isAr ? 'right' : 'left'}">
+                  <th style="padding:9px 8px">${isAr ? 'المغادرة' : 'Dep'}</th>
+                  <th style="padding:9px 8px">${isAr ? 'الوصول' : 'Arr'}</th>
+                  <th style="padding:9px 8px">${isDep ? (isAr ? 'إلى' : 'To') : (isAr ? 'من' : 'From')}</th>
+                  <th style="padding:9px 8px">${isAr ? 'المدة' : 'Dur'}</th>
+                  <th style="padding:9px 8px">${isAr ? 'المقاعد' : 'Seats'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map((tr) => {
+                  const stName = isDep ? (isAr ? tr.toAr : tr.toEn) : (isAr ? tr.fromAr : tr.fromEn);
+                  const dur = isAr ? tr.durationAr : tr.durationEn;
+                  const stopsTxt = tr.stops === 0 ? (isAr ? 'مباشر' : 'Direct') : (isAr ? `${tr.stops} توقف` : `${tr.stops} stops`);
+                  const seatsTxt = (tr.businessSeats != null || tr.economySeats != null)
+                    ? `${isAr ? 'أعمال' : 'Biz'}: ${tr.businessSeats ?? '-'} · ${isAr ? 'سياحية' : 'Eco'}: ${tr.economySeats ?? '-'}`
+                    : '—';
+                  return `
+                    <tr style="border-bottom:1px solid #f1f5f9">
+                      <td style="padding:8px;white-space:nowrap"><b style="color:#92400e">${escHtml(tr.depTime)}</b><div style="font-size:10.5px;color:#64748b">${escHtml(tr.depDate)}</div></td>
+                      <td style="padding:8px;white-space:nowrap"><b>${escHtml(tr.arrTime)}</b></td>
+                      <td style="padding:8px;font-weight:700">${escHtml(stName)}<div style="font-size:11px;color:#64748b">${escHtml(stopsTxt)}</div></td>
+                      <td style="padding:8px;white-space:nowrap">${escHtml(dur)}</td>
+                      <td style="padding:8px;font-size:11.5px;color:#475569">${escHtml(seatsTxt)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
       `;
 
-      app.querySelectorAll('[data-htab]').forEach((btn) => {
-        btn.onclick = () => { hhrTab = btn.getAttribute('data-htab'); paint(); };
+      host.querySelectorAll('[data-htab]').forEach((btn) => {
+        btn.onclick = () => { hhrTab = btn.getAttribute('data-htab'); paintHaramainPanel(); };
       });
-      app.querySelectorAll('[data-hst]').forEach((btn) => {
-        btn.onclick = () => { hhrStationFilter = btn.getAttribute('data-hst'); paint(); };
+      host.querySelectorAll('[data-hst]').forEach((btn) => {
+        btn.onclick = () => { hhrStationFilter = btn.getAttribute('data-hst'); paintHaramainPanel(); };
       });
     };
 
-    paint();
+    paintFlightsPanel();
+    paintHaramainPanel();
   }
 
   window.MG_TRAVEL = {
     mountHomeTravelStrips,
-    renderFlightsPage,
-    renderHaramainPage,
+    renderTravelHubPage,
+    renderFlightsPage: renderTravelHubPage,
+    renderHaramainPage: renderTravelHubPage,
   };
 })();

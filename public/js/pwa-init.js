@@ -122,10 +122,8 @@ async function renderRoute() {
   } else if (hash === '#/transport' || hash.startsWith('#/transport?')) {
     await loadLazy('transport');
     if (window.MG_TRANSPORT_UI) window.MG_TRANSPORT_UI.renderTransportPage();
-  } else if (hash === '#/flights' || hash.startsWith('#/flights?')) {
-    if (window.MG_TRAVEL) window.MG_TRAVEL.renderFlightsPage();
-  } else if (hash === '#/haramain-train' || hash.startsWith('#/haramain-train?')) {
-    if (window.MG_TRAVEL) window.MG_TRAVEL.renderHaramainPage();
+  } else if (hash === '#/travel' || hash.startsWith('#/travel?') || hash === '#/flights' || hash.startsWith('#/flights?') || hash === '#/haramain-train' || hash.startsWith('#/haramain-train?')) {
+    if (window.MG_TRAVEL) window.MG_TRAVEL.renderTravelHubPage();
   } else if (hash === '#/imams' || hash.startsWith('#/imams?')) {
     if (window.MG_IMAMS) window.MG_IMAMS.renderImamsPage();
   } else if (hash === '#/apps' || hash.startsWith('#/apps?')) {
