@@ -1,0 +1,36 @@
+name: Sync Madinah Airport & Haramain Train Schedules
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync Madinah Airport and Haramain Train schedules
+        run: node scripts/sync-travel-schedules.mjs
+
+      - name: Commit and push updated schedules if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/static-api/madinah-flights.json public/static-api/haramain-timetable.json
+          if git diff --cached --quiet; then
+            echo "No schedule changes detected."
+          else
+            git commit -m "chore(travel): auto-sync airport flights and Haramain timetable"
+            git push
+          fi

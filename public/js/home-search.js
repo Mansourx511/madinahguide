@@ -277,6 +277,8 @@ async function renderHome(isBackgroundRefresh = false) {
 
       <section id="homeEventsSection" style="margin:26px 0"></section>
 
+      <section id="homeTravelStripsSection" style="margin:22px 0"></section>
+
       <section id="visitorPlacesSection" style="margin:22px 0">
         <div class="card" style="background:linear-gradient(135deg,#0f3d2e 0%,#16543f 100%);color:#fff;border:1px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
           <div style="max-width:640px">
@@ -352,6 +354,9 @@ async function renderHome(isBackgroundRefresh = false) {
   }
   if (typeof renderHomeFestivalsStrip === 'function') {
     renderHomeFestivalsStrip('homeEventsSection');
+  }
+  if (window.MG_TRAVEL && typeof window.MG_TRAVEL.mountHomeTravelStrips === 'function') {
+    window.MG_TRAVEL.mountHomeTravelStrips('homeTravelStripsSection');
   }
   if (homeMap) { homeMap.remove(); homeMap = null; homeMarkersLayer = null; }
   const mountHomeMap = async () => {
