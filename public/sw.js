@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v46 Unified Prayer Times + Nabawi Imams & Muezzins) */
-const CACHE_VERSION = 'mg-pwa-fb-v52';
+const CACHE_VERSION = 'mg-pwa-fb-v53';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
@@ -34,7 +34,7 @@ const CORE_ASSETS = [
   '/firebase-api-shim.js?v=36',
   '/offline-engine.js?v=33',
   '/native-bridge.js?v=18',
-  '/i18n.js?v=28',
+  '/i18n.js?v=29',
   '/transport-data.js?v=31',
   '/walkable-subsites.js?v=26',
   '/planner.js?v=46',
