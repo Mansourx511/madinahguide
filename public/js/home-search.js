@@ -239,7 +239,7 @@ async function renderHome(isBackgroundRefresh = false) {
           <h1>${t('heroTitle')}</h1>
           <p>${t('heroSub')}</p>
           <form class="search-bar" onsubmit="event.preventDefault(); submitHomeSearch()">
-            <input id="homeQ" type="text" placeholder="${t('searchPlaceholder')}" />
+            <input id="homeQ" type="text" placeholder="${t('searchPlaceholder')}" aria-label="${t('searchPlaceholder')}" />
             <button type="submit" class="btn btn-gold">🔍 ${t('searchBtn')}</button>
           </form>
           <div class="hero-ctas">

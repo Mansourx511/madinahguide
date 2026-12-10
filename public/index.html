@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>دليل طيبة — Taibah Guide</title>
+  <meta name="description" content="دليل طيبة الشامل إلى المدينة المنورة — المساجد التاريخية ومعالم السيرة النبوية، مواقيت الصلاة وأئمة الحرم النبوي، خريطة النقل العام، رحلات مطار المدينة وقطار الحرمين بـ 14 لغة." />
+  <link rel="canonical" href="https://madinah-guide-sa.web.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="دليل طيبة — Taibah Guide" />
+  <meta property="og:title" content="دليل طيبة — دليلك الشامل إلى المدينة المنورة" />
+  <meta property="og:description" content="اكتشف المساجد التاريخية ومعالم السيرة، مواقيت الصلاة وأئمة الحرم النبوي، خريطة النقل العام، ورحلات مطار المدينة وقطار الحرمين بـ 14 لغة." />
+  <meta property="og:url" content="https://madinah-guide-sa.web.app/" />
+  <meta property="og:image" content="https://madinah-guide-sa.web.app/images/hero-madinah.webp" />
+  <meta property="og:locale" content="ar_SA" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="دليل طيبة — دليلك الشامل إلى المدينة المنورة" />
+  <meta name="twitter:description" content="اكتشف المساجد التاريخية ومعالم السيرة، مواقيت الصلاة وأئمة الحرم النبوي، خريطة النقل العام، ورحلات مطار المدينة وقطار الحرمين بـ 14 لغة." />
+  <meta name="twitter:image" content="https://madinah-guide-sa.web.app/images/hero-madinah.webp" />
   <meta name="theme-color" content="#09271d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -39,7 +52,7 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand" onclick="navigateTo('#/')">
+      <a class="brand" href="#/" onclick="event.preventDefault();navigateTo('#/')" aria-label="دليل طيبة — الرئيسية" style="text-decoration:none;color:inherit">
         <div class="brand-badge" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
             <path d="M6 26V11l1.2-4 1.2 4v15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -50,20 +63,19 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">دليل طيبة</div>
+          <div class="brand-title" data-i18n="brandTitle">دليل طيبة</div>
           <div class="brand-sub" data-i18n="tagline">دليلك الشامل إلى المدينة المنورة</div>
         </div>
-      </div>
+      </a>
 
       <button type="button" class="nav-toggle" id="navToggleBtn" onclick="toggleMobileNav()" aria-label="القائمة">☰</button>
 
       <nav class="nav-actions" id="mainNav">
         <button type="button" class="nav-link nav-link-active" data-nav="home" onclick="closeMobileNav();navigateTo('#/')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="home" data-strip-emoji="1">الرئيسية</span></button>
         <button type="button" class="nav-link" data-nav="search" onclick="closeMobileNav();navigateTo('#/search')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span data-i18n="explore" data-strip-emoji="1">استكشف الأماكن</span></button>
-        <button type="button" class="nav-link" onclick="closeMobileNav();jumpToSection('categoriesSection')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span data-i18n="categoriesNav" data-strip-emoji="1">التصنيفات</span></button>
         <button type="button" class="nav-link" data-nav="planner" onclick="closeMobileNav();navigateTo('#/planner')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span data-i18n="plannerNav" data-strip-emoji="1">خطط رحلتك</span></button>
         <button type="button" class="nav-link" data-nav="transport" onclick="closeMobileNav();navigateTo('#/transport')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg><span data-i18n="transportNav" data-strip-emoji="1">خارطة النقل</span></button>
-        <button type="button" class="nav-link" data-nav="travel" onclick="closeMobileNav();navigateTo('#/travel')">✈️🚄 <span>المطار والقطار</span></button>
+        <button type="button" class="nav-link" data-nav="travel" onclick="closeMobileNav();navigateTo('#/travel')">✈️🚄 <span data-i18n="travelNav" data-strip-emoji="1">المطار والقطار</span></button>
         <button type="button" class="nav-link" data-nav="map" onclick="closeMobileNav();navigateTo('#/map')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="mapNav" data-strip-emoji="1">الخريطة</span></button>
         <button type="button" class="nav-link" data-nav="visitor-places" onclick="closeMobileNav();navigateTo('#/visitor-places')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg><span data-i18n="visitorPlacesNav" data-strip-emoji="1">مواقع أضافها الزوار</span></button>
         <button type="button" class="nav-link" data-nav="favorites" onclick="closeMobileNav();navigateTo('#/favorites')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span data-i18n="favoritesNav" data-strip-emoji="1">مفضلتي</span></button>
@@ -81,8 +93,19 @@
           <option value="auto">🌐 تلقائي (لغة الجهاز)</option>
           <option value="ar">🇸🇦 العربية</option>
           <option value="en">🇬🇧 English</option>
+          <option value="ur">🇵🇰 اردو</option>
+          <option value="id">🇮🇩 Bahasa Indonesia</option>
+          <option value="ms">🇲🇾 Bahasa Melayu</option>
+          <option value="tr">🇹🇷 Türkçe</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="fa">🇮🇷 فارسی</option>
+          <option value="bn">🇧🇩 বাংলা</option>
+          <option value="hi">🇮🇳 हिन्दी</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="zh">🇨🇳 中文</option>
         </select>
-        <button type="button" class="nav-link" onclick="closeMobileNav();openAboutModal()"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span data-i18n="aboutNav" data-strip-emoji="1">نبذة عن التطبيق</span></button>
         <a class="btn btn-dark-pill staff-only-link" href="/admin.html"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="staffPanel" data-strip-emoji="1">دخول فريق العمل</span></a>
       </nav>
     </div>
@@ -92,16 +115,16 @@
     <section class="hero">
       <div class="container">
         <div class="hero-inner">
-          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px;cursor:pointer" onclick="navigateTo('#/planner')">✨ مدعوم بالذكاء الاصطناعي</div>
-          <h1>اكتشف المدينة المنورة</h1>
-          <p>دليلك لاكتشاف المساجد التاريخية ومعالم السيرة والمنطقة المركزية وأسواق التمور والمطاعم والفنادق</p>
+          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px;cursor:pointer" onclick="navigateTo('#/planner')" data-i18n="aiPoweredBadge">✨ مدعوم بالذكاء الاصطناعي</div>
+          <h1 data-i18n="heroTitle">اكتشف المدينة المنورة</h1>
+          <p data-i18n="heroSub">دليلك لاكتشاف المساجد التاريخية ومعالم السيرة والمنطقة المركزية وأسواق التمور والمطاعم والفنادق</p>
           <form class="search-bar" onsubmit="event.preventDefault(); if(window.submitHomeSearch) submitHomeSearch()">
-            <input id="homeQ" type="text" placeholder="ابحث عن مسجد، معلم سيرة، مطعم، سوق تمور، أو فندق..." />
-            <button type="submit" class="btn btn-gold">🔍 بحث</button>
+            <input id="homeQ" type="text" placeholder="ابحث عن مسجد، معلم سيرة، مطعم، سوق تمور، أو فندق..." aria-label="ابحث عن مسجد، معلم سيرة، مطعم، سوق تمور، أو فندق..." data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchPlaceholder" />
+            <button type="submit" class="btn btn-gold" data-i18n="searchBtn">🔍 بحث</button>
           </form>
           <div class="hero-ctas">
-            <button type="button" class="btn btn-gold" onclick="if(window.jumpToSection) jumpToSection('categoriesSection')">🧭 استكشف الأماكن</button>
-            <button type="button" class="btn btn-outline" onclick="navigateTo('#/map')">🗺️ استكشف الخريطة</button>
+            <button type="button" class="btn btn-gold" onclick="if(window.jumpToSection) jumpToSection('categoriesSection')" data-i18n="explore">🧭 استكشف الأماكن</button>
+            <button type="button" class="btn btn-outline" onclick="navigateTo('#/map')" data-i18n="exploreMapBtn">🗺️ استكشف الخريطة</button>
           </div>
         </div>
       </div>
@@ -125,7 +148,7 @@
           </svg>
         </div>
           <div>
-            <div class="brand-title">دليل طيبة</div>
+            <div class="brand-title" data-i18n="brandTitle">دليل طيبة</div>
             <div class="brand-sub" data-i18n="tagline">دليلك الشامل إلى المدينة المنورة</div>
           </div>
         </div>
@@ -153,19 +176,19 @@
         <div class="footer-links">
           <a href="#/planner" data-i18n="plannerNav">🗓️ خطط رحلتك</a>
           <a href="#/transport" data-i18n="transportNav">🚌 خارطة النقل</a>
-          <a href="#/imams">🕌 أئمة الحرم النبوي</a>
+          <a href="#/imams" data-i18n="footerImams">🕌 أئمة الحرم النبوي</a>
           <a href="#/search" data-i18n="footerExploreAll">🔎 استكشف جميع الأماكن</a>
           <a href="#/health" data-i18n="footerHealth">🏥 الصحة والعناية الطبية</a>
           <a href="#/favorites" data-i18n="footerFavorites">❤️ مواقعي المفضلة</a>
           <a class="staff-only-link" href="/admin.html" data-i18n="footerStaff">🔐 بوابة فريق العمل والمنسقين</a>
           <a href="/privacy.html" data-i18n="footerPrivacy">📜 سياسة الخصوصية</a>
-          <a href="/support.html">🛟 الدعم الفني</a>
+          <a href="/support.html" data-i18n="footerSupport">🛟 الدعم الفني</a>
         </div>
         <div class="footer-meta" data-i18n="footerMeta">المدينة المنورة، المملكة العربية السعودية · دليل عام مفتوح للجميع دون تسجيل دخول</div>
       </div>
     </div>
     <div class="container footer-sources" aria-label="مصادر البيانات">
-      <div class="footer-sources-title">مصادر البيانات والجهات الرسمية والمفتوحة</div>
+      <div class="footer-sources-title" data-i18n="footerSourcesTitle">مصادر البيانات والجهات الرسمية والمفتوحة</div>
       <div class="footer-sources-list">
         <a class="footer-source-pill" href="https://prh.gov.sa/" target="_blank" rel="noopener noreferrer" title="رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3c-3 2-5 4.8-5 8v9h10v-9c0-3.2-2-6-5-8Z"/><path d="M4 20h16M12 2v1"/></svg>
@@ -194,7 +217,7 @@
       </div>
     </div>
     <div class="container footer-bottom">
-      <span data-i18n="footerCopy">© 2026 دليل المدينة المنورة — جميع الحقوق محفوظة.</span>
+      <span data-i18n="footerCopy">© 2026 دليل طيبة — جميع الحقوق محفوظة.</span>
       <span style="color:#fde68a;font-weight:700">🎨 تصميم: هاجر منصور — طالبة هندسة الحاسب بجامعة طيبة · بـ 14 لغة · ✨ مدعوم بالذكاء الاصطناعي</span>
     </div>
   </footer>
@@ -202,10 +225,10 @@
   <div class="ios-install-banner" id="iosInstallBanner" hidden>
     <img src="/icons/icon-192.png" alt="دليل طيبة" class="ios-install-banner-ico" width="40" height="40" />
     <div class="ios-install-banner-text">
-      <div class="ios-install-banner-title" id="iosBannerTitle">أضف «دليل طيبة» لآيفونك</div>
-      <div class="ios-install-banner-sub" id="iosBannerSub">للتصفح بملء الشاشة كتطبيق آيفون مجاناً</div>
+      <div class="ios-install-banner-title" id="iosBannerTitle" data-i18n="iosBannerTitle">أضف «دليل طيبة» لآيفونك</div>
+      <div class="ios-install-banner-sub" id="iosBannerSub" data-i18n="iosBannerSub">للتصفح بملء الشاشة كتطبيق آيفون مجاناً</div>
     </div>
-    <button type="button" class="btn btn-gold ios-install-banner-btn" id="iosBannerAction" onclick="openInstallGuideModal('ios')">تثبيت</button>
+    <button type="button" class="btn btn-gold ios-install-banner-btn" id="iosBannerAction" onclick="openInstallGuideModal('ios')" data-i18n="iosBannerInstall">تثبيت</button>
     <button type="button" class="ios-install-banner-close" onclick="dismissIosInstallBanner()" aria-label="إغلاق">✕</button>
   </div>
 
@@ -229,20 +252,20 @@
       </span>
       <span class="ios-tab-lbl" data-i18n="favoritesNav" data-strip-emoji="1">مفضلتي</span>
     </button>
-    <button type="button" class="ios-tab" data-tab="imams" onclick="handleTabNav('#/imams')">
-      <span class="ios-tab-ico"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3 2-5 4.8-5 8v9h10v-9c0-3.2-2-6-5-8Z"/><path d="M4 20h16"/></svg></span>
-      <span class="ios-tab-lbl">الأئمة 3D</span>
+    <button type="button" class="ios-tab" data-tab="transport" onclick="handleTabNav('#/transport')">
+      <span class="ios-tab-ico"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span>
+      <span class="ios-tab-lbl" data-i18n="transportShort" data-strip-emoji="1">النقل</span>
     </button>
   </nav>
 
   <script defer src="/firebase-api-shim.js?v=36"></script>
   <script defer src="/offline-engine.js?v=33"></script>
   <script defer src="/native-bridge.js?v=18"></script>
-  <script defer src="/i18n.js?v=27"></script>
+  <script defer src="/i18n.js?v=28"></script>
   <script defer src="/planner.js?v=46"></script>
-  <script defer src="/js/core.js?v=35"></script>
+  <script defer src="/js/core.js?v=36"></script>
   <script defer src="/js/map-transit.js?v=26"></script>
-  <script defer src="/js/home-search.js?v=49"></script>
+  <script defer src="/js/home-search.js?v=50"></script>
   <script defer src="/js/place-detail.js?v=36"></script>
   <script defer src="/js/festivals.js?v=31"></script>
   <script defer src="/js/nabawi-imams.js?v=46"></script>

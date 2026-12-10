@@ -276,10 +276,17 @@ function applyDocumentLanguageState() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     let txt = t(el.getAttribute('data-i18n'));
     if (el.getAttribute('data-strip-emoji') === '1') {
-      txt = String(txt || '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D⊞❖➕❤️ℹ️👤🏠📍🗓️📱🚌📲]+\s*/u, '');
+      txt = String(txt || '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D⊞❖➕❤️ℹ️👤🏠📍🗓️📱🚌📲✈️🚄🛟🕌]+\s*/u, '');
     }
     el.textContent = txt;
   });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+  });
+  document.title = currentLang === 'ar' ? 'دليل طيبة — Taibah Guide' : `${t('brandTitle')} — Taibah Guide`;
   if (typeof updateIosInstallBannerText === 'function') updateIosInstallBannerText();
   renderLanguageSelector();
 }
