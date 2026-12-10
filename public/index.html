@@ -7,6 +7,21 @@
   <title>دليل طيبة — Taibah Guide</title>
   <meta name="description" content="دليل طيبة الشامل إلى المدينة المنورة — المساجد التاريخية ومعالم السيرة النبوية، مواقيت الصلاة وأئمة الحرم النبوي، خريطة النقل العام، رحلات مطار المدينة وقطار الحرمين بـ 14 لغة." />
   <link rel="canonical" href="https://madinah-guide-sa.web.app/" />
+  <link rel="alternate" hreflang="ar" href="https://madinah-guide-sa.web.app/" />
+  <link rel="alternate" hreflang="en" href="https://madinah-guide-sa.web.app/en/" />
+  <link rel="alternate" hreflang="ur" href="https://madinah-guide-sa.web.app/ur/" />
+  <link rel="alternate" hreflang="id" href="https://madinah-guide-sa.web.app/id/" />
+  <link rel="alternate" hreflang="ms" href="https://madinah-guide-sa.web.app/ms/" />
+  <link rel="alternate" hreflang="tr" href="https://madinah-guide-sa.web.app/tr/" />
+  <link rel="alternate" hreflang="fr" href="https://madinah-guide-sa.web.app/fr/" />
+  <link rel="alternate" hreflang="fa" href="https://madinah-guide-sa.web.app/fa/" />
+  <link rel="alternate" hreflang="bn" href="https://madinah-guide-sa.web.app/bn/" />
+  <link rel="alternate" hreflang="hi" href="https://madinah-guide-sa.web.app/hi/" />
+  <link rel="alternate" hreflang="es" href="https://madinah-guide-sa.web.app/es/" />
+  <link rel="alternate" hreflang="de" href="https://madinah-guide-sa.web.app/de/" />
+  <link rel="alternate" hreflang="ru" href="https://madinah-guide-sa.web.app/ru/" />
+  <link rel="alternate" hreflang="zh" href="https://madinah-guide-sa.web.app/zh/" />
+  <link rel="alternate" hreflang="x-default" href="https://madinah-guide-sa.web.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="دليل طيبة — Taibah Guide" />
   <meta property="og:title" content="دليل طيبة — دليلك الشامل إلى المدينة المنورة" />
@@ -47,7 +62,11 @@
           document.documentElement.classList.add('mg-offline');
         }
         var rtlSet = {ar:1,ur:1,fa:1,ps:1,sd:1,ug:1,dv:1,he:1,yi:1,ckb:1,ku:1};
-        var pref = localStorage.getItem('mg_lang_pref_v1') || 'auto';
+        var urlLang = new URLSearchParams(location.search).get('lang');
+        if (urlLang) {
+          try { localStorage.setItem('mg_lang_pref_v1', urlLang); } catch(_) {}
+        }
+        var pref = urlLang || localStorage.getItem('mg_lang_pref_v1') || 'auto';
         var raw = pref === 'auto'
           ? ((navigator.languages && navigator.languages[0]) || navigator.language || 'ar')
           : pref;
