@@ -2403,9 +2403,9 @@
       const reviewBody = {
         id: rid,
         place_id: pid,
-        reviewer_name: String(fields.reviewer_name || 'زائر').trim() || 'زائر',
+        reviewer_name: String(fields.reviewer_name || 'زائر').trim().slice(0, 80) || 'زائر',
         rating,
-        comment,
+        comment: comment.slice(0, 2000),
         status: 'pending',
         created_at: new Date().toISOString(),
       };
@@ -2432,20 +2432,20 @@
       const sid = nextIntId();
       const subBody = {
         id: sid,
-        place_name: placeName,
-        name_ar: placeName,
-        name_en: String(fields.name_en || '').trim(),
-        google_maps_url: String(fields.google_maps_url || '').trim(),
-        description: String(fields.description || '').trim(),
-        suggested_category_text: String(fields.suggested_category_text || fields.category_slug || '').trim(),
-        suggested_subcategory_text: String(fields.suggested_subcategory_text || '').trim(),
-        district: String(fields.district || fields.area || '').trim(),
-        phone: String(fields.phone || '').trim(),
-        recommendation: String(fields.recommendation || '').trim(),
-        working_hours: String(fields.working_hours || '').trim(),
-        pricing_info: String(fields.pricing_info || '').trim(),
-        website: String(fields.website || '').trim(),
-        notes: String(fields.notes || '').trim(),
+        place_name: placeName.slice(0, 160),
+        name_ar: placeName.slice(0, 160),
+        name_en: String(fields.name_en || '').trim().slice(0, 160),
+        google_maps_url: String(fields.google_maps_url || '').trim().slice(0, 500),
+        description: String(fields.description || '').trim().slice(0, 2000),
+        suggested_category_text: String(fields.suggested_category_text || fields.category_slug || '').trim().slice(0, 200),
+        suggested_subcategory_text: String(fields.suggested_subcategory_text || '').trim().slice(0, 200),
+        district: String(fields.district || fields.area || '').trim().slice(0, 160),
+        phone: String(fields.phone || '').trim().slice(0, 60),
+        recommendation: String(fields.recommendation || '').trim().slice(0, 2000),
+        working_hours: String(fields.working_hours || '').trim().slice(0, 200),
+        pricing_info: String(fields.pricing_info || '').trim().slice(0, 200),
+        website: String(fields.website || '').trim().slice(0, 500),
+        notes: String(fields.notes || '').trim().slice(0, 2000),
         source: 'الموقع (إضافة زائر مباشرة)',
         status: 'pending',
         created_at: new Date().toISOString(),
@@ -2469,14 +2469,19 @@
     if (sugCatMatch && method === 'POST') {
       const { fields } = await parseBodyOrFormData(init);
       const sid = nextIntId();
-      await fsCreateCollectionDoc('mg_inbox_suggestions', sid, {
+      const sugBody = {
         id: sid,
         place_id: Number(sugCatMatch[1]),
         suggested_category_id: Number(fields.suggested_category_id || 0),
-        reason: String(fields.reason || ''),
+        reason: String(fields.reason || '').trim().slice(0, 600),
         status: 'pending',
         created_at: new Date().toISOString(),
-      }, false);
+      };
+      if (!isOnlineNow() && !isReplay && window.MG_OFFLINE) {
+        window.MG_OFFLINE.enqueueOutbox({ url: p, method: 'POST', body: fields });
+        return jsonResponse({ ok: true, id: sid, queued_offline: true, status: 'pending' }, 201);
+      }
+      await fsCreateCollectionDoc('mg_inbox_suggestions', sid, sugBody, false);
       return jsonResponse({ ok: true, id: sid, status: 'pending' }, 201);
     }
 

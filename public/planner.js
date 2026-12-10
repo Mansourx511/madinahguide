@@ -72,7 +72,15 @@
     const sunrise = sunAngleTime(jd + 0.25, lat, 0.833, true) + shift;
     const asr = asrTime(jd + 0.6, lat) + shift;
     const maghrib = sunAngleTime(jd + 0.75, lat, 0.833, false) + shift;
-    const isha = maghrib + 1.5; // Umm al-Qura 90 mins after Maghrib
+    let isRamadan = false;
+    try {
+      const hMonth = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+        timeZone: 'Asia/Riyadh',
+        month: 'numeric',
+      }).format(new Date());
+      isRamadan = String(hMonth).trim() === '9';
+    } catch (_) {}
+    const isha = maghrib + (isRamadan ? 2.0 : 1.5); // Umm al-Qura: 120 mins in Ramadan, 90 mins otherwise
 
     const nowH = madinahNow.getHours() + madinahNow.getMinutes() / 60;
     const list = [

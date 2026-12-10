@@ -19,6 +19,109 @@ service cloud.firestore {
           && request.resource.data[field].size() <= maxLen);
     }
 
+    function isValidOptionalId() {
+      return !('id' in request.resource.data)
+        || (request.resource.data.id is string && request.resource.data.id.size() <= 120)
+        || request.resource.data.id is number;
+    }
+
+    function isValidInboxReview() {
+      return request.resource.data.keys().hasAll([
+          'place_id',
+          'rating',
+          'comment',
+          'status',
+          'created_at'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'place_id',
+          'reviewer_name',
+          'rating',
+          'comment',
+          'status',
+          'created_at'
+        ])
+        && isValidOptionalId()
+        && request.resource.data.place_id is number
+        && isValidOptionalString('reviewer_name', 0, 80)
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && validStringLength('comment', 2, 2000)
+        && request.resource.data.status == 'pending'
+        && validStringLength('created_at', 10, 40);
+    }
+
+    function isValidInboxSubmission() {
+      return request.resource.data.keys().hasAll([
+          'place_name',
+          'status',
+          'created_at'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'place_name',
+          'name_ar',
+          'name_en',
+          'google_maps_url',
+          'description',
+          'suggested_category_text',
+          'suggested_subcategory_text',
+          'district',
+          'phone',
+          'recommendation',
+          'working_hours',
+          'pricing_info',
+          'website',
+          'notes',
+          'source',
+          'status',
+          'created_at'
+        ])
+        && isValidOptionalId()
+        && validStringLength('place_name', 2, 160)
+        && isValidOptionalString('name_ar', 0, 200)
+        && isValidOptionalString('name_en', 0, 200)
+        && isValidOptionalString('google_maps_url', 0, 500)
+        && isValidOptionalString('description', 0, 2000)
+        && isValidOptionalString('suggested_category_text', 0, 200)
+        && isValidOptionalString('suggested_subcategory_text', 0, 200)
+        && isValidOptionalString('district', 0, 200)
+        && isValidOptionalString('phone', 0, 200)
+        && isValidOptionalString('recommendation', 0, 2000)
+        && isValidOptionalString('working_hours', 0, 200)
+        && isValidOptionalString('pricing_info', 0, 200)
+        && isValidOptionalString('website', 0, 500)
+        && isValidOptionalString('notes', 0, 2000)
+        && isValidOptionalString('source', 0, 200)
+        && request.resource.data.status == 'pending'
+        && validStringLength('created_at', 10, 40);
+    }
+
+    function isValidInboxSuggestion() {
+      return request.resource.data.keys().hasAll([
+          'place_id',
+          'suggested_category_id',
+          'status',
+          'created_at'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'place_id',
+          'suggested_category_id',
+          'reason',
+          'status',
+          'created_at'
+        ])
+        && isValidOptionalId()
+        && request.resource.data.place_id is number
+        && request.resource.data.suggested_category_id is number
+        && isValidOptionalString('reason', 0, 600)
+        && request.resource.data.status == 'pending'
+        && validStringLength('created_at', 10, 40);
+    }
+
     function isValidAnalyticsVisit() {
       return request.resource.data.keys().hasAll([
           'session_id',
@@ -55,12 +158,24 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.email == 'ab03bad@gmail.com' ||
-        exists(/databases/$(database)/documents/mg_admins/$(request.auth.uid)) ||
-        (request.auth.token.email != null &&
-          exists(/databases/$(database)/documents/mg_admin_emails/$(request.auth.token.email)))
-      );
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'ab03bad@gmail.com' ||
+          exists(/databases/$(database)/documents/mg_admins/$(request.auth.uid)) ||
+          (request.auth.token.email != null &&
+            exists(/databases/$(database)/documents/mg_admin_emails/$(request.auth.token.email)))
+        );
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'ab03bad@gmail.com' ||
+          (exists(/databases/$(database)/documents/mg_admins/$(request.auth.uid)) &&
+            get(/databases/$(database)/documents/mg_admins/$(request.auth.uid)).data.role == 'super_admin')
+        );
     }
 
     // Public live overlays (places overrides, videos, approved reviews, festivals, about, home order, health, announcements)
@@ -77,25 +192,18 @@ service cloud.firestore {
 
     // Public visitor review submissions (pending moderation)
     match /mg_inbox_reviews/{docId} {
-      allow create: if request.resource.data.keys().hasAll(['place_id', 'rating', 'comment', 'status'])
-        && request.resource.data.status == 'pending'
-        && request.resource.data.rating is number
-        && request.resource.data.rating >= 1
-        && request.resource.data.rating <= 5
-        && request.resource.data.comment is string
-        && request.resource.data.comment.size() >= 2
-        && request.resource.data.comment.size() <= 2000;
+      allow create: if isValidInboxReview();
       allow read, update, delete: if isAdmin();
     }
 
     // Public visitor place submissions & category suggestions (pending moderation)
     match /mg_inbox_submissions/{docId} {
-      allow create: if request.resource.data.status == 'pending';
+      allow create: if isValidInboxSubmission();
       allow read, update, delete: if isAdmin();
     }
 
     match /mg_inbox_suggestions/{docId} {
-      allow create: if request.resource.data.status == 'pending';
+      allow create: if isValidInboxSuggestion();
       allow read, update, delete: if isAdmin();
     }
 
@@ -113,12 +221,12 @@ service cloud.firestore {
 
     match /mg_admins/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if isAdmin();
+      allow write: if isSuperAdmin();
     }
 
     match /mg_admin_emails/{email} {
       allow read: if isSignedIn() && (request.auth.token.email == email || isAdmin());
-      allow write: if isAdmin();
+      allow write: if isSuperAdmin();
     }
 
     // Deny everything else by default

@@ -196,8 +196,15 @@ function t(k) {
 function esc(v) {
   return String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;').replace(/\\/g, '&#92;');
 }
+
+function safeUrl(u) {
+  const s = String(u || '').trim();
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+window.safeUrl = safeUrl;
 
 const CATEGORY_THUMBS = {
   'seerah-mosques': '/images/cat-seerah-mosques.webp',

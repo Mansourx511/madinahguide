@@ -13,6 +13,16 @@
     return Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
   }
 
+  function getNativePlatform() {
+    const cap = getCap();
+    if (cap && typeof cap.getPlatform === 'function') {
+      return String(cap.getPlatform() || 'web').toLowerCase();
+    }
+    if (/android/i.test(navigator.userAgent || '')) return 'android';
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent || '')) return 'ios';
+    return 'web';
+  }
+
   function getPlugin(name) {
     const cap = getCap();
     return cap && cap.Plugins ? cap.Plugins[name] || null : null;
@@ -20,7 +30,13 @@
 
   async function initNativeUi() {
     if (!isNativeApp()) return;
-    document.documentElement.classList.add('is-native-ios');
+    const plat = getNativePlatform();
+    document.documentElement.classList.add('is-native-app');
+    if (plat === 'android') {
+      document.documentElement.classList.add('is-native-android');
+    } else if (plat === 'ios') {
+      document.documentElement.classList.add('is-native-ios');
+    }
     try {
       const StatusBar = getPlugin('StatusBar');
       if (StatusBar) {
@@ -125,6 +141,7 @@
 
   global.MG_NATIVE = {
     isNativeApp,
+    getNativePlatform,
     hapticTap,
     getCurrentPositionNative,
     sharePlace,

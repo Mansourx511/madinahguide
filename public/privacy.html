@@ -27,9 +27,11 @@
       <h2>العربية — سياسة الخصوصية</h2>
       <p>يحترم تطبيق <strong>دليل طيبة (Taibah Guide)</strong> خصوصية الزوار بالكامل. التطبيق متاح مجاناً لجميع زوار المدينة المنورة <strong>دون الحاجة إلى إنشاء حساب أو تسجيل دخول</strong>.</p>
       <ul>
-        <li><strong>الموقع الجغرافي (GPS):</strong> يُستخدم الموقع الجغرافي بشكل اختياري فقط — وعند موافقتك — لعرض المسار من موقعك إلى المعالم والأماكن في المدينة المنورة، وحساب المسافة مشياً وأقرب محطة نقل عام (حافلات المدينة). <strong>لا يتم تخزين أو مشاركة أو بيع موقعك الجغرافي على أي خادم خارجي.</strong> وفي حال رفض إذن الموقع، يعتمد التطبيق المسجد النبوي الشريف كنقطة انطلاق افتراضية.</li>
-        <li><strong>البيانات المحفوظة محلياً:</strong> يتم حفظ تفضيلاتك (اللغة المختارة، الأماكن المفضلة، ومخطط رحلتك) محلياً على جهازك فقط.</li>
-        <li><strong>الخدمات الخارجية:</strong> قد يتصل التطبيق بخدمات عامة موثوقة لعرض الخرائط (OpenStreetMap)، ومسارات الطرق والمشي، والطقس الحي (Open-Meteo)، ومواقيت الصلاة (AlAdhan)، وتضمين مقاطع YouTube.</li>
+        <li><strong>الموقع الجغرافي وحساب المسارات (GPS &amp; Routing):</strong> يُستخدم الموقع الجغرافي بشكل اختياري فقط — وعند موافقتك — لعرض المسار من موقعك إلى المعالم، وحساب المسافة مشياً وأقرب محطة نقل عام. عند طلب حساب مسار على الخريطة، تُرسل إحداثيات المسار المطلوب إلى خادم التوجيه العام (OpenStreetMap / OSRM) وخادم التطبيق لعرض خط السير. وفي حال رفض إذن الموقع، يعتمد التطبيق المسجد النبوي الشريف كنقطة انطلاق افتراضية.</li>
+        <li><strong>البيانات المحفوظة محلياً:</strong> يتم حفظ تفضيلاتك (اللغة المختارة، الأماكن المفضلة، مخطط رحلتك، وطابور الإرسال المؤقت عند انقطاع الإنترنت) محلياً على جهازك.</li>
+        <li><strong>إحصائيات الزيارات وتحسين الخدمة:</strong> لقياس الاستخدام وتحسين تجربة الزوار بـ 14 لغة، يسجّل التطبيق معرّف جلسة عشوائي مؤقت/محلي (بدون تسجيل دخول أو اسم أو بريد إلكتروني)، بالإضافة إلى نوع الجهاز، نظام التشغيل، المتصفح، اللغة المستخدمة، الدولة/عنوان IP العام، والصفحات أو المعالم التي تمت زيارتها، وذلك ضمن سجلات إحصائية للإدارة فقط.</li>
+        <li><strong>مشاركات الزوار:</strong> عند إرسالك موقعاً جديداً أو تقييماً أو اقتراح تصنيف طوعاً، تُحفظ بيانات المشاركة في قاعدة البيانات (Firestore) بحالة «قيد المراجعة» حتى تعتمدها الإدارة.</li>
+        <li><strong>الخدمات الخارجية:</strong> قد يتصل التطبيق بخدمات عامة موثوقة لعرض الخرائط (OpenStreetMap)، ومسارات الطرق والمشي (OSRM)، والطقس الحي (Open-Meteo)، ومواقيت الصلاة (AlAdhan)، وجداول المطار والقطار (طيبة للمطارات / سار الحرمين)، وتضمين مقاطع YouTube.</li>
         <li><strong>خصوصية الأطفال:</strong> التطبيق مناسب للعائلات ولا يجمع بيانات شخصية تعريفية من الأطفال أو البالغين.</li>
       </ul>
       <p>للاستفسارات المتعلقة بالخصوصية، تواصل معنا عبر صفحة <a href="/support.html">الدعم الفني والتواصل</a> أو البريد الإلكتروني: <a href="mailto:ab03bad@gmail.com">ab03bad@gmail.com</a>.</p>
@@ -39,9 +41,11 @@
       <h2>English — Privacy Policy</h2>
       <p><strong>Taibah Guide (دليل طيبة)</strong> respects your privacy. The app is an open tourism and visitor guide for Al-Madinah Al-Munawwarah and requires <strong>no account registration or login</strong>.</p>
       <ul>
-        <li><strong>Location Data (Optional):</strong> With your permission ("While Using the App"), your GPS location is used solely on-device to show nearby landmarks, walking routes, and the nearest Madinah Bus boarding stop. <strong>We do not collect, store, track, or sell your location history.</strong> If permission is declined, the map defaults cleanly to Al-Masjid an-Nabawi.</li>
-        <li><strong>On-Device Storage:</strong> Your chosen language, favorite places, and trip itinerary are stored locally on your device only.</li>
-        <li><strong>Third-Party Services:</strong> The app connects to public services to render map tiles (OpenStreetMap), road/walking geometry, live Madinah weather (Open-Meteo), prayer times (AlAdhan), and embedded YouTube videos.</li>
+        <li><strong>Location &amp; Routing Data (Optional):</strong> With your permission ("While Using the App"), your GPS location is used to show nearby landmarks, walking/driving routes, and the nearest Madinah Bus stop. When you request a route on the map, the route coordinates are sent to the public routing service (OpenStreetMap / OSRM) to compute the path geometry. If location permission is declined, the map defaults cleanly to Al-Masjid an-Nabawi.</li>
+        <li><strong>On-Device Storage:</strong> Your chosen language, favorite places, trip itinerary, and offline submission queue are stored locally on your device.</li>
+        <li><strong>Pseudonymous Usage Analytics:</strong> To improve visitor experience across 14 languages, the app records a pseudonymous session/visitor identifier (with no account, name, or email), device type, OS, browser, selected language, country/public IP, and visited page/place slugs in admin-only analytics logs.</li>
+        <li><strong>User Submissions:</strong> If you voluntarily submit a place, review, or category suggestion, the submitted text is stored in Cloud Firestore in a pending moderation queue.</li>
+        <li><strong>Third-Party Services:</strong> The app connects to public services to render map tiles (OpenStreetMap), road/walking geometry (OSRM), live Madinah weather (Open-Meteo), prayer times (AlAdhan), flight/rail schedules (Tibah Airports / SAR Haramain), and embedded YouTube videos.</li>
         <li><strong>No Tracking or Ads:</strong> Taibah Guide does not use third-party advertising trackers or cross-app tracking.</li>
       </ul>
       <p>For privacy inquiries or support, visit our <a href="/support.html">Support Page</a> or email <a href="mailto:ab03bad@gmail.com">ab03bad@gmail.com</a>.</p>
