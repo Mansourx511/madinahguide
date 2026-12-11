@@ -5,7 +5,7 @@ let homeMarkersLayer = null;
 
 const CATEGORY_MARKER_STYLE = {
   'seerah-mosques': { color: '#0f3d2e', icon: '🕌' },
-  'central-area': { color: '#b45309', icon: '🕋' },
+  'central-area': { color: '#b45309', icon: '🕌' },
   restaurants: { color: '#c2410c', icon: '🍽️' },
   cafes: { color: '#92400e', icon: '☕' },
   hotels: { color: '#0369a1', icon: '🏨' },

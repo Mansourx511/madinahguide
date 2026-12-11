@@ -123,7 +123,7 @@
         <div class="essentials-quick-links">
           <a class="btn btn-gold" href="#/planner">🗓️ ${escFn(global.t ? global.t('plannerNav').replace(/^[^\w\u0600-\u06FF]+\s*/, '') : (isAr ? 'خطط رحلتك' : 'Trip Planner'))}</a>
           <a class="btn btn-green" href="#/transport">🚌 ${escFn(global.t ? global.t('transportNav').replace(/^[^\w\u0600-\u06FF]+\s*/, '') : (isAr ? 'خارطة النقل' : 'Transit Map'))}</a>
-          <a class="btn btn-soft" href="https://www.nusuk.sa/" target="_blank" rel="noopener">🕋 ${escFn(isAr ? 'نسك (الروضة الشريفة) ↗' : 'Nusuk (Rawdah) ↗')}</a>
+          <a class="btn btn-soft" href="https://www.nusuk.sa/" target="_blank" rel="noopener">🕌 ${escFn(isAr ? 'نسك (الروضة الشريفة) ↗' : 'Nusuk (Rawdah) ↗')}</a>
           ${!(global.Capacitor && global.Capacitor.isNativePlatform && global.Capacitor.isNativePlatform()) ? `<button type="button" id="mgOfflineMapDlBtn" class="btn btn-soft" onclick="MG_PLANNER.cacheOfflineMapPack(this)">📥 ${escFn(localStorage.getItem('mg_offline_map_cached_v24') ? (isAr ? 'خريطة المدينة محفوظة ✓' : 'Offline Map Saved ✓') : (isAr ? 'حفظ الخريطة دون إنترنت' : 'Save Offline Map'))}</button>` : ''}
         </div>
         <div id="madinahWeatherCard" class="madinah-weather-box madinah-weather-dark">
