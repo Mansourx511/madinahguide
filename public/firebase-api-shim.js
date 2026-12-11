@@ -2693,10 +2693,14 @@
           translated_description: v.description || '',
         };
       });
+      const isRayyis = (x) => /الريس|rayyis/i.test(String((x && x.channel) || ''));
       vids.sort((a, b) => {
         const an = a.is_native_lang ? 1 : 0;
         const bn = b.is_native_lang ? 1 : 0;
         if (an !== bn) return bn - an;
+        const ar = isRayyis(a) ? 1 : 0;
+        const br = isRayyis(b) ? 1 : 0;
+        if (ar !== br) return br - ar;
         const ae = normLang(a.lang) === 'en' ? 1 : 0;
         const be = normLang(b.lang) === 'en' ? 1 : 0;
         return be - ae;

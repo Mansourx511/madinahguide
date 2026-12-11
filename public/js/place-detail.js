@@ -375,6 +375,10 @@ function renderSingleYouTubeCardHtml(v, list, searchUrl, containerKey, activeIdx
   const isAr = currentLang === 'ar';
   const title = v.translated_title || v.title || '';
   const desc = v.translated_description || v.description || '';
+  const isRayyis = /الريس|rayyis/i.test(String(v.channel || ''));
+  const featuredBadge = isRayyis
+    ? `<span class="badge" style="background:linear-gradient(135deg,#92400e,#d97706);color:#fff">⭐ ${esc(isAr ? 'فيديو مختار · محمد الريس' : 'Featured · Muhammad Al-Rayyis')}</span>`
+    : '';
   const nativeBadge = v.is_native_lang
     ? `<span class="badge badge-green">🎬 ${esc(isAr ? `بلغتك (${v.lang})` : `Native (${v.lang})`)}</span>`
     : `<span class="badge badge-gold">🌐 ${esc(isAr
@@ -383,11 +387,12 @@ function renderSingleYouTubeCardHtml(v, list, searchUrl, containerKey, activeIdx
   const chipsHtml = list.length > 1 ? `
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
       ${list.map((item, idx) => {
-        const icon = item.is_native_lang ? '🎬' : '🌐';
+        const icon = /الريس|rayyis/i.test(String(item.channel || '')) ? '⭐' : (item.is_native_lang ? '🎬' : '🌐');
+        const label = item.channel ? item.channel : (item.lang || '').toUpperCase();
         return `
         <button type="button" class="btn ${idx === activeIdx ? 'btn-green' : 'btn-soft'}" style="padding:5px 10px;font-size:12px"
                 onclick="switchYouTubeExperience('${esc(containerKey)}', ${idx})">
-          ${icon} ${esc((item.lang || '').toUpperCase())} ${item.duration ? `· ${esc(item.duration)}` : ''}
+          ${icon} ${esc(label)} ${item.duration ? `· ${esc(item.duration)}` : ''}
         </button>`;
       }).join('')}
     </div>
@@ -407,7 +412,7 @@ function renderSingleYouTubeCardHtml(v, list, searchUrl, containerKey, activeIdx
   return `
     ${chipsHtml}
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${nativeBadge}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${featuredBadge}${nativeBadge}</div>
       <span style="font-size:12px;color:#4b5563">${esc(isAr ? `تشغيل داخل التطبيق · الترجمة (CC): ${currentLang}` : `In-App Player · Captions (CC): ${currentLang}`)}</span>
     </div>
     ${playerHtml}
@@ -464,6 +469,142 @@ async function loadPlaceVideos(placeId) {
     box.innerHTML = `<h3 style="margin:0 0 6px">🎬 ${esc(isAr ? 'تجارب الزوار بالفيديو' : 'Visitor Video Experiences')}</h3><p style="margin:0;color:#6b7280;font-size:13.5px">${esc(isAr ? 'تعذر تحميل الفيديوهات الآن.' : 'Could not load videos right now.')}</p>`;
   }
 }
+
+let __featuredVideosCache = null;
+
+function openFeaturedVideoModal(videoId, title, placeSlug, placeName) {
+  const existing = document.getElementById('mgFeaturedVideoModal');
+  if (existing) existing.remove();
+  const isAr = currentLang === 'ar';
+  const safeId = String(videoId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeId) return;
+  const embedUrl = `https://www.youtube.com/embed/${safeId}?autoplay=1&playsinline=1&modestbranding=1&rel=0&cc_load_policy=1&hl=${encodeURIComponent(currentLang || 'ar')}`;
+  const wrap = document.createElement('div');
+  wrap.id = 'mgFeaturedVideoModal';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(9,31,23,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px';
+  wrap.innerHTML = `
+    <div class="card" style="width:100%;max-width:760px;padding:16px;margin:0;background:#fff;border:1.5px solid #d4af37">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+        <strong style="color:#0f3d2e;font-size:15.5px">🎬 ${esc(title || '')}</strong>
+        <button type="button" class="btn btn-soft" data-close-vid="1" aria-label="${esc(isAr ? 'إغلاق' : 'Close')}">✕</button>
+      </div>
+      <div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#091f17;margin-bottom:12px">
+        <iframe src="${esc(embedUrl)}" title="${esc(title || '')}" style="position:absolute;inset:0;width:100%;height:100%;border:0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="badge" style="background:linear-gradient(135deg,#92400e,#d97706);color:#fff">⭐ ${esc(isAr ? 'عدسة محمد الريس · جولات المدينة' : 'Muhammad Al-Rayyis · Madinah Tours')}</span>
+        ${placeSlug ? `<button type="button" class="btn btn-green" data-go-place="${esc(placeSlug)}">📍 ${esc(isAr ? `تفاصيل ${placeName || 'المعلم'}` : `View ${placeName || 'Place'}`)} ←</button>` : ''}
+      </div>
+    </div>
+  `;
+  wrap.addEventListener('click', (e) => {
+    if (e.target === wrap || (e.target && e.target.closest && e.target.closest('[data-close-vid]'))) {
+      wrap.remove();
+      return;
+    }
+    const goBtn = e.target && e.target.closest ? e.target.closest('[data-go-place]') : null;
+    if (goBtn) {
+      const sl = goBtn.getAttribute('data-go-place');
+      wrap.remove();
+      if (sl) navigateTo(`/place/${sl}`);
+    }
+  });
+  document.body.appendChild(wrap);
+}
+
+async function mountHomeFeaturedVideos(containerId) {
+  const host = document.getElementById(containerId);
+  if (!host) return;
+  const isOnline = (window.MG_OFFLINE && typeof window.MG_OFFLINE.isOnline === 'function')
+    ? window.MG_OFFLINE.isOnline()
+    : (typeof navigator === 'undefined' || navigator.onLine !== false);
+  if (!isOnline) { host.innerHTML = ''; return; }
+  const isAr = currentLang === 'ar';
+  try {
+    if (!__featuredVideosCache) {
+      const r = await fetch('/static-api/bundle-details.json?v=33');
+      if (!r.ok) return;
+      const det = await r.json();
+      const vbp = (det && det.videosByPlace) || {};
+      const bySlug = (det && det.placesBySlug) || {};
+      const seenVid = new Set();
+      const picked = [];
+      for (const [k, entry] of Object.entries(vbp)) {
+        const arr = (entry && entry.videos) || (Array.isArray(entry) ? entry : []);
+        const slugKey = !/^\d+$/.test(k) ? k : '';
+        const plObj = (slugKey && bySlug[slugKey] && bySlug[slugKey].place) || null;
+        for (const v of arr) {
+          if (!v || !v.video_id || seenVid.has(v.video_id)) continue;
+          if (!/الريس|rayyis/i.test(String(v.channel || ''))) continue;
+          seenVid.add(v.video_id);
+          picked.push({
+            video_id: v.video_id,
+            title: String(v.title || '').trim(),
+            channel: String(v.channel || 'محمد الريس').trim(),
+            slug: slugKey || (plObj && plObj.slug) || '',
+            placeName: plObj ? (isAr ? (plObj.name_ar || plObj.name_en) : (plObj.name_en || plObj.name_ar)) : '',
+          });
+        }
+      }
+      __featuredVideosCache = picked;
+    }
+    if (!host.isConnected || !__featuredVideosCache.length) return;
+    const items = __featuredVideosCache;
+    host.innerHTML = `
+      <div class="card" style="margin:0;border:1.5px solid #e5dbc7;background:#fff;padding:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <div>
+            <div style="display:inline-flex;align-items:center;gap:6px;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;margin-bottom:4px">
+              ⭐ ${esc(isAr ? 'جولات ميدانية مختارة في المدينة المنورة' : 'Curated Madinah Field Tours')}
+            </div>
+            <h2 class="section-title" style="margin:0;font-size:19px">🎬 ${esc(isAr ? 'فيديوهات مختارة — عدسة محمد الريس' : 'Featured Videos — Muhammad Al-Rayyis')}</h2>
+          </div>
+          <span class="badge badge-gold">${items.length} ${esc(isAr ? 'فيديو مختار' : 'featured videos')}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
+          ${items.map((item, i) => `
+            <article class="card" style="margin:0;padding:0;overflow:hidden;border:1px solid #e5dbc7;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer" data-fv-idx="${i}">
+              <div>
+                <div style="position:relative;aspect-ratio:16/9;background:#091f17;overflow:hidden">
+                  <img src="https://i.ytimg.com/vi/${esc(item.video_id)}/hqdefault.jpg" alt="${esc(item.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" />
+                  <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(9,31,23,0.68),transparent 55%);display:flex;align-items:center;justify-content:center">
+                    <span style="width:44px;height:44px;border-radius:999px;background:rgba(212,175,55,0.95);color:#09271d;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,0.3)">▶</span>
+                  </div>
+                </div>
+                <div style="padding:10px 12px 6px">
+                  <div style="font-size:11.5px;font-weight:800;color:#92400e;margin-bottom:4px">📺 ${esc(item.channel)}</div>
+                  <h3 style="margin:0;font-size:13.5px;line-height:1.5;color:#0f3d2e">${esc(item.title.slice(0, 88))}${item.title.length > 88 ? '...' : ''}</h3>
+                </div>
+              </div>
+              <div style="padding:8px 12px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <button type="button" class="btn btn-gold" style="padding:5px 10px;font-size:12px" data-fv-play="${i}">▶ ${esc(isAr ? 'مشاهدة الآن' : 'Watch Now')}</button>
+                ${item.slug ? `<button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px" data-fv-place="${esc(item.slug)}">📍 ${esc(isAr ? 'المعلم' : 'Place')}</button>` : ''}
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    host.querySelectorAll('[data-fv-idx]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        const plBtn = e.target && e.target.closest ? e.target.closest('[data-fv-place]') : null;
+        if (plBtn) {
+          e.stopPropagation();
+          navigateTo(`/place/${plBtn.getAttribute('data-fv-place')}`);
+          return;
+        }
+        const idx = Number(card.getAttribute('data-fv-idx'));
+        const it = items[idx];
+        if (it) openFeaturedVideoModal(it.video_id, it.title, it.slug, it.placeName);
+      });
+    });
+    if (currentLang !== 'ar' && MG_I18N && MG_I18N.scheduleDomTranslation) {
+      MG_I18N.scheduleDomTranslation(currentLang);
+    }
+  } catch (_) {}
+}
+window.mountHomeFeaturedVideos = mountHomeFeaturedVideos;
 
 if (typeof window !== 'undefined' && !window.__mgVideoConnectivityHooked) {
   window.__mgVideoConnectivityHooked = true;
