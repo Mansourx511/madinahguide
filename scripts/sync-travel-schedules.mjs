@@ -126,6 +126,10 @@ async function syncMadinahFlights() {
     flights,
   };
 
+  if (!flights.length) {
+    console.warn('No Madinah flights returned; keeping existing madinah-flights.json.');
+    return;
+  }
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(path.join(OUT_DIR, 'madinah-flights.json'), JSON.stringify(out), 'utf8');
   console.log(`Synced ${out.total} Madinah flights (${out.departures_count} dep, ${out.arrivals_count} arr).`);
@@ -246,8 +250,33 @@ async function syncHaramainTimetable() {
     }
   }
 
+  // If late night / no trips returned for today, also fetch tomorrow's schedule
+  if (departures.length === 0 && arrivals.length === 0) {
+    const tom = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const tomFmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit',
+    });
+    const tp = Object.fromEntries(tomFmt.formatToParts(tom).map((p) => [p.type, p.value]));
+    const tomDdMmYyyy = `${tp.day}/${tp.month}/${tp.year}`;
+    for (const st of otherStations) {
+      try {
+        const htmlDep = await fetchHhrHtml(5, st, tomDdMmYyyy);
+        departures.push(...parseHhrRows(htmlDep, 5, st));
+      } catch (_) {}
+      try {
+        const htmlArr = await fetchHhrHtml(st, 5, tomDdMmYyyy);
+        arrivals.push(...parseHhrRows(htmlArr, st, 5));
+      } catch (_) {}
+    }
+  }
+
   departures.sort((a, b) => String(a.sortKey).localeCompare(String(b.sortKey)));
   arrivals.sort((a, b) => String(a.sortKey).localeCompare(String(b.sortKey)));
+
+  if (departures.length === 0 && arrivals.length === 0) {
+    console.warn('Haramain timetable returned 0 trips; keeping existing haramain-timetable.json.');
+    return;
+  }
 
   const out = {
     ok: true,
