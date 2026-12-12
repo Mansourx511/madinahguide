@@ -13,6 +13,78 @@
     '', 'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
     'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة',
   ];
+  const HIJRI_MONTHS_EN = [
+    '', 'Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Awwal', 'Jumada al-Thani',
+    'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhul-Qadah', 'Dhul-Hijjah',
+  ];
+  const PERSON_NAMES_EN = {
+    'عبدالمجيد بن سلامة السريحي': 'Abdulmajeed bin Salamah Al-Suraihi',
+    'أ.د.محمد بن أحمد برهجي': 'Prof. Dr. Muhammad bin Ahmad Barhaji',
+    'أ.د. محمد بن أحمد برهجي': 'Prof. Dr. Muhammad bin Ahmad Barhaji',
+    'عصام بن حسين بخاري': 'Issam bin Hussein Bukhari',
+    'د. عبدالباري بن عواض الثبيتي': 'Dr. Abdulbari bin Awwad Al-Thubaiti',
+    'عبدالرحمن بن عبدالإله خاشقجي': 'Abdulrahman bin Abdulilah Khashoggi',
+    'صالح عواد المغامسي': 'Saleh Awwad Al-Maghamsi',
+    'أحمد بن محمد الأنصاري': 'Ahmad bin Muhammad Al-Ansari',
+    'د.علي بن عبدالرحمن الحذيفي': 'Dr. Ali bin Abdulrahman Al-Hudhaifi',
+    'د. علي بن عبدالرحمن الحذيفي': 'Dr. Ali bin Abdulrahman Al-Hudhaifi',
+    'حسن بن عبدالرحمن خاشقجي': 'Hassan bin Abdulrahman Khashoggi',
+    'د.عبد الله بن عبد الرحمن البعيجان': 'Dr. Abdullah bin Abdulrahman Al-Buaijan',
+    'د. عبد الله بن عبد الرحمن البعيجان': 'Dr. Abdullah bin Abdulrahman Al-Buaijan',
+    'أشرف بن محمد عفيفي': 'Ashraf bin Muhammad Afifi',
+    'محمد بن ماجد حكيم': 'Muhammad bin Majid Hakeem',
+    'عمر بن يوسف كمال': 'Omar bin Yusuf Kamal',
+    'أسامة بن إبراهيم الأخضر علي القيم': 'Osama bin Ibrahim Al-Akhdar Ali Al-Qayyim',
+    'أنس بن نزيه الشريف': 'Anas bin Nazeeh Al-Sharif',
+    'أحمد بن محمد عفيفي': 'Ahmad bin Muhammad Afifi',
+    'محمد بن مروان قصاص': 'Muhammad bin Marwan Qassas',
+    'عادل بن عبدالرحمن كاتب': 'Adil bin Abdulrahman Katib',
+    'عبدالله بن خطاب الحنيني': 'Abdullah bin Khattab Al-Hunaini',
+    'مهدي بن يوسف بري': 'Mahdi bin Yusuf Barri',
+    'د.أحمد بن علي الحذيفي': 'Dr. Ahmad bin Ali Al-Hudhaifi',
+    'د. أحمد بن علي الحذيفي': 'Dr. Ahmad bin Ali Al-Hudhaifi',
+    'عمر بن نبيل سنبل': 'Omar bin Nabil Sunbul',
+    'إياد بن أحمد شكري': 'Iyad bin Ahmad Shukri',
+    'سعود بن عبدالعزيز بخاري': 'Saud bin Abdulaziz Bukhari',
+    'سامي بن محمد ديولي': 'Sami bin Muhammad Diwli',
+  };
+
+  function transliterateArabicFallback(ar) {
+    const map = {
+      'ا':'a','أ':'a','إ':'i','آ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh',
+      'د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z',
+      'ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'h',
+      'و':'w','ي':'y','ى':'a','ئ':'i','ؤ':'u','ء':'',
+    };
+    let s = String(ar || '').trim()
+      .replace(/أ\.د\./g, 'Prof. Dr. ')
+      .replace(/د\./g, 'Dr. ')
+      .replace(/\bبن\b/g, 'bin')
+      .replace(/\bال/g, 'Al-');
+    return s.replace(/[\u0621-\u064A]/g, (ch) => map[ch] || '')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  function localizePersonName(name, isAr) {
+    const raw = String(name || '').replace(/\s+/g, ' ').trim();
+    if (!raw || isAr) return raw;
+    if (PERSON_NAMES_EN[raw]) return PERSON_NAMES_EN[raw];
+    const noDotSpace = raw.replace(/\.\s+/g, '.');
+    if (PERSON_NAMES_EN[noDotSpace]) return PERSON_NAMES_EN[noDotSpace];
+    return transliterateArabicFallback(raw);
+  }
+
+  function localizeHijriDate(hijriAr, isAr) {
+    const raw = String(hijriAr || '').trim();
+    if (!raw || isAr) return raw;
+    let out = raw;
+    for (let i = 1; i < HIJRI_MONTHS_AR.length; i++) {
+      if (HIJRI_MONTHS_AR[i] && out.includes(HIJRI_MONTHS_AR[i])) {
+        out = out.replace(HIJRI_MONTHS_AR[i], HIJRI_MONTHS_EN[i]);
+      }
+    }
+    return out.replace(/\s*هـ\b/, ' AH').trim();
+  }
   const HARAMAIN_MAP_LANGS = new Set(['ar', 'en', 'ur', 'tr', 'fr', 'id', 'ms']);
 
   let cachedStore = null;
@@ -183,7 +255,7 @@
       : allPrayers;
     const dow = dayObj ? dayObj.day_of_week : new Date(dateStr + 'T12:00:00Z').getUTCDay();
     const dayName = isAr ? DAYS_AR[dow] : DAYS_EN[dow];
-    const hijriTxt = (dayObj && dayObj.hijri_ar) ? dayObj.hijri_ar : '';
+    const hijriTxt = localizeHijriDate((dayObj && dayObj.hijri_ar) ? dayObj.hijri_ar : '', isAr);
 
     return `
       <div class="card" style="margin:0;border:1.5px solid rgba(201,162,39,0.55);background:linear-gradient(180deg,#fffdf8 0%,#ffffff 100%)">
@@ -200,7 +272,7 @@
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            ${compact ? `<a class="btn btn-green" style="font-size:12.5px;padding:7px 12px" href="#/imams">${esc(isAr ? 'الجدول الكامل + الخريطة الداخلية ←' : 'Full Schedule & Indoor Map →')}</a>` : ''}
+            ${compact ? `<a class="btn btn-green" style="font-size:12.5px;padding:7px 12px" href="/imams">${esc(isAr ? 'الجدول الكامل + الخريطة الداخلية ←' : 'Full Schedule & Indoor Map →')}</a>` : ''}
             <a class="btn btn-soft" style="font-size:12px;padding:7px 10px" href="https://prh.gov.sa/ar/almasjed_alnabawi/imem-muadhen-madina" target="_blank" rel="noopener">🌐 ${esc(isAr ? 'المصدر الرسمي ↗' : 'Official Portal ↗')}</a>
           </div>
         </div>
@@ -233,12 +305,12 @@
                   ${!isAdhanOnly ? `
                     <div style="font-size:13px;color:#111827;line-height:1.5">
                       <span style="color:#0f766e;font-weight:800">${esc(isAr ? 'الإمام:' : 'Imam:')}</span>
-                      <b>${esc(p.imam || (isAr ? 'لم يُحدَّد بعد' : 'TBD'))}</b>
+                      <b>${esc(localizePersonName(p.imam, isAr) || (isAr ? 'لم يُحدَّد بعد' : 'TBD'))}</b>
                     </div>
                   ` : ''}
                   <div style="font-size:12.5px;color:#374151;line-height:1.5">
                     <span style="color:#92400e;font-weight:800">${esc(isAr ? 'المؤذن:' : 'Muezzin:')}</span>
-                    <span>${esc(p.muezzin || (isAr ? 'لم يُحدَّد بعد' : 'TBD'))}</span>
+                    <span>${esc(localizePersonName(p.muezzin, isAr) || (isAr ? 'لم يُحدَّد بعد' : 'TBD'))}</span>
                   </div>
                 </div>
               `;
@@ -409,7 +481,7 @@
     }
     const dow = dayObj ? dayObj.day_of_week : dateObj.getUTCDay();
     const dayName = isAr ? DAYS_AR[dow] : DAYS_EN[dow];
-    const hijriTxt = (dayObj && dayObj.hijri_ar) ? dayObj.hijri_ar : '';
+    const hijriTxt = localizeHijriDate((dayObj && dayObj.hijri_ar) ? dayObj.hijri_ar : '', isAr);
     const chips = buildDayChips(dateStr, isAr);
     const preFajrRow = byKey.preFajr || null;
     const preDhuhrRow = byKey.preDhuhr || null;
@@ -424,7 +496,7 @@
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <a class="essentials-more-link" href="#/imams">${esc(isAr ? 'الجدول الكامل + الخريطة 3D ←' : 'Full Schedule & 3D Map →')}</a>
+          <a class="essentials-more-link" href="/imams">${esc(isAr ? 'الجدول الكامل + الخريطة 3D ←' : 'Full Schedule & 3D Map →')}</a>
         </div>
       </div>
 
@@ -451,8 +523,8 @@
             if (preFajrRow && preFajrRow.muezzin) {
               staffHtml = `
                 <div class="prayer-pill-staff">
-                  <div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الفجر الأول:' : '1st Fajr:')}</span> <span class="prayer-staff-val">${esc(preFajrRow.muezzin)}</span></div>
-                  ${preDhuhrRow && preDhuhrRow.muezzin ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الجمعة الأول:' : '1st Jumuah:')}</span> <span class="prayer-staff-val">${esc(preDhuhrRow.muezzin)}</span></div>` : ''}
+                  <div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الفجر الأول:' : '1st Fajr:')}</span> <span class="prayer-staff-val">${esc(localizePersonName(preFajrRow.muezzin, isAr))}</span></div>
+                  ${preDhuhrRow && preDhuhrRow.muezzin ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الجمعة الأول:' : '1st Jumuah:')}</span> <span class="prayer-staff-val">${esc(localizePersonName(preDhuhrRow.muezzin, isAr))}</span></div>` : ''}
                 </div>`;
             } else {
               staffHtml = `<div class="prayer-pill-staff"><div class="prayer-staff-row"><span class="prayer-staff-val">☀️ ${esc(isAr ? 'وقت إشراق الشمس' : 'Sunrise Time')}</span></div></div>`;
@@ -460,8 +532,8 @@
           } else if (prh) {
             staffHtml = `
               <div class="prayer-pill-staff">
-                ${prh.imam ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الإمام:' : 'Imam:')}</span> <b class="prayer-staff-imam">${esc(prh.imam)}</b></div>` : ''}
-                ${prh.muezzin ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'المؤذن:' : 'Muezzin:')}</span> <span class="prayer-staff-val">${esc(prh.muezzin)}</span></div>` : ''}
+                ${prh.imam ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الإمام:' : 'Imam:')}</span> <b class="prayer-staff-imam">${esc(localizePersonName(prh.imam, isAr))}</b></div>` : ''}
+                ${prh.muezzin ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'المؤذن:' : 'Muezzin:')}</span> <span class="prayer-staff-val">${esc(localizePersonName(prh.muezzin, isAr))}</span></div>` : ''}
               </div>`;
           } else {
             staffHtml = `<div class="prayer-pill-staff"><div class="prayer-staff-row"><span class="prayer-staff-val" style="opacity:.75">${esc(isAr ? 'جاري التحديث...' : 'Updating...')}</span></div></div>`;
