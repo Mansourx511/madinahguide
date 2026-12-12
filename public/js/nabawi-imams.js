@@ -550,11 +550,13 @@
               staffHtml = `<div class="prayer-pill-staff"><div class="prayer-staff-row"><span class="prayer-staff-val">☀️ ${esc(isAr ? 'وقت إشراق الشمس' : 'Sunrise Time')}</span></div></div>`;
             }
           } else if (prh) {
-            staffHtml = `
-              <div class="prayer-pill-staff">
-                ${prh.imam ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الإمام:' : 'Imam:')}</span> <b class="prayer-staff-imam">${esc(localizePersonName(prh.imam, isAr))}</b></div>` : ''}
-                ${prh.muezzin ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'المؤذن:' : 'Muezzin:')}</span> <span class="prayer-staff-val">${esc(localizePersonName(prh.muezzin, isAr))}</span></div>` : ''}
-              </div>`;
+            const hasAnyStaff = Boolean(prh.imam || prh.muezzin);
+            staffHtml = hasAnyStaff
+              ? `<div class="prayer-pill-staff">
+                  ${prh.imam ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'الإمام:' : 'Imam:')}</span> <b class="prayer-staff-imam">${esc(localizePersonName(prh.imam, isAr))}</b></div>` : ''}
+                  ${prh.muezzin ? `<div class="prayer-staff-row"><span class="prayer-staff-lbl">${esc(isAr ? 'المؤذن:' : 'Muezzin:')}</span> <span class="prayer-staff-val">${esc(localizePersonName(prh.muezzin, isAr))}</span></div>` : ''}
+                </div>`
+              : `<div class="prayer-pill-staff"><div class="prayer-staff-row"><span class="prayer-staff-val" style="opacity:.78">${esc(isAr ? 'بانتظار نشر الرئاسة' : 'Awaiting PRH roster')}</span></div></div>`;
           } else {
             staffHtml = `<div class="prayer-pill-staff"><div class="prayer-staff-row"><span class="prayer-staff-val" style="opacity:.75">${esc(isAr ? 'جاري التحديث...' : 'Updating...')}</span></div></div>`;
           }
