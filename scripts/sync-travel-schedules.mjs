@@ -270,10 +270,59 @@ async function syncHaramainTimetable() {
     }
   }
 
-  departures.sort((a, b) => String(a.sortKey).localeCompare(String(b.sortKey)));
-  arrivals.sort((a, b) => String(a.sortKey).localeCompare(String(b.sortKey)));
+  // Rank station distance from Madinah (5): Makkah (1) is furthest, then Jeddah Sulaymaniyah (2), KAIA Airport (3), KAEC (4)
+  const STATION_RANK = { 1: 4, 2: 3, 3: 2, 4: 1 };
 
-  if (departures.length === 0 && arrivals.length === 0) {
+  function consolidateDepartures(rawList) {
+    const groups = new Map();
+    for (const tr of rawList) {
+      const key = `${tr.depDate}|${tr.depTime}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(tr);
+    }
+    const out = [];
+    for (const arr of groups.values()) {
+      arr.sort((a, b) => (STATION_RANK[b.toId] || 0) - (STATION_RANK[a.toId] || 0));
+      const primary = { ...arr[0] };
+      primary.viaStops = arr.slice(1).map((x) => ({
+        id: x.toId,
+        ar: x.toAr,
+        en: x.toEn,
+        time: x.arrTime,
+      }));
+      out.push(primary);
+    }
+    out.sort((a, b) => String(a.sortKey).localeCompare(String(b.sortKey)));
+    return out;
+  }
+
+  function consolidateArrivals(rawList) {
+    const groups = new Map();
+    for (const tr of rawList) {
+      const key = `${tr.arrDate}|${tr.arrTime}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(tr);
+    }
+    const out = [];
+    for (const arr of groups.values()) {
+      arr.sort((a, b) => (STATION_RANK[b.fromId] || 0) - (STATION_RANK[a.fromId] || 0));
+      const primary = { ...arr[0] };
+      primary.viaStops = arr.slice(1).map((x) => ({
+        id: x.fromId,
+        ar: x.fromAr,
+        en: x.fromEn,
+        time: x.depTime,
+      }));
+      out.push(primary);
+    }
+    out.sort((a, b) => String(a.sortKey).localeCompare(String(b.sortKey)));
+    return out;
+  }
+
+  const finalDepartures = consolidateDepartures(departures);
+  const finalArrivals = consolidateArrivals(arrivals);
+
+  if (finalDepartures.length === 0 && finalArrivals.length === 0) {
     console.warn('Haramain timetable returned 0 trips; keeping existing haramain-timetable.json.');
     return;
   }
@@ -288,10 +337,10 @@ async function syncHaramainTimetable() {
     source_url: `https://sar.hhr.sa/ar/timetable?p_p_id=HhrFlatTimetables&p_p_lifecycle=0&_HhrFlatTimetables_javax.portlet.action=sendTicketData&_HhrFlatTimetables_businessPartner=+&_HhrFlatTimetables_idToStation=1&_HhrFlatTimetables_language=ar_SA&_HhrFlatTimetables_departureDate=${encodeURIComponent(nowParts.ddMMyyyy)}&_HhrFlatTimetables_idFromStation=5&_HhrFlatTimetables_datePattern=dd%2FMM%2Fyyyy`,
     synced_at: new Date().toISOString(),
     stations: HHR_STATIONS,
-    departures_count: departures.length,
-    arrivals_count: arrivals.length,
-    departures,
-    arrivals,
+    departures_count: finalDepartures.length,
+    arrivals_count: finalArrivals.length,
+    departures: finalDepartures,
+    arrivals: finalArrivals,
   };
 
   fs.mkdirSync(OUT_DIR, { recursive: true });

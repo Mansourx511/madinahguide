@@ -1,8 +1,8 @@
 (function () {
   const FLIGHTS_URL = '/static-api/madinah-flights.json?v=1';
-  const HHR_URL = '/static-api/haramain-timetable.json?v=1';
+  const HHR_URL = '/static-api/haramain-timetable.json?v=2';
   const FLIGHTS_LS_KEY = 'mg_madinah_flights_v1';
-  const HHR_LS_KEY = 'mg_haramain_timetable_v1';
+  const HHR_LS_KEY = 'mg_haramain_timetable_v2';
 
   let flightsCache = null;
   let hhrCache = null;
@@ -188,6 +188,9 @@
     const stopsTxt = tr.stops === 0
       ? (isAr ? 'مباشر' : 'Direct')
       : (isAr ? `${tr.stops} توقف` : `${tr.stops} stops`);
+    const viaNames = Array.isArray(tr.viaStops) && tr.viaStops.length
+      ? tr.viaStops.map((s) => (isAr ? s.ar : s.en)).join(isAr ? '، ' : ', ')
+      : '';
 
     return `
       <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -201,6 +204,7 @@
             <span>· ${escHtml(stopsTxt)}</span>
             <span>· ${isAr ? 'الوصول' : 'Arr'} ${escHtml(tr.arrTime)}</span>
           </div>
+          ${viaNames ? `<div style="font-size:11px;color:#64748b;margin-top:2px">${isAr ? 'محطات التوقف:' : 'Via:'} ${escHtml(viaNames)}</div>` : ''}
         </div>
         <div style="text-align:center;background:#fff;border:1px solid ${border};border-radius:10px;padding:5px 10px;min-width:68px">
           <div style="font-size:17px;font-weight:900;color:${accent};line-height:1.1">${escHtml(tr.depTime)}</div>
@@ -425,7 +429,8 @@
       const filtered = baseList.filter((tr) => {
         if (hhrStationFilter === 'ALL') return true;
         const targetId = isDep ? tr.toId : tr.fromId;
-        return String(targetId) === String(hhrStationFilter);
+        if (String(targetId) === String(hhrStationFilter)) return true;
+        return Array.isArray(tr.viaStops) && tr.viaStops.some((v) => String(v.id) === String(hhrStationFilter));
       });
 
       host.innerHTML = `
@@ -470,6 +475,9 @@
                   const stName = isDep ? (isAr ? tr.toAr : tr.toEn) : (isAr ? tr.fromAr : tr.fromEn);
                   const dur = isAr ? tr.durationAr : tr.durationEn;
                   const stopsTxt = tr.stops === 0 ? (isAr ? 'مباشر' : 'Direct') : (isAr ? `${tr.stops} توقف` : `${tr.stops} stops`);
+                  const viaList = Array.isArray(tr.viaStops) && tr.viaStops.length
+                    ? tr.viaStops.map((v) => `${isAr ? v.ar : v.en} (${v.time})`).join(isAr ? '، ' : ', ')
+                    : '';
                   const seatsTxt = (tr.businessSeats != null || tr.economySeats != null)
                     ? `${isAr ? 'أعمال' : 'Biz'}: ${tr.businessSeats ?? '-'} · ${isAr ? 'سياحية' : 'Eco'}: ${tr.economySeats ?? '-'}`
                     : '—';
@@ -477,7 +485,7 @@
                     <tr style="border-bottom:1px solid #f1f5f9">
                       <td style="padding:8px;white-space:nowrap"><b style="color:#92400e">${escHtml(tr.depTime)}</b><div style="font-size:10.5px;color:#64748b">${escHtml(tr.depDate)}</div></td>
                       <td style="padding:8px;white-space:nowrap"><b>${escHtml(tr.arrTime)}</b></td>
-                      <td style="padding:8px;font-weight:700">${escHtml(stName)}<div style="font-size:11px;color:#64748b">${escHtml(stopsTxt)}</div></td>
+                      <td style="padding:8px;font-weight:700">${escHtml(stName)}<div style="font-size:11px;color:#64748b">${escHtml(stopsTxt)}${viaList ? ` · ${isAr ? 'عبر:' : 'Via:'} ${escHtml(viaList)}` : ''}</div></td>
                       <td style="padding:8px;white-space:nowrap">${escHtml(dur)}</td>
                       <td style="padding:8px;font-size:11.5px;color:#475569">${escHtml(seatsTxt)}</td>
                     </tr>
