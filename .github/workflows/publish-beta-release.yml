@@ -1,0 +1,43 @@
+name: Publish Taibah Guide Beta Release
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-beta-release.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download latest Android APK and iOS Simulator artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release_files
+          ANDROID_RUN=$(gh api repos/${{ github.repository }}/actions/workflows/build-android-apk.yml/runs?status=success\&per_page=1 --jq '.workflow_runs[0].id')
+          IOS_RUN=$(gh api repos/${{ github.repository }}/actions/workflows/build-ios-simulator-appetize.yml/runs?status=success\&per_page=1 --jq '.workflow_runs[0].id')
+          echo "Using Android run: $ANDROID_RUN, iOS run: $IOS_RUN"
+          gh run download "$ANDROID_RUN" --repo ${{ github.repository }} --dir release_files/android
+          gh run download "$IOS_RUN" --repo ${{ github.repository }} --dir release_files/ios
+          APK_FILE=$(find release_files/android -name "*.apk" | head -n 1)
+          IOS_FILE=$(find release_files/ios -name "*.zip" | head -n 1)
+          cp "$APK_FILE" release_files/TaibahGuide-android.apk
+          cp "$IOS_FILE" release_files/TaibahGuide-ios-simulator.zip
+          ls -lh release_files/TaibahGuide-*
+
+      - name: Create or update GitHub Release v3.1.0-beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v3.1.0-beta --repo ${{ github.repository }} --yes || true
+          gh release create v3.1.0-beta \
+            release_files/TaibahGuide-android.apk \
+            release_files/TaibahGuide-ios-simulator.zip \
+            --repo ${{ github.repository }} \
+            --title "Taibah Guide v3.1.0 Beta (Android & iOS)" \
+            --notes "النسخة التجريبية الأحدث من تطبيق دليل طيبة (Taibah Guide) لأندرويد (APK) ومحاكي iOS."
