@@ -96,6 +96,25 @@
     return d.toISOString().slice(0, 10);
   }
 
+  function isAfterIshaNow() {
+    try {
+      if (global.MG_PLANNER && typeof global.MG_PLANNER.computeMadinahPrayerTimes === 'function') {
+        const res = global.MG_PLANNER.computeMadinahPrayerTimes(new Date());
+        const isha = res && Array.isArray(res.times) ? res.times.find(x => x.key === 'isha') : null;
+        if (isha && typeof isha.h === 'number') {
+          const ksaNow = new Date(Date.now() + 3 * 3600 * 1000);
+          const nowH = ksaNow.getUTCHours() + ksaNow.getUTCMinutes() / 60;
+          return nowH > isha.h;
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function getDefaultScheduleDateStr() {
+    return isAfterIshaNow() ? getKsaDateStr(1) : getKsaDateStr(0);
+  }
+
   function formatPersonName(p) {
     if (!p) return '';
     return [p.firstName, p.middleName, p.lastName].map(s => String(s || '').trim()).filter(Boolean).join(' ');
@@ -324,7 +343,7 @@
   async function renderImamsWidget(containerId, opts = {}) {
     const host = document.getElementById(containerId);
     if (!host) return;
-    const dateStr = opts.date || getKsaDateStr(0);
+    const dateStr = opts.date || getDefaultScheduleDateStr();
     const st = await ensureSnapshotLoaded();
     if (!host.isConnected) return;
 
@@ -466,6 +485,7 @@
     const esc = global.esc || (s => String(s || ''));
     const isAr = (global.currentLang || 'ar') === 'ar';
     const todayStr = getKsaDateStr(0);
+    const activeNextDate = getDefaultScheduleDateStr();
     const isToday = dateStr === todayStr;
     const dateObj = new Date(dateStr + 'T12:00:00Z');
     const computed = (global.MG_PLANNER && typeof global.MG_PLANNER.computeMadinahPrayerTimes === 'function')
@@ -517,7 +537,7 @@
             : (isAr ? p.ar : p.en);
           const prh = byKey[p.key] || null;
           const displayTime = (prh && (isAr ? prh.time_ar : prh.time_en)) || p.time;
-          const isNext = p.key === nextKey;
+          const isNext = (dateStr === activeNextDate) && (p.key === nextKey);
           let staffHtml = '';
           if (p.key === 'sunrise') {
             if (preFajrRow && preFajrRow.muezzin) {
@@ -555,7 +575,7 @@
   async function mountUnifiedPrayerImamsBar(hostId, dateStr) {
     const host = document.getElementById(hostId);
     if (!host) return;
-    const targetDate = dateStr || getKsaDateStr(0);
+    const targetDate = dateStr || getDefaultScheduleDateStr();
     host.dataset.selectedDate = targetDate;
     const st = await ensureSnapshotLoaded();
     if (!host.isConnected) return;
