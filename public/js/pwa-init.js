@@ -14,6 +14,56 @@ function scrollPageToTop() {
 
 let __mgLastTrackedKey = '';
 let __mgLastTrackedAt = 0;
+let __mgActiveRouteHash = '';
+let __mgActiveRouteStartedAt = 0;
+let __mgFlushedExitForStay = false;
+let __mgLastGeoSnap = { ip: 'unknown', country: '' };
+let __mgLifecycleHooked = false;
+
+function flushActiveRouteStay() {
+  try {
+    if (location.pathname.includes('admin')) return;
+    if (!__mgActiveRouteHash || !__mgActiveRouteStartedAt || __mgFlushedExitForStay) return;
+    const staySec = Math.round((Date.now() - __mgActiveRouteStartedAt) / 1000);
+    if (staySec < 3 || staySec > 86400) return;
+    __mgFlushedExitForStay = true;
+    const dev = detectDeviceInfo();
+    const lang = String(window.currentLang || localStorage.getItem('mg_lang_pref_v1') || 'ar').slice(0, 16);
+    let cachedIp = __mgLastGeoSnap.ip || 'unknown';
+    try { cachedIp = sessionStorage.getItem('mg_visitor_ip') || cachedIp; } catch (_) {}
+    fetch('/api/analytics/visit', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: getAnalyticsSessionId(),
+        ip: String(cachedIp || 'unknown').slice(0, 64),
+        country: String(__mgLastGeoSnap.country || '').slice(0, 60),
+        device_type: dev.device_type,
+        os: dev.os,
+        browser: dev.browser,
+        lang,
+        page_hash: ('__exit__' + __mgActiveRouteHash).slice(0, 120),
+        place_slug: 'dur=' + staySec,
+        place_name: ('مدة البقاء: ' + staySec + ' ث').slice(0, 160),
+      }),
+    }).catch(() => {});
+  } catch (_) {}
+}
+
+function ensureAnalyticsLifecycleHooks() {
+  if (__mgLifecycleHooked || typeof document === 'undefined') return;
+  __mgLifecycleHooked = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      flushActiveRouteStay();
+    } else if (document.visibilityState === 'visible') {
+      __mgActiveRouteStartedAt = Date.now();
+      __mgFlushedExitForStay = false;
+    }
+  });
+  window.addEventListener('pagehide', () => flushActiveRouteStay());
+}
 function getAnalyticsSessionId() {
   try {
     let sid = sessionStorage.getItem('mg_analytics_sid');
@@ -67,15 +117,23 @@ async function resolvePublicIpCached() {
 function trackVisitorAnalytics(rawHash) {
   try {
     if (location.pathname.includes('admin')) return;
+    ensureAnalyticsLifecycleHooks();
     const hash = String(rawHash || '#/');
     const now = Date.now();
     if (hash === __mgLastTrackedKey && (now - __mgLastTrackedAt) < 4000) return;
+    if (__mgActiveRouteHash && __mgActiveRouteHash !== hash) {
+      flushActiveRouteStay();
+    }
     __mgLastTrackedKey = hash;
     __mgLastTrackedAt = now;
+    __mgActiveRouteHash = hash;
+    __mgActiveRouteStartedAt = now;
+    __mgFlushedExitForStay = false;
 
     setTimeout(async () => {
       try {
         const geo = await resolveVisitorGeoCached();
+        __mgLastGeoSnap = { ip: geo.ip || 'unknown', country: geo.country || '' };
         const ip = geo.ip;
         const country = geo.country || '';
         const dev = detectDeviceInfo();

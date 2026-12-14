@@ -2561,8 +2561,89 @@ async function renderAnalyticsTab(box) {
     box.innerHTML = '<div class="card" style="color:#991b1b">تعذر تحميل سجل الإحصائيات. تأكد من صلاحية المدير ونشر قواعد Firestore.</div>';
     return;
   }
-  const visits = Array.isArray(r.j && r.j.visits) ? r.j.visits : (Array.isArray(r.visits) ? r.visits : []);
+  const rawVisits = Array.isArray(r.j && r.j.visits) ? r.j.visits : (Array.isArray(r.visits) ? r.visits : []);
+  const isExitEvent = (v) => String((v && v.page_hash) || '').startsWith('__exit__');
+  const visits = rawVisits.filter(v => !isExitEvent(v));
+  const exitEvents = rawVisits.filter(isExitEvent);
   adminAnalyticsCache = visits;
+
+  function parseExitDurSec(v) {
+    const m = String((v && v.place_slug) || '').match(/dur=(\d+)/);
+    return m ? Number(m[1]) : 0;
+  }
+
+  function formatDurationAr(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s === 0) return 'غير مقاس (<3 ث)';
+    if (s < 60) return `${s} ثانية`;
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return rem ? `${m} د ${rem} ث` : `${m} دقيقة`;
+  }
+
+  // Group all events by session_id to compute stay duration + navigated vs bounced
+  const sessionMap = new Map();
+  for (const v of rawVisits) {
+    const day = String(v.created_at || '').slice(0, 10);
+    const sid = (v.session_id && v.session_id !== 'sess')
+      ? String(v.session_id)
+      : `${v.ip || 'unknown'}|${v.device_type || ''}|${day}`;
+    if (!sessionMap.has(sid)) {
+      sessionMap.set(sid, {
+        sid,
+        ip: v.ip || '—',
+        country: v.country || '',
+        device: [v.device_type, v.os].filter(Boolean).join(' · ') || '—',
+        browser: v.browser || '—',
+        lang: v.lang || 'ar',
+        firstAt: v.created_at || '',
+        lastAt: v.created_at || '',
+        minMs: Date.parse(v.created_at || '') || 0,
+        maxMs: Date.parse(v.created_at || '') || 0,
+        pages: [],
+        exitDurSum: 0,
+      });
+    }
+    const sess = sessionMap.get(sid);
+    const ms = Date.parse(v.created_at || '') || 0;
+    if (ms && (!sess.minMs || ms < sess.minMs)) { sess.minMs = ms; sess.firstAt = v.created_at; }
+    if (ms && ms > sess.maxMs) { sess.maxMs = ms; sess.lastAt = v.created_at; }
+    if (isExitEvent(v)) {
+      sess.exitDurSum += parseExitDurSec(v);
+    } else {
+      sess.pages.push({
+        hash: v.page_hash || '#/',
+        label: v.place_name || v.place_slug || v.page_hash || 'الرئيسية',
+        ms,
+      });
+    }
+  }
+
+  const sessions = Array.from(sessionMap.values())
+    .filter(s => s.pages.length > 0)
+    .map(s => {
+      s.pages.sort((a, b) => a.ms - b.ms);
+      const uniqueHashes = new Set(s.pages.map(p => p.hash));
+      const spanSec = (s.minMs && s.maxMs && s.maxMs > s.minMs) ? Math.round((s.maxMs - s.minMs) / 1000) : 0;
+      const durationSec = Math.max(s.exitDurSum, spanSec);
+      const navigated = uniqueHashes.size >= 2 || s.pages.length >= 2;
+      const pathLabels = [];
+      for (const p of s.pages) {
+        if (!pathLabels.length || pathLabels[pathLabels.length - 1] !== p.label) {
+          pathLabels.push(p.label);
+        }
+      }
+      return { ...s, uniqueCount: uniqueHashes.size, durationSec, navigated, pathLabels };
+    })
+    .sort((a, b) => (b.maxMs || 0) - (a.maxMs || 0));
+
+  const navigatedCount = sessions.filter(s => s.navigated).length;
+  const bouncedCount = sessions.length - navigatedCount;
+  const bounceRate = sessions.length ? Math.round((bouncedCount / sessions.length) * 100) : 0;
+  const measuredSessions = sessions.filter(s => s.durationSec > 0);
+  const avgDurationSec = measuredSessions.length
+    ? Math.round(measuredSessions.reduce((acc, s) => acc + s.durationSec, 0) / measuredSessions.length)
+    : 0;
 
   const uniqueIps = new Set(visits.map(v => v.ip).filter(Boolean));
   const countBy = (fn) => {
@@ -2600,18 +2681,59 @@ async function renderAnalyticsTab(box) {
     }).join('');
   };
 
+  const sessionRowsHtml = sessions.length
+    ? sessions.slice(0, 150).map(s => `
+      <tr>
+        <td style="white-space:nowrap">${esc(String(s.firstAt || '').replace('T', ' ').slice(0, 19))}</td>
+        <td><code>${esc(s.ip)}</code>${s.country ? `<div style="font-size:11px;color:#6b7280">${esc(s.country)}</div>` : ''}</td>
+        <td>${esc(s.device)} · ${esc(s.browser)}</td>
+        <td><span class="badge badge-soft">${esc(s.lang)}</span></td>
+        <td>${s.navigated
+          ? `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#ecfdf5;color:#065f46;font-weight:800;font-size:11.5px">🟢 تنقّل (${s.pages.length} صفحات)</span>`
+          : `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fef2f2;color:#b91c1c;font-weight:800;font-size:11.5px">🔴 انسحب (صفحة واحدة)</span>`
+        }</td>
+        <td style="white-space:nowrap;font-weight:700">${esc(formatDurationAr(s.durationSec))}</td>
+        <td style="max-width:320px;font-size:12px;color:#334155">${esc(s.pathLabels.join(' ← '))}</td>
+      </tr>
+    `).join('')
+    : '<tr><td colspan="7" style="text-align:center;color:#6b7280">لا توجد جلسات مسجلة بعد</td></tr>';
+
   box.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">
-      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">إجمالي الزيارات المسجلة</div><div style="font-size:24px;font-weight:900;color:#0f3d2e">${visits.length}</div></div>
-      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">عناوين IP الفريدة</div><div style="font-size:24px;font-weight:900;color:#0369a1">${uniqueIps.size}</div></div>
-      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">أكثر لغة استخداماً</div><div style="font-size:20px;font-weight:900;color:#b45309">${esc((topLangs[0] && topLangs[0][0]) || '—')}</div></div>
-      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">أكثر جهاز استخداماً</div><div style="font-size:16px;font-weight:900;color:#7c3aed">${esc((topDevices[0] && topDevices[0][0]) || '—')}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px">
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">إجمالي الزيارات / الجلسات</div><div style="font-size:22px;font-weight:900;color:#0f3d2e">${visits.length} <span style="font-size:13px;color:#6b7280">(${sessions.length} جلسة)</span></div></div>
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">تنقّلوا داخل الموقع</div><div style="font-size:22px;font-weight:900;color:#059669">${navigatedCount} <span style="font-size:13px;color:#6b7280">(${sessions.length ? (100 - bounceRate) : 0}%)</span></div></div>
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">انسحبوا من أول صفحة</div><div style="font-size:22px;font-weight:900;color:#dc2626">${bouncedCount} <span style="font-size:13px;color:#6b7280">(${bounceRate}%)</span></div></div>
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">متوسط مدة البقاء</div><div style="font-size:20px;font-weight:900;color:#b45309">${esc(formatDurationAr(avgDurationSec))}</div></div>
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">عناوين IP الفريدة</div><div style="font-size:22px;font-weight:900;color:#0369a1">${uniqueIps.size}</div></div>
+      <div class="card" style="margin:0"><div style="font-size:12px;color:#6b7280">أكثر لغة / جهاز</div><div style="font-size:14px;font-weight:900;color:#7c3aed">${esc((topLangs[0] && topLangs[0][0]) || '—')} · ${esc((topDevices[0] && topDevices[0][0]) || '—')}</div></div>
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px">
       <div class="card" style="margin:0"><h4 style="margin:0 0 10px">📱 الأجهزة والأنظمة</h4>${renderBars(topDevices, '#0f3d2e')}</div>
       <div class="card" style="margin:0"><h4 style="margin:0 0 10px">🌐 اللغات المستخدمة</h4>${renderBars(topLangs, '#c9a227')}</div>
       <div class="card" style="margin:0"><h4 style="margin:0 0 10px">📍 أكثر الأماكن والصفحات زيارة</h4>${renderBars(topPlaces, '#0369a1')}</div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="margin:0 0 10px">🧭 سلوك الزوار (مدة البقاء والتنقّل أم الانسحاب)</h3>
+      <div style="overflow:auto;max-height:420px">
+        <table class="table" style="width:100%;font-size:12.5px">
+          <thead>
+            <tr>
+              <th>بداية الجلسة</th>
+              <th>IP والدولة</th>
+              <th>الجهاز والمتصفح</th>
+              <th>اللغة</th>
+              <th>الحالة (تنقّل / انسحب)</th>
+              <th>مدة البقاء</th>
+              <th>مسار التنقّل</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sessionRowsHtml}
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <div class="card">
