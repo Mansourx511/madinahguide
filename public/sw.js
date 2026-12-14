@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v46 Unified Prayer Times + Nabawi Imams & Muezzins) */
-const CACHE_VERSION = 'mg-pwa-fb-v62';
+const CACHE_VERSION = 'mg-pwa-fb-v63';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
@@ -48,11 +48,12 @@ const CORE_ASSETS = [
   '/static-api/nabawi-imams.json',
   '/static-api/offline-routes.json',
   '/offline-tiles/manifest.json',
-  '/manifest.json?v=2',
+  '/manifest.json?v=3',
   '/images/hero-madinah.webp',
   '/images/hero-madinah-sm.webp',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
+  '/icons/logo-lamp.png?v=2',
+  '/icons/icon-192.png?v=2',
+  '/icons/icon-512.png?v=2',
 ];
 
 self.addEventListener('install', (event) => {
