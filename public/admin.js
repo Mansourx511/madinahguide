@@ -198,6 +198,7 @@ async function renderAdminShell() {
         <div class="card" style="margin:0;cursor:pointer" onclick="adminTab='places';adminPlaceFilters.status='needs_update';renderAdminTab()"><div style="font-size:22px;font-weight:900;color:#b45309">${s.needs_verification || 0}</div><div style="font-size:12px;color:#6b7280">⚠️ تحتاج إلى تحديث (اضغط للعرض)</div></div>
         <div class="card" style="margin:0"><div style="font-size:22px;font-weight:900;color:#b45309">${s.pending_places || 0}</div><div style="font-size:12px;color:#6b7280">أماكن بانتظار الاعتماد</div></div>
         <div class="card" style="margin:0"><div style="font-size:22px;font-weight:900;color:#b45309">${s.pending_reviews || 0}</div><div style="font-size:12px;color:#6b7280">تعليقات بانتظار المراجعة</div></div>
+        <div class="card" style="margin:0;cursor:pointer" onclick="adminTab='visitor_reviews';renderAdminTab()"><div style="font-size:22px;font-weight:900;color:#0f766e">${s.pending_videos || 0}</div><div style="font-size:12px;color:#6b7280">🎬 مقترحات فيديو من الزوار</div></div>
         <div class="card" style="margin:0"><div style="font-size:22px;font-weight:900;color:#b45309">${s.pending_menus || 0}</div><div style="font-size:12px;color:#6b7280">قوائم طعام بانتظار الاعتماد</div></div>
       </div>
     `;
@@ -1387,13 +1388,15 @@ async function deleteUserAccount(id) {
 let visitorSubStatusFilter = 'pending';
 
 async function renderVisitorReviewsTab(box) {
-  const [subRes, sugRes] = await Promise.all([
+  const [subRes, sugRes, vidRes] = await Promise.all([
     reqJson(`/api/admin/visitor-submissions?status=${encodeURIComponent(visitorSubStatusFilter)}`),
     reqJson(`/api/admin/category-suggestions?status=${encodeURIComponent(visitorSubStatusFilter)}`),
+    reqJson('/api/admin/video-suggestions'),
   ]);
   const subs = subRes.ok ? (subRes.j.submissions || []) : [];
   const counts = subRes.ok ? (subRes.j.counts || {}) : {};
   const sugs = sugRes.ok ? (sugRes.j.suggestions || []) : [];
+  const vidSugs = vidRes.ok ? (vidRes.j.videos || []) : [];
 
   const mainCats = Array.isArray(adminCats) ? adminCats : [];
   const subCatsByParent = {};
@@ -1412,7 +1415,63 @@ async function renderVisitorReviewsTab(box) {
     ...mainCats.map(c => `<option value="${c.id}" ${Number(selectedId) === Number(c.id) ? 'selected' : ''}>${esc(c.name_ar)}</option>`)
   ].join('');
 
-  box.innerHTML = `
+  const adminLangOptions = (sel) => [
+    ['ar','العربية (ar)'],['en','الإنجليزية (en)'],['ur','الأردية (ur)'],['id','الإندونيسية (id)'],
+    ['ms','الملايوية (ms)'],['tr','التركية (tr)'],['fr','الفرنسية (fr)'],['fa','الفارسية (fa)'],
+    ['bn','البنغالية (bn)'],['hi','الهندية (hi)'],['es','الإسبانية (es)'],['de','الألمانية (de)'],
+    ['ru','الروسية (ru)'],['zh','الصينية (zh)']
+  ].map(([c, lbl]) => `<option value="${c}" ${sel === c ? 'selected' : ''}>${lbl}</option>`).join('');
+
+  const videoSuggestionsHtml = `
+    <div class="card" style="margin-bottom:16px;border:1.5px solid #d4af37;background:#fffdf7">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div>
+          <h3 style="margin:0 0 3px;color:#0f3d2e">🎬 مقترحات الفيديو المرسلة من الزوار (${vidSugs.length} بانتظار المراجعة)</h3>
+          <div style="font-size:12.5px;color:#6b7280">عاين المقطع مباشرة داخل اللوحة، وعند الاعتماد يُضاف فوراً إلى صفحة المعلم باللغة المحددة.</div>
+        </div>
+      </div>
+      ${vidSugs.length === 0 ? `<div style="font-size:13.5px;color:#6b7280;padding:8px 0">لا توجد مقترحات فيديو جديدة بانتظار المراجعة حالياً.</div>` : `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px">
+          ${vidSugs.map(vs => `
+            <div class="card" style="margin:0;border:1px solid #e5dbc7;background:#fff">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                <b style="color:#0f3d2e">📍 ${esc(vs.place_name)}</b>
+                <span class="badge badge-gold">${esc(vs.content_type || 'جولة ميدانية')}</span>
+              </div>
+              ${vs.video_id ? `
+                <div style="position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#091f17;margin-bottom:10px">
+                  <iframe src="https://www.youtube.com/embed/${esc(vs.video_id)}?playsinline=1&modestbranding=1&rel=0" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe>
+                </div>
+              ` : ''}
+              <div style="font-size:12.5px;color:#4b5563;margin-bottom:8px">
+                👤 <b>المقترح:</b> ${esc(vs.suggester_name || 'زائر')}
+                ${vs.channel ? ` · 📺 <b>القناة:</b> ${esc(vs.channel)}` : ''}
+                ${vs.created_at ? ` · 🕒 ${esc(String(vs.created_at).slice(0, 16).replace('T', ' '))}` : ''}
+                ${vs.note ? `<div style="margin-top:4px;background:#f8fafc;padding:6px 8px;border-radius:6px;color:#1f2937">💬 ${esc(vs.note)}</div>` : ''}
+              </div>
+              <div style="display:grid;gap:6px;margin-bottom:8px">
+                <input class="input" id="vs_vid_title_${vs.id}" value="${esc(vs.title || '')}" placeholder="عنوان المقطع (يُجلب تلقائياً من يوتيوب إن تُرك فارغاً)" />
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                  <select class="input" id="vs_vid_lang_${vs.id}">${adminLangOptions(vs.lang || 'ar')}</select>
+                  <input class="input" id="vs_vid_chan_${vs.id}" value="${esc(vs.channel || '')}" placeholder="اسم القناة" />
+                </div>
+                <label style="font-size:12px;color:#374151;display:flex;align-items:center;gap:6px">
+                  <input type="checkbox" id="vs_vid_rep_${vs.id}" />
+                  استبدال المقطع السابق لنفس اللغة في هذا المعلم (إن وجد)
+                </label>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-green" onclick="approveVideoSuggestion(${vs.id}, ${Number(vs.place_id || 0)})">✅ اعتماد ونشر في المعلم</button>
+                <button class="btn btn-red" onclick="rejectVideoSuggestion(${vs.id})">✕ رفض</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+  `;
+
+  box.innerHTML = videoSuggestionsHtml + `
     <div class="card" style="margin-bottom:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div>
@@ -1588,6 +1647,32 @@ async function rejectCategorySuggestion(id) {
   });
   if (!r.ok) return alert('تعذر الرفض');
   renderAdminTab();
+}
+
+async function approveVideoSuggestion(id, placeId) {
+  const title = document.getElementById(`vs_vid_title_${id}`)?.value.trim() || '';
+  const lang = document.getElementById(`vs_vid_lang_${id}`)?.value || 'ar';
+  const channel = document.getElementById(`vs_vid_chan_${id}`)?.value.trim() || '';
+  const replace_lang = Boolean(document.getElementById(`vs_vid_rep_${id}`)?.checked);
+  const r = await reqJson(`/api/admin/video-suggestions/${id}/approve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ place_id: placeId, title, lang, channel, replace_lang }),
+  });
+  if (!r.ok) return alert('تعذر اعتماد الفيديو: ' + (r.j?.error || 'خطأ'));
+  alert('✅ تم اعتماد الفيديو وإضافته لصفحة المعلم بنجاح!');
+  renderAdminShell();
+}
+
+async function rejectVideoSuggestion(id) {
+  if (!confirm('هل تريد رفض وحذف مقترح الفيديو هذا؟')) return;
+  const r = await reqJson(`/api/admin/video-suggestions/${id}/reject`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+  if (!r.ok) return alert('تعذر الرفض');
+  renderAdminShell();
 }
 
 async function renderFestivalsTab(box) {

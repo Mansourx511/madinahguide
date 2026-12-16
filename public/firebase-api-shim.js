@@ -13,7 +13,7 @@
   const VISIT_EVENTS_LS_KEY = 'mg_visitmadinah_events_v2';
   const WEATHER_LS_KEY = 'mg_weather_cache_v1';
   const OWNER_EMAIL = 'ab03bad@gmail.com';
-  const SHIM_VERSION = '32';
+  const SHIM_VERSION = '39';
 
   window.__MG_FIREBASE_MODE = true;
 
@@ -846,13 +846,20 @@
 
   function getPlaceVideos(merged, place) {
     const pid = String(place.id);
-    if (merged.live.videoOverrides && Array.isArray(merged.live.videoOverrides[pid])) {
-      return merged.live.videoOverrides[pid];
-    }
     const baseEntry = (merged.bundle.videosByPlace && (merged.bundle.videosByPlace[pid] || merged.bundle.videosByPlace[place.slug])) || null;
-    if (baseEntry && Array.isArray(baseEntry.videos)) return baseEntry.videos;
     const det = merged.bundle.placesBySlug && merged.bundle.placesBySlug[place.slug];
-    return (det && det.place && det.place.videos) || [];
+    const baseVids = (baseEntry && Array.isArray(baseEntry.videos))
+      ? baseEntry.videos
+      : ((det && det.place && Array.isArray(det.place.videos)) ? det.place.videos : []);
+    if (merged.live.videoOverrides && Array.isArray(merged.live.videoOverrides[pid])) {
+      const ov = merged.live.videoOverrides[pid];
+      if (!ov.length) return [];
+      const seenIds = new Set(ov.map(v => v && v.video_id).filter(Boolean));
+      const ovLangs = new Set(ov.map(v => normLang((v && v.lang) || 'ar')));
+      const extraBase = baseVids.filter(v => v && v.video_id && !seenIds.has(v.video_id) && !ovLangs.has(normLang(v.lang || 'ar')));
+      return [...ov, ...extraBase];
+    }
+    return baseVids;
   }
 
   async function buildFullPlaceDetail(merged, place) {
@@ -1317,11 +1324,13 @@
 
     // 1. Stats
     if (p === '/api/admin/stats' && method === 'GET') {
-      const [merged, inboxRevs] = await Promise.all([
+      const [merged, inboxRevs, inboxSubs] = await Promise.all([
         getMergedData(true),
         fsListCollection('mg_inbox_reviews', true),
+        fsListCollection('mg_inbox_submissions', true),
       ]);
       const active = merged.allPlaces.filter(x => !x.deleted_at);
+      const pendingVidsCount = (inboxSubs || []).filter(x => x && x.source === 'video_suggestion').length;
       return jsonResponse({
         ok: true,
         stats: {
@@ -1330,6 +1339,7 @@
           needs_verification: active.filter(x => x.needs_verification || x.needs_update).length,
           pending_places: active.filter(x => x.status === 'pending').length,
           pending_reviews: inboxRevs.length,
+          pending_videos: pendingVidsCount,
           pending_menus: 0,
         },
       });
@@ -2125,7 +2135,7 @@
           missing_fields: missing,
         };
       };
-      const pending = inboxItems.map(it => ({
+      const pending = inboxItems.filter(it => it && it.source !== 'video_suggestion').map(it => ({
         ...it,
         id: Number(it.id || it._docId || nextIntId()),
         place_name: it.place_name || it.name_ar || '',
@@ -2213,6 +2223,114 @@
     if (sugActMatch && method === 'POST') {
       await fsDeleteDoc('mg_inbox_suggestions/' + encodeURIComponent(sugActMatch[1]), true);
       return jsonResponse({ ok: true });
+    }
+
+    if (p === '/api/admin/video-suggestions' && method === 'GET') {
+      const [inboxItems, adminSt, merged] = await Promise.all([
+        fsListCollection('mg_inbox_submissions', true),
+        loadAdminState(true),
+        getMergedData(true),
+      ]);
+      const pending = (inboxItems || []).filter(it => it && it.source === 'video_suggestion').map(it => {
+        const pid = Number(it.name_en || 0);
+        const pl = pid ? merged.byId.get(pid) : merged.allPlaces.find(x => x.slug === it.name_ar);
+        const vidId = extractYouTubeId(it.website || '');
+        return {
+          id: Number(it.id || it._docId || nextIntId()),
+          _docId: it._docId,
+          place_id: pl ? pl.id : pid,
+          place_slug: (pl && pl.slug) || it.name_ar || '',
+          place_name: (pl && pl.name_ar) || it.place_name || '',
+          video_id: vidId,
+          youtube_url: it.website || (vidId ? 'https://www.youtube.com/watch?v=' + vidId : ''),
+          lang: normLang(it.suggested_category_text || 'ar'),
+          content_type: it.suggested_subcategory_text || 'جولة ميدانية',
+          title: it.description || '',
+          channel: it.district || '',
+          suggester_name: it.recommendation || 'زائر',
+          note: it.notes || '',
+          created_at: it.created_at || '',
+          status: 'pending',
+        };
+      });
+      const approved = adminSt.approvedVideoSuggestions || [];
+      const rejected = adminSt.rejectedVideoSuggestions || [];
+      return jsonResponse({
+        ok: true,
+        videos: pending,
+        approved,
+        rejected,
+        counts: { pending: pending.length, approved: approved.length, rejected: rejected.length },
+      });
+    }
+
+    const vidSugActMatch = p.match(/^\/api\/admin\/video-suggestions\/(\d+)\/(approve|reject)$/);
+    if (vidSugActMatch && method === 'POST') {
+      const sid = Number(vidSugActMatch[1]);
+      const act = vidSugActMatch[2];
+      const { fields } = await parseBodyOrFormData(init);
+      const [merged, adminSt, inboxItems] = await Promise.all([
+        getMergedData(true),
+        loadAdminState(true),
+        fsListCollection('mg_inbox_submissions', true),
+      ]);
+      const orig = (inboxItems || []).find(x => x && x.source === 'video_suggestion' && Number(x.id || x._docId) === sid);
+      if (orig) {
+        await fsDeleteDoc('mg_inbox_submissions/' + encodeURIComponent(orig._docId || String(sid)), true);
+      }
+      if (!orig) return jsonResponse({ error: 'not_found' }, 404);
+      const pid = Number(fields.place_id || orig.name_en || 0);
+      const place = merged.byId.get(pid) || merged.allPlaces.find(x => x.slug === orig.name_ar);
+      const videoId = extractYouTubeId(fields.youtube_url || orig.website || '');
+      const lang = normLang(fields.lang || orig.suggested_category_text || 'ar');
+
+      if (act === 'approve') {
+        if (!place || !videoId) return jsonResponse({ error: 'invalid_place_or_video' }, 400);
+        let vids = getPlaceVideos(merged, place).slice();
+        if (fields.replace_lang) {
+          vids = vids.filter(v => normLang(v.lang) !== lang);
+        }
+        vids = vids.filter(v => v.video_id !== videoId);
+        let title = String(fields.title || orig.description || '').trim();
+        let channel = String(fields.channel || orig.district || '').trim();
+        if (!title || !channel) {
+          const oe = await fetchYouTubeOembedTitle(videoId);
+          if (!title) title = oe.title || (place.name_ar + ' — YouTube');
+          if (!channel) channel = oe.channel || '';
+        }
+        const newVid = {
+          id: nextIntId(),
+          place_id: place.id,
+          platform: 'youtube',
+          video_id: videoId,
+          youtube_url: 'https://www.youtube.com/watch?v=' + videoId,
+          lang,
+          title,
+          channel,
+          description: String(orig.suggested_subcategory_text || '').trim(),
+          is_short: false,
+          is_admin_managed: true,
+          suggested_by_visitor: String(orig.recommendation || 'زائر').trim(),
+          sort_order: 0,
+        };
+        vids.unshift(newVid);
+        merged.live.videoOverrides[String(place.id)] = vids;
+        adminSt.approvedVideoSuggestions = [
+          { id: sid, place_id: place.id, place_name: place.name_ar, video_id: videoId, lang, title, channel, approved_at: new Date().toISOString() },
+          ...(adminSt.approvedVideoSuggestions || []).filter(x => Number(x.id) !== sid),
+        ];
+        await Promise.all([savePublicLive(merged.live), saveAdminState(adminSt)]);
+        await appendAuditLog('approve_video_suggestion', 'place', place.id, newVid.youtube_url + ' (' + lang + ')');
+        return jsonResponse({ ok: true, video: newVid });
+      } else {
+        adminSt.rejectedVideoSuggestions = [
+          { id: sid, place_name: orig.place_name || '', youtube_url: orig.website || '', lang, rejected_at: new Date().toISOString() },
+          ...(adminSt.rejectedVideoSuggestions || []).filter(x => Number(x.id) !== sid),
+        ];
+        await saveAdminState(adminSt);
+        await appendAuditLog('reject_video_suggestion', 'place', pid || 0, String(orig.website || ''));
+        return jsonResponse({ ok: true });
+      }
     }
 
     // 13. Staff Users Management (backed by mg_admin_emails in Firestore + Firebase Auth signUp)
@@ -2463,6 +2581,67 @@
         return jsonResponse({ error: 'submit_failed' }, 500);
       }
       return jsonResponse({ ok: true, id: sid, status: 'pending', message: 'تم إرسال الموقع للمراجعة بنجاح. سيظهر في قسم «مواقع أضافها الزوار» بعد اعتماد الإدارة.' }, 201);
+    }
+
+    if (p === '/api/visitor-video-suggestions' && method === 'POST') {
+      const { fields } = await parseBodyOrFormData(init);
+      if (fields.hp_field) return jsonResponse({ ok: true, status: 'pending' }, 201);
+      const rawUrl = String(fields.youtube_url || fields.url || fields.video_id || '').trim();
+      if (/tiktok\.com/i.test(rawUrl) || /youtube\.com\/shorts\//i.test(rawUrl) || /youtu\.be\/shorts\//i.test(rawUrl)) {
+        return jsonResponse({ error: 'shorts_or_tiktok_not_allowed' }, 400);
+      }
+      const videoId = extractYouTubeId(rawUrl);
+      if (!videoId) return jsonResponse({ error: 'invalid_youtube_url' }, 400);
+      const pid = Number(fields.place_id || 0);
+      const merged = await getMergedData(false);
+      const place = pid ? merged.byId.get(pid) : merged.allPlaces.find(x => x.slug === fields.place_slug);
+      if (!place) return jsonResponse({ error: 'place_not_found' }, 404);
+
+      const allowedLangs = ['ar','en','ur','id','ms','tr','fr','fa','bn','hi','es','de','ru','zh'];
+      const rawLang = normLang(fields.lang || 'ar');
+      const lang = allowedLangs.includes(rawLang) ? rawLang : 'ar';
+      const contentType = String(fields.content_type || 'جولة ميدانية').trim().slice(0, 120);
+      let title = String(fields.title || '').trim().slice(0, 300);
+      let channel = '';
+      if (isOnlineNow()) {
+        try {
+          const oe = await fetchYouTubeOembedTitle(videoId);
+          if (!title && oe.title) title = String(oe.title).slice(0, 300);
+          if (oe.channel) channel = String(oe.channel).slice(0, 160);
+        } catch (_) {}
+      }
+
+      const sid = nextIntId();
+      const docBody = {
+        id: sid,
+        place_name: String(place.name_ar || place.name_en || 'معلم').slice(0, 160),
+        name_ar: String(place.slug || '').slice(0, 160),
+        name_en: String(place.id),
+        website: 'https://www.youtube.com/watch?v=' + videoId,
+        suggested_category_text: lang,
+        suggested_subcategory_text: contentType,
+        description: title.slice(0, 1500),
+        district: channel.slice(0, 160),
+        recommendation: (String(fields.suggester_name || 'زائر').trim() || 'زائر').slice(0, 120),
+        notes: String(fields.note || '').trim().slice(0, 1000),
+        source: 'video_suggestion',
+        status: 'pending',
+        created_at: new Date().toISOString(),
+      };
+
+      if (!isOnlineNow() && !isReplay && window.MG_OFFLINE) {
+        window.MG_OFFLINE.enqueueOutbox({ url: p, method: 'POST', body: fields });
+        return jsonResponse({ ok: true, id: sid, queued_offline: true, status: 'pending' }, 201);
+      }
+      const res = await fsCreateCollectionDoc('mg_inbox_submissions', sid, docBody, false);
+      if (!res.ok) {
+        if (!isReplay && window.MG_OFFLINE) {
+          window.MG_OFFLINE.enqueueOutbox({ url: p, method: 'POST', body: fields });
+          return jsonResponse({ ok: true, id: sid, queued_offline: true, status: 'pending' }, 201);
+        }
+        return jsonResponse({ error: 'submit_failed' }, 500);
+      }
+      return jsonResponse({ ok: true, id: sid, status: 'pending' }, 201);
     }
 
     const sugCatMatch = p.match(/^\/api\/places\/(\d+)\/suggest-category$/);

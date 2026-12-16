@@ -19,7 +19,10 @@ async function renderVisitorPlacesPage() {
     <div class="container" style="padding:24px 0 40px">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
         <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${isAr ? 'العودة للرئيسية' : 'Back to Home'}</button>
-        <button type="button" class="btn btn-green" onclick="openVisitorSubmitModal()">✨ ${isAr ? 'إضافة موقع جديدة' : 'Submit a Place'}</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-gold" onclick="window.openSuggestVideoModal && window.openSuggestVideoModal()">🎬 ${isAr ? 'اقترح فيديو لمعلم' : 'Suggest a Landmark Video'}</button>
+          <button type="button" class="btn btn-green" onclick="openVisitorSubmitModal()">✨ ${isAr ? 'إضافة موقع جديدة' : 'Submit a Place'}</button>
+        </div>
       </div>
 
       <div class="card" style="background:linear-gradient(135deg,#0f3d2e 0%,#16543f 100%);color:#fff;border:1px solid #d4af37;margin-bottom:20px">

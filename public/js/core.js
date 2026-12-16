@@ -58,7 +58,7 @@ function ensureLazyFeature(name) {
   if (name === 'visitor') {
     return (typeof window.openVisitorSubmitModal === 'function' && !window.openVisitorSubmitModal.__lazyStub)
       ? Promise.resolve(true)
-      : loadScriptOnce('/js/visitor.js?v=25');
+      : loadScriptOnce('/js/visitor.js?v=26');
   }
   return Promise.resolve(true);
 }

@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v46 Unified Prayer Times + Nabawi Imams & Muezzins) */
-const CACHE_VERSION = 'mg-pwa-fb-v65';
+const CACHE_VERSION = 'mg-pwa-fb-v66';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
@@ -31,7 +31,7 @@ const CORE_ASSETS = [
   '/vector-map/fonts/Noto%20Sans%20Regular/8192-8447.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/64256-64511.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/65024-65279.pbf',
-  '/firebase-api-shim.js?v=38',
+  '/firebase-api-shim.js?v=39',
   '/offline-engine.js?v=33',
   '/native-bridge.js?v=19',
   '/i18n.js?v=31',
@@ -39,9 +39,9 @@ const CORE_ASSETS = [
   '/walkable-subsites.js?v=26',
   '/planner.js?v=48',
   '/taibah-custom-map.js?v=38',
-  '/js/core.js?v=38', '/js/map-transit.js?v=27', '/js/home-search.js?v=53', '/js/place-detail.js?v=37', '/js/health.js?v=27', '/js/festivals.js?v=31', '/js/nabawi-imams.js?v=49', '/js/travel-schedules.js?v=3', '/js/lamp-store.js?v=1', '/js/visitor.js?v=25', '/js/pwa-init.js?v=44',
+  '/js/core.js?v=39', '/js/map-transit.js?v=27', '/js/home-search.js?v=53', '/js/place-detail.js?v=38', '/js/health.js?v=27', '/js/festivals.js?v=31', '/js/nabawi-imams.js?v=49', '/js/travel-schedules.js?v=3', '/js/lamp-store.js?v=1', '/js/visitor.js?v=26', '/js/pwa-init.js?v=44',
   '/static-api/bundle-core.json?v=33',
-  '/static-api/bundle-details.json?v=33',
+  '/static-api/bundle-details.json?v=35',
   '/static-api/visitmadinah-events.json?v=36',
   '/static-api/madinah-flights.json?v=1',
   '/static-api/haramain-timetable.json?v=2',

@@ -270,10 +270,17 @@ async function renderPlaceDetail(slug) {
       </div>
 
       <!-- 4.5 YouTube Experiences (auto-hidden when offline) -->
-      <div class="card mg-online-video-only" id="placeVideosSection">
+      <div class="card mg-online-video-only" id="placeVideosSection" data-place-id="${p.id}" data-place-slug="${esc(p.slug)}" data-place-name="${esc(isAr ? p.name_ar : (p.name_en || p.name_ar))}">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <h3 style="margin:0">🎬 ${isAr ? 'تجارب الزوار بالفيديو' : 'Visitor Video Experiences'}</h3>
-          <span class="badge badge-soft">${isAr ? 'جاري التحميل والترجمة للغة جهازك...' : 'Loading & translating to your language...'}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="badge badge-soft">${isAr ? 'جاري التحميل والترجمة للغة جهازك...' : 'Loading & translating to your language...'}</span>
+            <button type="button" class="btn btn-gold" style="padding:6px 12px;font-size:12.5px"
+                    data-place-id="${p.id}" data-place-slug="${esc(p.slug)}" data-place-name="${esc(isAr ? p.name_ar : (p.name_en || p.name_ar))}"
+                    onclick="openSuggestVideoModalFromEl(this)">
+              ➕ ${isAr ? 'اقترح مقطع فيديو' : 'Suggest a Video'}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -376,27 +383,56 @@ function renderSingleYouTubeCardHtml(v, list, searchUrl, containerKey, activeIdx
   const title = v.translated_title || v.title || '';
   const desc = v.translated_description || v.description || '';
   const isRayyis = /الريس|rayyis/i.test(String(v.channel || ''));
+  const isJunaid = /junaid hussain/i.test(String(v.channel || ''));
   const featuredBadge = isRayyis
     ? `<span class="badge" style="background:linear-gradient(135deg,#92400e,#d97706);color:#fff">⭐ ${esc(isAr ? 'فيديو مختار · محمد الريس' : 'Featured · Muhammad Al-Rayyis')}</span>`
-    : '';
+    : (isJunaid ? `<span class="badge" style="background:linear-gradient(135deg,#92400e,#d97706);color:#fff">⭐ ${esc(isAr ? 'جولة مختارة · Junaid Hussain' : 'Featured · Junaid Hussain')}</span>` : '');
   const nativeBadge = v.is_native_lang
     ? `<span class="badge badge-green">🎬 ${esc(isAr ? `بلغتك (${v.lang})` : `Native (${v.lang})`)}</span>`
     : `<span class="badge badge-gold">🌐 ${esc(isAr
       ? `${v.lang === 'en' ? 'إنجليزي (بديل مترجم إلى لغتك)' : `مترجم تلقائياً من (${v.lang}) إلى (${currentLang})`}`
       : `${v.lang === 'en' ? `English fallback · Auto-translated to ${currentLang}` : `Auto-translated (${v.lang} → ${currentLang})`}`)}</span>`;
-  const chipsHtml = list.length > 1 ? `
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-      ${list.map((item, idx) => {
-        const icon = /الريس|rayyis/i.test(String(item.channel || '')) ? '⭐' : (item.is_native_lang ? '🎬' : '🌐');
-        const label = item.channel ? item.channel : (item.lang || '').toUpperCase();
-        return `
-        <button type="button" class="btn ${idx === activeIdx ? 'btn-green' : 'btn-soft'}" style="padding:5px 10px;font-size:12px"
-                onclick="switchYouTubeExperience('${esc(containerKey)}', ${idx})">
-          ${icon} ${esc(label)} ${item.duration ? `· ${esc(item.duration)}` : ''}
-        </button>`;
-      }).join('')}
-    </div>
-  ` : '';
+  const renderChipBtn = (item, idx) => {
+    const icon = /الريس|rayyis|junaid hussain/i.test(String(item.channel || '')) ? '⭐' : (item.is_native_lang ? '🎬' : '🌐');
+    const langTag = (item.lang || '').toUpperCase();
+    const label = item.channel ? `${langTag} · ${item.channel}` : langTag;
+    return `
+      <button type="button" class="btn ${idx === activeIdx ? 'btn-green' : 'btn-soft'}" style="padding:5px 10px;font-size:12px"
+              onclick="switchYouTubeExperience('${esc(containerKey)}', ${idx})">
+        ${icon} ${esc(label)} ${item.duration ? `· ${esc(item.duration)}` : ''}
+      </button>`;
+  };
+  let chipsHtml = '';
+  if (list.length > 1) {
+    if (list.length <= 4) {
+      chipsHtml = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${list.map(renderChipBtn).join('')}</div>`;
+    } else {
+      const primaryIdxs = [];
+      const otherIdxs = [];
+      list.forEach((item, idx) => {
+        if (item.is_native_lang || idx === 0) primaryIdxs.push(idx);
+        else otherIdxs.push(idx);
+      });
+      const activeInOther = otherIdxs.includes(activeIdx);
+      chipsHtml = `
+        <div style="margin-bottom:10px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            ${primaryIdxs.map(i => renderChipBtn(list[i], i)).join('')}
+          </div>
+          ${otherIdxs.length ? `
+            <details ${activeInOther ? 'open' : ''} style="margin-top:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:6px 10px">
+              <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#0f3d2e">
+                🌐 ${esc(isAr ? `مقاطع بلغات أخرى (${otherIdxs.length} لغة)` : `Videos in other languages (${otherIdxs.length})`)}
+              </summary>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+                ${otherIdxs.map(i => renderChipBtn(list[i], i)).join('')}
+              </div>
+            </details>
+          ` : ''}
+        </div>
+      `;
+    }
+  }
   const playerBoxStyle = 'position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#091f17;margin-bottom:10px';
   const iframeId = `${containerKey}_iframe_${activeIdx}`;
   const inAppEmbedUrl = (v.embed_url || '') + ((v.embed_url || '').includes('?') ? '&' : '?') + 'playsinline=1&modestbranding=1&fs=1';
@@ -436,10 +472,26 @@ function switchYouTubeExperience(containerKey, idx) {
   bodyEl.innerHTML = renderSingleYouTubeCardHtml(grp.list[idx], grp.list, grp.searchUrl, containerKey, idx);
 }
 
-async function loadPlaceVideos(placeId) {
+async function loadPlaceVideos(placeId, placeNameHint) {
   const box = document.getElementById('placeVideosSection');
   if (!box) return;
   box.dataset.placeId = String(placeId);
+  const pSlug = box.dataset.placeSlug || '';
+  const pName = box.dataset.placeName || placeNameHint || '';
+  const isAr = currentLang === 'ar';
+  const suggestBtnHtml = `
+    <button type="button" class="btn btn-gold" style="padding:6px 12px;font-size:12.5px"
+            data-place-id="${esc(String(placeId))}" data-place-slug="${esc(pSlug)}" data-place-name="${esc(pName)}"
+            onclick="openSuggestVideoModalFromEl(this)">
+      ➕ ${esc(isAr ? 'اقترح مقطع فيديو' : 'Suggest a Video')}
+    </button>
+  `;
+  const suggestFooterHtml = `
+    <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#fefce8;border:1px dashed #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span style="font-size:13px;color:#713f12">🎥 ${esc(isAr ? 'هل شاهدت جولة ميدانية أو برنامجاً مفيداً للمعتمر والحاج عن هذا المعلم؟ شاركه معنا!' : 'Know a great field tour or pilgrim guide video for this landmark? Share it with visitors!')}</span>
+      ${suggestBtnHtml}
+    </div>
+  `;
   const isOnline = (window.MG_OFFLINE && typeof window.MG_OFFLINE.isOnline === 'function')
     ? window.MG_OFFLINE.isOnline()
     : (typeof navigator === 'undefined' || navigator.onLine !== false);
@@ -448,7 +500,6 @@ async function loadPlaceVideos(placeId) {
     return;
   }
   box.dataset.videosDeferred = '';
-  const isAr = currentLang === 'ar';
   try {
     const r = await fetch(`/api/places/${encodeURIComponent(placeId)}/videos?lang=${encodeURIComponent(currentLang)}`);
     const d = await r.json().catch(() => null);
@@ -457,8 +508,10 @@ async function loadPlaceVideos(placeId) {
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <h3 style="margin:0">🎬 ${esc(isAr ? 'تجارب الزوار بالفيديو (يوتيوب)' : 'Visitor Video Experiences (YouTube)')}</h3>
+        ${suggestBtnHtml}
       </div>
       <div class="yt-body-slot">${buildYouTubeExperienceBlock(d.videos, d.youtube_search_url, 'placeVideosSection')}</div>
+      ${suggestFooterHtml}
     `;
     if (currentLang !== 'ar' && MG_I18N && MG_I18N.scheduleDomTranslation) {
       MG_I18N.scheduleDomTranslation(currentLang);
@@ -466,9 +519,256 @@ async function loadPlaceVideos(placeId) {
   } catch (_) {
     if (!document.getElementById('placeVideosSection')) return;
     box.dataset.videosDeferred = '1';
-    box.innerHTML = `<h3 style="margin:0 0 6px">🎬 ${esc(isAr ? 'تجارب الزوار بالفيديو' : 'Visitor Video Experiences')}</h3><p style="margin:0;color:#6b7280;font-size:13.5px">${esc(isAr ? 'تعذر تحميل الفيديوهات الآن.' : 'Could not load videos right now.')}</p>`;
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+        <h3 style="margin:0">🎬 ${esc(isAr ? 'تجارب الزوار بالفيديو' : 'Visitor Video Experiences')}</h3>
+        ${suggestBtnHtml}
+      </div>
+      <p style="margin:0;color:#6b7280;font-size:13.5px">${esc(isAr ? 'تعذر تحميل الفيديوهات الآن.' : 'Could not load videos right now.')}</p>
+      ${suggestFooterHtml}
+    `;
   }
 }
+
+const MG_VIDEO_LANG_OPTIONS = [
+  { code: 'ar', labelAr: '🇸🇦 العربية (ar)', labelEn: '🇸🇦 Arabic (ar)' },
+  { code: 'en', labelAr: '🇬🇧 الإنجليزية (en)', labelEn: '🇬🇧 English (en)' },
+  { code: 'ur', labelAr: '🇵🇰 الأردية (ur)', labelEn: '🇵🇰 Urdu (ur)' },
+  { code: 'id', labelAr: '🇮🇩 الإندونيسية (id)', labelEn: '🇮🇩 Indonesian (id)' },
+  { code: 'ms', labelAr: '🇲🇾 الملايوية (ms)', labelEn: '🇲🇾 Malay (ms)' },
+  { code: 'tr', labelAr: '🇹🇷 التركية (tr)', labelEn: '🇹🇷 Turkish (tr)' },
+  { code: 'fr', labelAr: '🇫🇷 الفرنسية (fr)', labelEn: '🇫🇷 French (fr)' },
+  { code: 'fa', labelAr: '🌐 الفارسية (fa)', labelEn: '🌐 Persian (fa)' },
+  { code: 'bn', labelAr: '🇧🇩 البنغالية (bn)', labelEn: '🇧🇩 Bengali (bn)' },
+  { code: 'hi', labelAr: '🇮🇳 الهندية (hi)', labelEn: '🇮🇳 Hindi (hi)' },
+  { code: 'es', labelAr: '🇪🇸 الإسبانية (es)', labelEn: '🇪🇸 Spanish (es)' },
+  { code: 'de', labelAr: '🇩🇪 الألمانية (de)', labelEn: '🇩🇪 German (de)' },
+  { code: 'ru', labelAr: '🇷🇺 الروسية (ru)', labelEn: '🇷🇺 Russian (ru)' },
+  { code: 'zh', labelAr: '🇨🇳 الصينية (zh)', labelEn: '🇨🇳 Chinese (zh)' },
+];
+
+function parseClientYouTubeUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return { error: 'empty' };
+  if (/tiktok\.com/i.test(s)) return { error: 'tiktok' };
+  if (/youtube\.com\/shorts\//i.test(s) || /youtu\.be\/shorts\//i.test(s)) return { error: 'shorts' };
+  const m = s.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|v\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (m && m[1]) return { videoId: m[1] };
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return { videoId: s };
+  return { error: 'invalid' };
+}
+
+function openSuggestVideoModalFromEl(el) {
+  if (!el) return;
+  openSuggestVideoModal({
+    placeId: Number(el.getAttribute('data-place-id') || 0),
+    placeSlug: el.getAttribute('data-place-slug') || '',
+    placeName: el.getAttribute('data-place-name') || '',
+  });
+}
+window.openSuggestVideoModalFromEl = openSuggestVideoModalFromEl;
+
+async function openSuggestVideoModal(opts = {}) {
+  const existing = document.getElementById('mgSuggestVideoModal');
+  if (existing) existing.remove();
+  const isAr = currentLang === 'ar';
+  const fixedPlaceId = Number(opts.placeId || 0);
+  const fixedPlaceSlug = String(opts.placeSlug || '');
+  const fixedPlaceName = String(opts.placeName || '');
+
+  let placesOptionsHtml = '';
+  if (!fixedPlaceId) {
+    let allPlaces = [];
+    try {
+      const r = await fetch('/api/places');
+      const d = await r.json();
+      if (d && d.ok && Array.isArray(d.places)) allPlaces = d.places;
+    } catch (_) {}
+    placesOptionsHtml = `
+      <div>
+        <label style="font-weight:700;font-size:13px;display:block;margin-bottom:4px;color:#0f3d2e">${esc(isAr ? 'اختر المعلم أو المكان *' : 'Select Landmark / Place *')}</label>
+        <select id="svPlaceSelect" required style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit">
+          <option value="">${esc(isAr ? '-- اختر المعلم --' : '-- Choose a place --')}</option>
+          ${allPlaces.map(pl => `<option value="${pl.id}" data-slug="${esc(pl.slug || '')}" data-name="${esc(pl.name_ar || pl.name_en || '')}">${esc(isAr ? (pl.name_ar || pl.name_en) : (pl.name_en || pl.name_ar))}</option>`).join('')}
+        </select>
+      </div>
+    `;
+  }
+
+  const normCur = String(currentLang || 'ar').toLowerCase().split(/[-_]/)[0];
+  const defaultLang = MG_VIDEO_LANG_OPTIONS.some(x => x.code === normCur) ? normCur : 'ar';
+  const langOptsHtml = MG_VIDEO_LANG_OPTIONS.map(l =>
+    `<option value="${l.code}" ${l.code === defaultLang ? 'selected' : ''}>${esc(isAr ? l.labelAr : l.labelEn)}</option>`
+  ).join('');
+
+  const modal = document.createElement('div');
+  modal.id = 'mgSuggestVideoModal';
+  modal.className = 'modal-backdrop';
+  modal.style.zIndex = '10010';
+  modal.innerHTML = `
+    <div class="modal-content" style="max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:22px;border:1.5px solid #d4af37;background:#fff;border-radius:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
+        <h3 style="margin:0;color:#0f3d2e;font-size:18px">🎬 ${esc(isAr ? 'اقتراح مقطع فيديو للمعلم' : 'Suggest a Video for This Landmark')}</h3>
+        <button type="button" class="btn btn-soft" onclick="document.getElementById('mgSuggestVideoModal').remove()" aria-label="${esc(isAr ? 'إغلاق' : 'Close')}">✕</button>
+      </div>
+      <div style="display:inline-block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:8px">
+        🔓 ${esc(isAr ? 'متاح لجميع الزوار دون تسجيل دخول · يُنشر بعد مراجعة الإدارة' : 'Open to all visitors without login · Published after admin review')}
+      </div>
+      ${fixedPlaceId ? `
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:8px 12px;border-radius:9px;margin-bottom:10px;font-size:13.5px;color:#0f3d2e">
+          📍 <b>${esc(isAr ? 'المعلم:' : 'Landmark:')}</b> ${esc(fixedPlaceName)}
+        </div>
+      ` : ''}
+      <p style="margin:0 0 12px;font-size:13px;color:#4b5563;line-height:1.6">
+        ${esc(isAr
+          ? 'نرحب بالجولات الميدانية الحية والبرامج الإرشادية الموجهة للمعتمر والحاج والتعريف التاريخي الموثوق على يوتيوب (بأي لغة من اللغات الـ 14). لا تُقبل مقاطع Shorts القصيرة أو TikTok.'
+          : 'We welcome authentic YouTube field tours, Umrah/Hajj pilgrim guides, and historical explainers in any of our 14 languages. Shorts and TikTok links are not accepted.')}
+      </p>
+      <form id="mgSuggestVideoForm" style="display:grid;gap:10px">
+        <input type="text" id="svHp" name="hp_field" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" aria-hidden="true" />
+        ${placesOptionsHtml}
+        <div>
+          <label style="font-weight:700;font-size:13px;display:block;margin-bottom:4px;color:#0f3d2e">${esc(isAr ? 'رابط فيديو يوتيوب (YouTube) *' : 'YouTube Video Link *')}</label>
+          <input type="url" id="svUrl" required dir="ltr" placeholder="https://www.youtube.com/watch?v=..." style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-family:monospace;font-size:13px" />
+        </div>
+        <div id="svPreviewBox" style="display:none;border-radius:12px;overflow:hidden;border:1px solid #e5dbc7;background:#091f17"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label style="font-weight:700;font-size:13px;display:block;margin-bottom:4px;color:#0f3d2e">${esc(isAr ? 'لغة المقطع *' : 'Video Language *')}</label>
+            <select id="svLang" required style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit">
+              ${langOptsHtml}
+            </select>
+          </div>
+          <div>
+            <label style="font-weight:700;font-size:13px;display:block;margin-bottom:4px;color:#0f3d2e">${esc(isAr ? 'نوع المحتوى *' : 'Content Type *')}</label>
+            <select id="svType" required style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit">
+              <option value="جولة ميدانية">${esc(isAr ? '🚶 جولة ميدانية في المعلم' : '🚶 On-Site Field Tour')}</option>
+              <option value="إرشاد للمعتمر والحاج">${esc(isAr ? '🕋 برنامج إرشادي للمعتمر والحاج' : '🕋 Umrah & Hajj Pilgrim Guide')}</option>
+              <option value="تعريف تاريخي">${esc(isAr ? '📜 تعريف تاريخي ومعماري' : '📜 Historical & Architectural Guide')}</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <input type="text" id="svTitle" maxlength="200" placeholder="${esc(isAr ? 'عنوان المقطع أو اسم القناة (اختياري)' : 'Video title or channel (optional)')}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit" />
+          <input type="text" id="svSuggester" maxlength="80" placeholder="${esc(isAr ? 'اسمك الكريم (اختياري)' : 'Your Name (optional)')}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit" />
+        </div>
+        <textarea id="svNote" rows="2" maxlength="800" placeholder="${esc(isAr ? 'ملاحظة قصيرة: لماذا ترشّح هذا المقطع لزوار المدينة؟ (اختياري)' : 'Short note: why do you recommend this video for visitors? (optional)')}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit"></textarea>
+        <div id="svStatusMsg" style="font-size:13px;min-height:18px"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button type="button" class="btn btn-soft" onclick="document.getElementById('mgSuggestVideoModal').remove()">${esc(isAr ? 'إلغاء' : 'Cancel')}</button>
+          <button type="submit" class="btn btn-green" id="svSubmitBtn">📤 ${esc(isAr ? 'إرسال المقترح للمراجعة' : 'Submit Video for Review')}</button>
+        </div>
+      </form>
+    </div>
+  `;
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.remove();
+  });
+  document.body.appendChild(modal);
+
+  if (currentLang !== 'ar' && window.MG_I18N && MG_I18N.scheduleDomTranslation) {
+    MG_I18N.scheduleDomTranslation(currentLang);
+  }
+
+  const urlInp = document.getElementById('svUrl');
+  const prevBox = document.getElementById('svPreviewBox');
+  const msgEl = document.getElementById('svStatusMsg');
+
+  const updatePreview = () => {
+    const parsed = parseClientYouTubeUrl(urlInp.value);
+    msgEl.innerHTML = '';
+    if (parsed.error === 'empty') {
+      prevBox.style.display = 'none';
+      prevBox.innerHTML = '';
+      return;
+    }
+    if (parsed.error === 'tiktok' || parsed.error === 'shorts') {
+      prevBox.style.display = 'none';
+      prevBox.innerHTML = '';
+      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(isAr ? 'عذراً، لا تُقبل مقاطع TikTok أو الفيديوهات القصيرة (YouTube Shorts). يرجى وضع رابط فيديو يوتيوب قياسي كامل.' : 'TikTok and YouTube Shorts are not supported. Please enter a standard full YouTube video link.')}</div>`;
+      return;
+    }
+    if (parsed.error) {
+      prevBox.style.display = 'none';
+      prevBox.innerHTML = '';
+      return;
+    }
+    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(parsed.videoId)}?playsinline=1&modestbranding=1&rel=0`;
+    prevBox.style.display = 'block';
+    prevBox.innerHTML = `
+      <div style="position:relative;padding-top:56.25%">
+        <iframe src="${esc(embedSrc)}" title="YouTube Preview" style="position:absolute;inset:0;width:100%;height:100%;border:0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+    `;
+  };
+  urlInp.addEventListener('input', updatePreview);
+  urlInp.addEventListener('change', updatePreview);
+
+  document.getElementById('mgSuggestVideoForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const parsed = parseClientYouTubeUrl(urlInp.value);
+    if (parsed.error === 'tiktok' || parsed.error === 'shorts') {
+      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(isAr ? 'لا تُقبل مقاطع TikTok أو YouTube Shorts.' : 'TikTok and YouTube Shorts are not accepted.')}</div>`;
+      return;
+    }
+    if (!parsed.videoId) {
+      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(isAr ? 'يرجى إدخال رابط فيديو يوتيوب صحيح.' : 'Please enter a valid YouTube video URL.')}</div>`;
+      return;
+    }
+    let pid = fixedPlaceId;
+    let pSlug = fixedPlaceSlug;
+    let pName = fixedPlaceName;
+    if (!pid) {
+      const sel = document.getElementById('svPlaceSelect');
+      pid = Number((sel && sel.value) || 0);
+      const opt = sel && sel.options[sel.selectedIndex];
+      pSlug = (opt && opt.getAttribute('data-slug')) || '';
+      pName = (opt && opt.getAttribute('data-name')) || '';
+    }
+    if (!pid) {
+      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(isAr ? 'يرجى اختيار المعلم أولاً.' : 'Please select a landmark first.')}</div>`;
+      return;
+    }
+
+    const submitBtn = document.getElementById('svSubmitBtn');
+    submitBtn.disabled = true;
+    msgEl.innerHTML = `<span style="color:#0f3d2e">${esc(isAr ? 'جاري إرسال المقترح...' : 'Submitting suggestion...')}</span>`;
+
+    try {
+      const res = await fetch('/api/visitor-video-suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          hp_field: document.getElementById('svHp').value,
+          place_id: pid,
+          place_slug: pSlug,
+          place_name: pName,
+          youtube_url: 'https://www.youtube.com/watch?v=' + parsed.videoId,
+          video_id: parsed.videoId,
+          lang: document.getElementById('svLang').value,
+          content_type: document.getElementById('svType').value,
+          title: document.getElementById('svTitle').value.trim(),
+          suggester_name: document.getElementById('svSuggester').value.trim(),
+          note: document.getElementById('svNote').value.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || 'submit_failed');
+      msgEl.innerHTML = `<div style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;padding:10px 12px;border-radius:9px;font-weight:700">✅ ${esc(data.queued_offline
+        ? (isAr ? 'تم حفظ اقتراحك على جهازك بدون إنترنت، وسيُرسل تلقائياً فور توفر الاتصال.' : 'Saved offline on your device and will be sent automatically once online.')
+        : (isAr ? 'شكراً لمساهمتك! تم إرسال الفيديو بنجاح وسيظهر في صفحة المعلم بعد مراجعة واعتماد الإدارة.' : 'Thank you! Your video suggestion has been submitted and will appear after admin review.'))}</div>`;
+      setTimeout(() => {
+        const m = document.getElementById('mgSuggestVideoModal');
+        if (m) m.remove();
+      }, 2200);
+    } catch (_) {
+      submitBtn.disabled = false;
+      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(isAr ? 'تعذر إرسال المقترح حالياً، يرجى المحاولة لاحقاً.' : 'Could not submit right now. Please try again.')}</div>`;
+    }
+  });
+}
+window.openSuggestVideoModal = openSuggestVideoModal;
 
 let __featuredVideosCache = null;
 
@@ -523,7 +823,7 @@ async function mountHomeFeaturedVideos(containerId) {
   const isAr = currentLang === 'ar';
   try {
     if (!__featuredVideosCache) {
-      const r = await fetch('/static-api/bundle-details.json?v=33');
+      const r = await fetch('/static-api/bundle-details.json?v=35');
       if (!r.ok) return;
       const det = await r.json();
       const vbp = (det && det.videosByPlace) || {};
@@ -560,7 +860,7 @@ async function mountHomeFeaturedVideos(containerId) {
             </div>
             <h2 class="section-title" style="margin:0;font-size:19px">🎬 ${esc(isAr ? 'فيديوهات مختارة — عدسة محمد الريس' : 'Featured Videos — Muhammad Al-Rayyis')}</h2>
           </div>
-          <span class="badge badge-gold">${items.length} ${esc(isAr ? 'فيديو مختار' : 'featured videos')}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge badge-gold">${items.length} ${esc(isAr ? 'فيديو مختار' : 'featured videos')}</span><button type="button" class="btn btn-gold" style="padding:5px 11px;font-size:12.5px" onclick="openSuggestVideoModal()">➕ ${esc(isAr ? 'اقترح فيديو لمعلم' : 'Suggest a Video')}</button></div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
           ${items.map((item, i) => `
