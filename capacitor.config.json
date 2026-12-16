@@ -1,6 +1,6 @@
 {
   "appId": "com.taibahguide.app",
-  "appName": "دليل طيبة",
+  "appName": "فِجَاج",
   "webDir": "public",
   "bundledWebRuntime": false,
   "server": {
@@ -23,13 +23,13 @@
     "contentInset": "never",
     "allowsLinkPreview": false,
     "scrollEnabled": true,
-    "backgroundColor": "#09271d"
+    "backgroundColor": "#07523E"
   },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 1600,
       "launchAutoHide": true,
-      "backgroundColor": "#09271d",
+      "backgroundColor": "#FDF9F6",
       "showSpinner": false,
       "iosSpinnerStyle": "small",
       "splashFullScreen": true,
@@ -37,7 +37,7 @@
     },
     "StatusBar": {
       "style": "LIGHT",
-      "backgroundColor": "#09271d"
+      "backgroundColor": "#07523E"
     }
   }
 }

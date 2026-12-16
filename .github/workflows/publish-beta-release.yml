@@ -1,4 +1,4 @@
-name: Publish Taibah Guide Beta Release
+name: Publish FIJAJ (فِجَاج) Beta Release
 
 on:
   workflow_dispatch:
@@ -26,18 +26,18 @@ jobs:
           gh run download "$IOS_RUN" --repo ${{ github.repository }} --dir release_files/ios
           APK_FILE=$(find release_files/android -name "*.apk" | head -n 1)
           IOS_FILE=$(find release_files/ios -name "*.zip" | head -n 1)
-          cp "$APK_FILE" release_files/TaibahGuide-android.apk
-          cp "$IOS_FILE" release_files/TaibahGuide-ios-simulator.zip
+          cp "$APK_FILE" release_files/Fijaj-android.apk
+          cp "$IOS_FILE" release_files/Fijaj-ios-simulator.zip
           ls -lh release_files/TaibahGuide-*
 
-      - name: Create or update GitHub Release v3.1.0-beta
+      - name: Create or update GitHub Release v3.2.0-beta
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete v3.1.0-beta --repo ${{ github.repository }} --yes || true
-          gh release create v3.1.0-beta \
-            release_files/TaibahGuide-android.apk \
-            release_files/TaibahGuide-ios-simulator.zip \
+          gh release delete v3.2.0-beta --repo ${{ github.repository }} --yes || true
+          gh release create v3.2.0-beta \
+            release_files/Fijaj-android.apk \
+            release_files/Fijaj-ios-simulator.zip \
             --repo ${{ github.repository }} \
-            --title "Taibah Guide v3.1.0 Beta (Android & iOS)" \
-            --notes "النسخة التجريبية الأحدث من تطبيق دليل طيبة (Taibah Guide) لأندرويد (APK) ومحاكي iOS."
+            --title "FIJAJ (فِجَاج) v3.2.0 Beta (Android & iOS)" \
+            --notes "النسخة التجريبية الأحدث من منصة وتطبيق فِجَاج (FIJAJ — إلى طيبة، من كلِّ فجٍّ عميق) لأندرويد (APK) ومحاكي iOS."

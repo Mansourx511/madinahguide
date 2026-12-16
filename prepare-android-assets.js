@@ -5,6 +5,7 @@ const sharp = require('sharp');
 
 const ROOT = __dirname;
 const ICON_SRC = path.join(ROOT, 'public', 'icons', 'icon-512.png');
+const FULL_LOGO_SRC = path.join(ROOT, 'public', 'images', 'fijaj-logo-full.png');
 const RES_DIR = path.join(ROOT, 'android', 'app', 'src', 'main', 'res');
 const MANIFEST_PATH = path.join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 
@@ -28,7 +29,7 @@ async function generateAndroidIcons() {
     // Standard square launcher icon
     const iconBuf = await sharp(ICON_SRC)
       .resize(dims.icon, dims.icon, { fit: 'cover' })
-      .flatten({ background: '#09271d' })
+      .flatten({ background: '#FDF9F6' })
       .png({ compressionLevel: 9 })
       .toBuffer();
     fs.writeFileSync(path.join(dir, 'ic_launcher.png'), iconBuf);
@@ -45,7 +46,7 @@ async function generateAndroidIcons() {
         width: dims.fg,
         height: dims.fg,
         channels: 4,
-        background: { r: 9, g: 39, b: 29, alpha: 1 },
+        background: { r: 253, g: 249, b: 246, alpha: 1 },
       },
     })
       .composite([{ input: innerBuf, gravity: 'center' }])
@@ -60,20 +61,21 @@ async function generateAndroidIcons() {
   const bgPath = path.join(valuesDir, 'ic_launcher_background.xml');
   fs.writeFileSync(
     bgPath,
-    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#09271D</color>\n</resources>\n`,
+    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FDF9F6</color>\n</resources>\n`,
     'utf8'
   );
   console.log('[android-assets] Generated Android mipmap launcher icons & adaptive foregrounds.');
 }
 
 async function generateAndroidSplash() {
-  const crest = await sharp(ICON_SRC).resize(340, 340).png().toBuffer();
+  const splashLogo = fs.existsSync(FULL_LOGO_SRC) ? FULL_LOGO_SRC : ICON_SRC;
+  const crest = await sharp(splashLogo).resize(460, 460, { fit: 'contain', background: { r: 253, g: 249, b: 246, alpha: 1 } }).png().toBuffer();
   const splashBuf = await sharp({
     create: {
       width: 1280,
       height: 1920,
       channels: 3,
-      background: { r: 9, g: 39, b: 29 },
+      background: { r: 253, g: 249, b: 246 },
     },
   })
     .composite([{ input: crest, gravity: 'center' }])
@@ -99,8 +101,8 @@ function patchStringsAndManifest() {
   const stringsPath = path.join(RES_DIR, 'values', 'strings.xml');
   if (fs.existsSync(stringsPath)) {
     let xml = fs.readFileSync(stringsPath, 'utf8');
-    xml = xml.replace(/<string name="app_name">[\s\S]*?<\/string>/, '<string name="app_name">دليل طيبة</string>');
-    xml = xml.replace(/<string name="title_activity_main">[\s\S]*?<\/string>/, '<string name="title_activity_main">دليل طيبة</string>');
+    xml = xml.replace(/<string name="app_name">[\s\S]*?<\/string>/, '<string name="app_name">فِجَاج</string>');
+    xml = xml.replace(/<string name="title_activity_main">[\s\S]*?<\/string>/, '<string name="title_activity_main">فِجَاج</string>');
     fs.writeFileSync(stringsPath, xml, 'utf8');
   }
 
@@ -140,8 +142,8 @@ function patchStringsAndManifest() {
   const appGradlePath = path.join(ROOT, 'android', 'app', 'build.gradle');
   if (fs.existsSync(appGradlePath)) {
     let bg = fs.readFileSync(appGradlePath, 'utf8');
-    bg = bg.replace(/versionCode\s+\d+/, 'versionCode 25');
-    bg = bg.replace(/versionName\s+"[^"]+"/, 'versionName "2.5.0"');
+    bg = bg.replace(/versionCode\s+\d+/, 'versionCode 26');
+    bg = bg.replace(/versionName\s+"[^"]+"/, 'versionName "3.2.0"');
     if (!bg.includes('v1SigningEnabled')) {
       bg = bg.replace(
         /buildTypes\s*\{/,
@@ -151,7 +153,7 @@ function patchStringsAndManifest() {
     fs.writeFileSync(appGradlePath, bg, 'utf8');
   }
 
-  console.log('[android-assets] Patched strings.xml (دليل طيبة), AndroidManifest.xml, minSdkVersion=23, and v1+v2 signing.');
+  console.log('[android-assets] Patched strings.xml (فِجَاج), AndroidManifest.xml, minSdkVersion=23, and v1+v2 signing.');
 }
 
 async function main() {

@@ -1,4 +1,4 @@
-name: Build Taibah Guide iOS Test IPA (Unsigned - Free)
+name: Build FIJAJ (فِجَاج) iOS Test IPA (Unsigned - Free)
 
 on:
   workflow_dispatch:
@@ -50,17 +50,17 @@ jobs:
             DEVELOPMENT_TEAM="" \
             build
 
-      - name: Package TaibahGuide-unsigned.ipa
+      - name: Package Fijaj-unsigned.ipa
         run: |
           mkdir -p build/ipa/Payload
           cp -R build/DerivedData/Build/Products/Release-iphoneos/App.app build/ipa/Payload/App.app
           cd build/ipa
-          zip -r -y ../TaibahGuide-unsigned.ipa Payload
-          ls -lh ../TaibahGuide-unsigned.ipa
+          zip -r -y ../Fijaj-unsigned.ipa Payload
+          ls -lh ../Fijaj-unsigned.ipa
 
-      - name: Upload TaibahGuide-unsigned.ipa artifact
+      - name: Upload Fijaj-unsigned.ipa artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TaibahGuide-unsigned-ipa
-          path: build/TaibahGuide-unsigned.ipa
+          name: Fijaj-unsigned-ipa
+          path: build/Fijaj-unsigned.ipa
           retention-days: 14

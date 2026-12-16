@@ -1,4 +1,4 @@
-name: Build Taibah Guide Android APK (Free)
+name: Build FIJAJ (فِجَاج) Android APK
 
 on:
   workflow_dispatch:
@@ -64,19 +64,19 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Package & verify TaibahGuide-android.apk
+      - name: Package & verify Fijaj-android.apk
         run: |
           mkdir -p build
-          cp android/app/build/outputs/apk/debug/app-debug.apk build/TaibahGuide-android.apk
-          ls -lh build/TaibahGuide-android.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk build/Fijaj-android.apk
+          ls -lh build/Fijaj-android.apk
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1)
           if [ -n "$AAPT2" ]; then
-            "$AAPT2" dump badging build/TaibahGuide-android.apk | grep -E "package:|sdkVersion:|targetSdkVersion:"
+            "$AAPT2" dump badging build/Fijaj-android.apk | grep -E "package:|sdkVersion:|targetSdkVersion:"
           fi
 
-      - name: Upload TaibahGuide-android.apk artifact
+      - name: Upload Fijaj-android.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TaibahGuide-android-apk
-          path: build/TaibahGuide-android.apk
+          name: Fijaj-android-apk
+          path: build/Fijaj-android.apk
           retention-days: 30

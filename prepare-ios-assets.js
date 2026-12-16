@@ -5,6 +5,7 @@ const sharp = require('sharp');
 
 const ROOT = __dirname;
 const ICON_SRC = path.join(ROOT, 'public', 'icons', 'icon-512.png');
+const FULL_LOGO_SRC = path.join(ROOT, 'public', 'images', 'fijaj-logo-full.png');
 const IOS_APP_DIR = path.join(ROOT, 'ios', 'App', 'App');
 const APP_ICON_DIR = path.join(IOS_APP_DIR, 'Assets.xcassets', 'AppIcon.appiconset');
 const SPLASH_DIR = path.join(IOS_APP_DIR, 'Assets.xcassets', 'Splash.imageset');
@@ -18,7 +19,7 @@ async function generateAppIcons() {
   const icon1024Path = path.join(APP_ICON_DIR, 'AppIcon-512@2x.png');
   await sharp(ICON_SRC)
     .resize(1024, 1024, { fit: 'cover' })
-    .flatten({ background: '#09271d' })
+    .flatten({ background: '#FDF9F6' })
     .removeAlpha()
     .png({ compressionLevel: 9 })
     .toFile(icon1024Path);
@@ -40,13 +41,14 @@ async function generateAppIcons() {
 
 async function generateSplashScreens() {
   if (!fs.existsSync(SPLASH_DIR)) fs.mkdirSync(SPLASH_DIR, { recursive: true });
-  const crest = await sharp(ICON_SRC).resize(520, 520).png().toBuffer();
+  const splashLogo = fs.existsSync(FULL_LOGO_SRC) ? FULL_LOGO_SRC : ICON_SRC;
+  const crest = await sharp(splashLogo).resize(760, 760, { fit: 'contain', background: { r: 253, g: 249, b: 246, alpha: 1 } }).png().toBuffer();
   const splashBuf = await sharp({
     create: {
       width: 2732,
       height: 2732,
       channels: 3,
-      background: { r: 9, g: 39, b: 29 },
+      background: { r: 253, g: 249, b: 246 },
     },
   })
     .composite([{ input: crest, gravity: 'center' }])
@@ -75,10 +77,10 @@ function patchInfoPlist() {
     }
   };
 
-  upsertKey('CFBundleDisplayName', '<string>دليل طيبة</string>');
+  upsertKey('CFBundleDisplayName', '<string>فِجَاج</string>');
   upsertKey(
     'NSLocationWhenInUseUsageDescription',
-    '<string>يستخدم تطبيق دليل طيبة موقعك الجغرافي (اختيارياً) لعرض المسار من موقعك إلى معالم المدينة المنورة وأقرب محطة نقل عام. Taibah Guide optionally uses your location to show nearby Madinah landmarks, walking routes, and the nearest bus stop.</string>'
+    '<string>تستخدم منصة فِجَاج موقعك الجغرافي (اختيارياً) لعرض المسار من موقعك إلى معالم المدينة المنورة وأقرب محطة نقل عام. FIJAJ optionally uses your location to show nearby Madinah landmarks, walking routes, and the nearest bus stop.</string>'
   );
   upsertKey('ITSAppUsesNonExemptEncryption', '<false/>');
   upsertKey('UIStatusBarStyle', '<string>UIStatusBarStyleLightContent</string>');

@@ -1,7 +1,7 @@
 {
-  "name": "taibah-guide",
-  "version": "1.0.0",
-  "description": "دليل طيبة — Taibah Guide (Al-Madinah Al-Munawwarah PWA, iOS & Android App)",
+  "name": "fijaj-app",
+  "version": "3.2.0",
+  "description": "فِجَاج | إلى طيبة، من كلِّ فجٍّ عميق — FIJAJ (Al-Madinah Al-Munawwarah PWA, iOS & Android App)",
   "private": true,
   "scripts": {
     "build:ios": "npx cap sync ios && node prepare-ios-assets.js",

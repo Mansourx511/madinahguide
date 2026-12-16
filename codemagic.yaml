@@ -1,8 +1,8 @@
-# Codemagic Cloud macOS Build Pipeline for دليل طيبة (Taibah Guide iOS)
+# Codemagic Cloud macOS Build Pipeline for فِجَاج (FIJAJ iOS)
 # Connect https://github.com/Mansourx511/madinahguide to https://codemagic.io
 workflows:
   ios-taibah-guide-unsigned-test:
-    name: Taibah Guide iOS Test IPA (Free - No Apple Developer Account)
+    name: FIJAJ iOS Test IPA (Free - No Apple Developer Account)
     max_build_duration: 30
     instance_type: mac_mini_m2
     environment:
@@ -28,19 +28,19 @@ workflows:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             build
-      - name: Package TaibahGuide-unsigned.ipa
+      - name: Package Fijaj-unsigned.ipa
         script: |
           mkdir -p build/ipa/Payload
           cp -R build/DerivedData/Build/Products/Release-iphoneos/App.app build/ipa/Payload/App.app
           cd build/ipa
-          zip -r -y ../TaibahGuide-unsigned.ipa Payload
-          ls -lh ../TaibahGuide-unsigned.ipa
+          zip -r -y ../Fijaj-unsigned.ipa Payload
+          ls -lh ../Fijaj-unsigned.ipa
     artifacts:
-      - build/TaibahGuide-unsigned.ipa
+      - build/Fijaj-unsigned.ipa
       - /tmp/xcodebuild_logs/*.log
 
   ios-taibah-guide-release:
-    name: Taibah Guide iOS (App Store & TestFlight)
+    name: FIJAJ iOS (App Store & TestFlight)
     max_build_duration: 45
     instance_type: mac_mini_m2
     integrations:

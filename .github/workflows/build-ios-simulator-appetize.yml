@@ -1,4 +1,4 @@
-name: Build Taibah Guide iOS Simulator (Appetize.io)
+name: Build FIJAJ (فِجَاج) iOS Simulator (Appetize.io)
 
 on:
   workflow_dispatch:
@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - '.github/workflows/build-ios-simulator-appetize.yml'
+      - 'prepare-ios-assets.js'
+      - 'capacitor.config.json'
 
 jobs:
   build-ios-simulator:
@@ -65,12 +67,12 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :DTPlatformName" "$APP_PATH/Info.plist"
           mkdir -p build/appetize
           cd build/DerivedData/Build/Products/Release-iphonesimulator
-          zip -r -y "$GITHUB_WORKSPACE/build/appetize/TaibahGuide-simulator-appetize.zip" App.app
-          ls -lh "$GITHUB_WORKSPACE/build/appetize/TaibahGuide-simulator-appetize.zip"
+          zip -r -y "$GITHUB_WORKSPACE/build/appetize/Fijaj-simulator-appetize.zip" App.app
+          ls -lh "$GITHUB_WORKSPACE/build/appetize/Fijaj-simulator-appetize.zip"
 
-      - name: Upload TaibahGuide-simulator-appetize.zip artifact
+      - name: Upload Fijaj-simulator-appetize.zip artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TaibahGuide-simulator-appetize
-          path: build/appetize/TaibahGuide-simulator-appetize.zip
+          name: Fijaj-simulator-appetize
+          path: build/appetize/Fijaj-simulator-appetize.zip
           retention-days: 14
