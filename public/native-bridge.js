@@ -1,5 +1,5 @@
 'use strict';
-/* Native iOS / Capacitor Bridge for سُبُل (Subul)
+/* Native iOS / Capacitor Bridge for فِجَاج (FIJAJ)
  * Gracefully enhances the app with native GPS, Haptics, Share Sheet, StatusBar, and SplashScreen
  * when running inside the iOS App Store build, while remaining a clean no-op on web browsers.
  */
@@ -98,8 +98,8 @@
     const area = place.area ? ` (${place.area})` : '';
     const shareUrl = `https://subul-sa.web.app/#/place/${encodeURIComponent(place.slug || '')}`;
     const text = isAr
-      ? `استكشف ${title}${area} عبر تطبيق سُبُل للمدينة المنورة:`
-      : `Explore ${title}${area} on Subul (Al-Madinah):`;
+      ? `استكشف ${title}${area} عبر منصة فِجَاج للمدينة المنورة:`
+      : `Explore ${title}${area} on FIJAJ (Al-Madinah):`;
 
     hapticTap('MEDIUM');
 
@@ -107,7 +107,7 @@
     if (Share && Share.share) {
       try {
         await Share.share({
-          title: `${title} — ${isAr ? 'سُبُل' : 'Subul'}`,
+          title: `${title} — ${isAr ? 'فِجَاج' : 'FIJAJ'}`,
           text,
           url: shareUrl,
           dialogTitle: isAr ? 'مشاركة المكان' : 'Share Place',

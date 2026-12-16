@@ -1,5 +1,5 @@
 'use strict';
-/* Subul — SPA Router, PWA Install, Service Worker, Announcements & Bootstrap */
+/* FIJAJ — SPA Router, PWA Install, Service Worker, Announcements & Bootstrap */
 
 function scrollPageToTop() {
   try {
@@ -272,12 +272,12 @@ function openInstallGuideModal(platform) {
     sheet.id = 'installGuideModal';
     sheet.className = 'ios-sheet-backdrop';
     sheet.innerHTML = `
-      <div class="ios-sheet" role="dialog" aria-modal="true" aria-label="${isAr ? 'إضافة سُبُل للشاشة الرئيسية' : 'Add Subul to Home Screen'}">
+      <div class="ios-sheet" role="dialog" aria-modal="true" aria-label="${isAr ? 'إضافة فِجَاج للشاشة الرئيسية' : 'Add FIJAJ to Home Screen'}">
         <div class="ios-sheet-handle"></div>
         <div class="ios-sheet-head">
-          <img src="/icons/icon-192.png" alt="سُبُل" width="52" height="52" />
+          <img src="/icons/icon-192.png" alt="فِجَاج" width="52" height="52" />
           <div style="flex:1">
-            <h3 style="margin:0;color:#09271d;font-size:18px">${isAr ? 'تثبيت «سُبُل» على آيفونك' : 'Install Subul on iPhone'}</h3>
+            <h3 style="margin:0;color:#09271d;font-size:18px">${isAr ? 'تثبيت «فِجَاج» على آيفونك' : 'Install FIJAJ on iPhone'}</h3>
             <div style="color:#5c6b64;font-size:13px;margin-top:2px">${isAr ? 'يعمل كتطبيق مستقل بملء الشاشة مجاناً وبدون متجر' : 'Runs fullscreen like a native iOS app — 100% free'}</div>
           </div>
           <button type="button" class="btn btn-soft" style="padding:6px 10px" onclick="document.getElementById('installGuideModal').remove()">✕</button>
@@ -327,7 +327,7 @@ function openInstallGuideModal(platform) {
       title: isAr ? 'تثبيت التطبيق على Mac' : 'Install on Mac',
       steps: isAr
         ? [
-            '• في <strong>Chrome / Edge</strong>: اضغط أيقونة التثبيت في شريط العنوان أو القائمة ← <strong>تثبيت «سُبُل»</strong>.',
+            '• في <strong>Chrome / Edge</strong>: اضغط أيقونة التثبيت في شريط العنوان أو القائمة ← <strong>تثبيت «فِجَاج»</strong>.',
             '• في <strong>Safari (macOS Sonoma+)</strong>: من القائمة العلوية اختر <strong>ملف (File) ← إضافة إلى Dock (Add to Dock)</strong>.'
           ]
         : [
@@ -687,7 +687,7 @@ function updateIosInstallBannerText() {
   const titleEl = document.getElementById('iosBannerTitle');
   const subEl = document.getElementById('iosBannerSub');
   const btnEl = document.getElementById('iosBannerAction');
-  if (titleEl) titleEl.textContent = isAr ? 'أضف «سُبُل» لآيفونك' : 'Add Subul to iPhone';
+  if (titleEl) titleEl.textContent = isAr ? 'أضف «فِجَاج» لآيفونك' : 'Add FIJAJ to iPhone';
   if (subEl) subEl.textContent = isAr ? 'للتصفح بملء الشاشة كتطبيق آيفون مجاناً' : 'Fullscreen iPhone app experience — free';
   if (btnEl) btnEl.textContent = isAr ? 'تثبيت' : 'Install';
 }

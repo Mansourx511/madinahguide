@@ -1,10 +1,10 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v46 Unified Prayer Times + Nabawi Imams & Muezzins) */
-const CACHE_VERSION = 'subul-pwa-v71';
+const CACHE_VERSION = 'fijaj-pwa-v72';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=47',
+  '/styles.css?v=48',
   '/fonts/tajawal.css?v=24',
   '/fonts/tajawal-1.woff2',
   '/fonts/tajawal-2.woff2',
@@ -31,16 +31,16 @@ const CORE_ASSETS = [
   '/vector-map/fonts/Noto%20Sans%20Regular/8192-8447.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/64256-64511.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/65024-65279.pbf',
-  '/firebase-api-shim.js?v=44',
+  '/firebase-api-shim.js?v=45',
   '/offline-engine.js?v=34',
-  '/native-bridge.js?v=20',
-  '/i18n.js?v=33',
+  '/native-bridge.js?v=21',
+  '/i18n.js?v=34',
   '/transport-data.js?v=31',
   '/walkable-subsites.js?v=27',
   '/planner.js?v=48',
   '/taibah-custom-map.js?v=39',
-  '/js/core.js?v=40', '/js/map-transit.js?v=27', '/js/home-search.js?v=54', '/js/place-detail.js?v=43', '/js/health.js?v=27', '/js/festivals.js?v=32', '/js/nabawi-imams.js?v=49', '/js/travel-schedules.js?v=3', '/js/visitor.js?v=26', '/js/pwa-init.js?v=46',
-  '/static-api/bundle-core.json?v=35',
+  '/js/core.js?v=41', '/js/map-transit.js?v=27', '/js/home-search.js?v=55', '/js/place-detail.js?v=44', '/js/health.js?v=27', '/js/festivals.js?v=32', '/js/nabawi-imams.js?v=49', '/js/travel-schedules.js?v=3', '/js/visitor.js?v=26', '/js/pwa-init.js?v=47',
+  '/static-api/bundle-core.json?v=36',
   '/static-api/bundle-details.json?v=39',
   '/static-api/visitmadinah-events.json?v=36',
   '/static-api/madinah-flights.json?v=1',
@@ -48,11 +48,13 @@ const CORE_ASSETS = [
   '/static-api/nabawi-imams.json',
   '/static-api/offline-routes.json',
   '/offline-tiles/manifest.json',
-  '/manifest.json?v=5',
+  '/manifest.json?v=6',
   '/images/hero-madinah.webp',
   '/images/hero-madinah-sm.webp',
-  '/icons/icon-192.png?v=3',
-  '/icons/icon-512.png?v=3',
+  '/images/fijaj-mark.png?v=1',
+  '/images/fijaj-logo-full.png?v=1',
+  '/icons/icon-192.png?v=4',
+  '/icons/icon-512.png?v=4',
 ];
 
 self.addEventListener('install', (event) => {

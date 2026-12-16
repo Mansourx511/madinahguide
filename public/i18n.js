@@ -55,11 +55,11 @@
 
   const I18N = {
     ar: {
-      brandTitle: 'سُبُل',
+      brandTitle: 'فِجَاج',
       aiPoweredBadge: '✨ مدعوم بالذكاء الاصطناعي',
       travelNav: '✈️🚄 المطار والقطار',
       transportShort: 'النقل',
-      tagline: 'دليلك الشامل إلى المدينة المنورة',
+      tagline: 'إلى طيبة، من كلِّ فجٍّ عميق',
       home: '🏠 الرئيسية',
       explore: '⊞ استكشف الأماكن',
       categoriesNav: '❖ التصنيفات',
@@ -124,8 +124,8 @@
       footerSupport: '🛟 الدعم الفني',
       footerSourcesTitle: 'مصادر البيانات والجهات الرسمية والمفتوحة',
       footerMeta: 'المدينة المنورة، المملكة العربية السعودية · دليل عام مفتوح للجميع دون تسجيل دخول',
-      footerCopy: '© 2026 سُبُل — جميع الحقوق محفوظة.',
-      iosBannerTitle: 'أضف «سُبُل» لآيفونك',
+      footerCopy: '© 2026 فِجَاج (FIJAJ) — جميع الحقوق محفوظة.',
+      iosBannerTitle: 'أضف «فِجَاج» لآيفونك',
       iosBannerSub: 'للتصفح بملء الشاشة كتطبيق آيفون مجاناً',
       iosBannerInstall: 'تثبيت',
       designerTitle: '✨ تصميم وتطوير: المهندسة هاجر',
@@ -138,7 +138,7 @@
       footerTag: 'تصميم سياحي وخدمي مستقل للمدينة المنورة',
     },
     en: {
-      brandTitle: 'Subul',
+      brandTitle: 'FIJAJ',
       aiPoweredBadge: '✨ AI-Powered Guide',
       travelNav: '✈️🚄 Airport & Train',
       transportShort: 'Transit',
@@ -207,8 +207,8 @@
       footerSupport: '🛟 Technical Support',
       footerSourcesTitle: 'Official & Open Data Sources',
       footerMeta: 'Al-Madinah Al-Munawwarah, Saudi Arabia · Open public guide with no login required',
-      footerCopy: '© 2026 Subul — All rights reserved.',
-      iosBannerTitle: 'Add Subul to iPhone',
+      footerCopy: '© 2026 FIJAJ — All rights reserved.',
+      iosBannerTitle: 'Add FIJAJ to iPhone',
       iosBannerSub: 'Fullscreen iPhone app experience — free',
       iosBannerInstall: 'Install',
       designerTitle: '✨ Designed & Developed by: Eng. Hajar',
@@ -264,7 +264,7 @@
       footerAbout: 'مدینہ منورہ کی تاریخی مساجد، مرکزی علاقہ، کھجور بازار، ریستوران اور ہوٹل تلاش کرنے کے لیے آزاد رہنما۔',
       footerContactTitle: 'معلومات و رابطہ',
       footerPrivacy: '📜 رازداری کی پالیسی',
-      footerCopy: '© 2026 سُبُل (Subul) — تمام حقوق محفوظ ہیں۔',
+      footerCopy: '© 2026 فِجَاج (FIJAJ) — تمام حقوق محفوظ ہیں۔',
     },
     id: {
       tagline: 'Panduan Lengkap Anda di Madinah',
@@ -310,7 +310,7 @@
       footerAbout: 'Panduan wisata & pengunjung independen untuk masjid bersejarah, Area Pusat, pasar kurma, restoran, dan hotel di Madinah.',
       footerContactTitle: 'Info & Kontak',
       footerPrivacy: '📜 Kebijakan Privasi',
-      footerCopy: '© 2026 Subul — Hak cipta dilindungi.',
+      footerCopy: '© 2026 FIJAJ — Hak cipta dilindungi.',
     },
     ms: {
       tagline: 'Panduan Lengkap Anda ke Madinah',

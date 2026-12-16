@@ -1,14 +1,15 @@
 :root {
-  --green: #0f3d2e;
-  --green-dark: #071f17;
-  --green-mid: #16513d;
-  --green-soft: #ecfdf5;
-  --gold: #c9a227;
-  --gold-bright: #e4c253;
-  --gold-light: #fef9e7;
-  --cream: #f8f2e6;
-  --bg: #f6efe2;
-  --card: #fffdf8;
+  --green: #07523E;
+  --green-dark: #05392B;
+  --green-mid: #0A684F;
+  --green-soft: #ECFDF5;
+  --gold: #B58D3C;
+  --gold-bright: #C9AF76;
+  --gold-light: #FBF6EC;
+  --sand: #C9AF76;
+  --cream: #F7F1E8;
+  --bg: #FDF9F6;
+  --card: #FFFFFF;
   --text: #111827;
   --muted: #5b6472;
   --border: #e5dbc7;

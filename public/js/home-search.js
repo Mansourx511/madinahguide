@@ -308,7 +308,7 @@ async function renderHome(isBackgroundRefresh = false) {
 
         <div id="mapCenterCard" class="map-center-card">
           <div class="map-float-actions">
-            <button type="button" class="btn btn-green" onclick="navigateTo('#/map')">🗺️ ${currentLang === 'ar' ? 'خريطة سُبُل الكاملة' : 'Full Custom Map'}</button>
+            <button type="button" class="btn btn-green" onclick="navigateTo('#/map')">🗺️ ${currentLang === 'ar' ? 'خريطة فِجَاج الكاملة' : 'Full Custom Map'}</button>
             <button type="button" class="btn btn-gold" onclick="centerHomeMapOnVisitor(true)">📍 ${currentLang === 'ar' ? 'موقعي' : 'My Location'}</button>
             <a href="tel:911" class="btn" style="background:#dc2626;color:#fff;font-weight:900;text-decoration:none">🚨 ${currentLang === 'ar' ? 'طوارئ 911' : 'Emergency 911'}</a>
             <button type="button" id="expandMapBtn" class="btn btn-soft" onclick="toggleMapExpand()">${t('expandMap')}</button>
@@ -325,10 +325,13 @@ async function renderHome(isBackgroundRefresh = false) {
       </section>
 
       <section class="card" style="margin:26px 0 10px;background:linear-gradient(135deg,#09271d 0%,#0f3d2e 65%,#164e3b 100%);color:#fff;border:1.5px solid #c9a227;padding:22px 24px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
-          <div style="flex:1;min-width:260px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px">
+          <div style="width:108px;height:108px;border-radius:20px;background:#FDF9F6;border:2px solid #B58D3C;padding:6px;flex-shrink:0;box-shadow:0 6px 18px rgba(0,0,0,0.22)">
+            <img src="/images/fijaj-logo-full.png?v=1" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:14px" loading="lazy" />
+          </div>
+          <div style="flex:1;min-width:250px">
             <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.2);border:1px solid rgba(245,223,152,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:8px">
-              ✨ ${currentLang === 'ar' ? 'سُبُل — المدينة المنورة' : 'Subul — Al-Madinah Al-Munawwarah'}
+              ✨ ${currentLang === 'ar' ? 'فِجَاج | إلى طيبة، من كلِّ فجٍّ عميق' : 'FIJAJ | To Taibah, from every distant pass'}
             </div>
             <h3 style="margin:0 0 6px;color:#fff;font-size:19px">
               ${currentLang === 'ar' ? 'المهندسة هاجر' : 'Eng. Hajar'}
@@ -340,7 +343,7 @@ async function renderHome(isBackgroundRefresh = false) {
             </p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-gold" onclick="openAboutModal()">ℹ️ ${currentLang === 'ar' ? 'نبذة عن التطبيق' : 'About Subul'}</button>
+            <button type="button" class="btn btn-gold" onclick="openAboutModal()">ℹ️ ${currentLang === 'ar' ? 'نبذة عن التطبيق' : 'About FIJAJ'}</button>
           </div>
         </div>
       </section>

@@ -13,7 +13,7 @@
   const VISIT_EVENTS_LS_KEY = 'mg_visitmadinah_events_v2';
   const WEATHER_LS_KEY = 'mg_weather_cache_v1';
   const OWNER_EMAIL = 'ab03bad@gmail.com';
-  const SHIM_VERSION = '44';
+  const SHIM_VERSION = '45';
 
   window.__MG_FIREBASE_MODE = true;
 
@@ -1288,7 +1288,7 @@
         writeSession(null);
         return jsonResponse({
           error: 'not_admin',
-          message: 'تم تسجيل الدخول لكن هذا البريد غير مُضاف في قائمة مديري/منسقي سُبُل.',
+          message: 'تم تسجيل الدخول لكن هذا البريد غير مُضاف في قائمة مديري/منسقي فِجَاج.',
         }, 403);
       }
 
@@ -1379,7 +1379,7 @@
           place_id: newId,
           image_url: dataUrl,
           caption_ar: '',
-          source_name: 'إدارة سُبُل',
+          source_name: 'إدارة فِجَاج',
           rights_status: 'approved',
           is_primary: imgs.length === 0,
           sort_order: imgs.length,
@@ -1486,7 +1486,7 @@
               place_id: pid,
               image_url: dataUrl,
               caption_ar: '',
-              source_name: 'إدارة سُبُل',
+              source_name: 'إدارة فِجَاج',
               rights_status: 'approved',
               is_primary: curImgs.length === 0,
               sort_order: curImgs.length,
@@ -1731,7 +1731,7 @@
         id: nextIntId(),
         place_id: pid,
         place_name_ar: (pl && pl.name_ar) || '',
-        reviewer_name: String(fields.reviewer_name || 'إدارة سُبُل').trim(),
+        reviewer_name: String(fields.reviewer_name || 'إدارة فِجَاج').trim(),
         rating: Math.max(1, Math.min(5, Number(fields.rating || 5))),
         comment: String(fields.comment || '').trim(),
         status: 'approved',
@@ -1763,7 +1763,7 @@
         merged.live.reviewReplies[String(rid)] = {
           reply_text: String(fields.reply_text || '').trim(),
           reply_created_at: new Date().toISOString(),
-          reply_author: (sess && (sess.displayName || sess.email)) || 'إدارة سُبُل',
+          reply_author: (sess && (sess.displayName || sess.email)) || 'إدارة فِجَاج',
         };
         await savePublicLive(merged.live);
         return jsonResponse({ ok: true });

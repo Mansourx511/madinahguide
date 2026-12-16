@@ -1,5 +1,5 @@
 'use strict';
-/* Subul — Core State, i18n Helpers, Leaflet Loader & Place Cards */
+/* FIJAJ — Core State, i18n Helpers, Leaflet Loader & Place Cards */
 
 const LANG_PREF_KEY = 'mg_lang_pref_v1';
 const MG_I18N = window.MG_I18N;
@@ -293,7 +293,7 @@ function applyDocumentLanguageState() {
   document.querySelectorAll('[data-i18n-aria]').forEach(el => {
     el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
   });
-  document.title = currentLang === 'ar' ? 'سُبُل — Subul' : `${t('brandTitle')} — Subul`;
+  document.title = currentLang === 'ar' ? 'فِجَاج — FIJAJ' : `${t('brandTitle')} — FIJAJ`;
   if (typeof updateIosInstallBannerText === 'function') updateIosInstallBannerText();
   renderLanguageSelector();
 }

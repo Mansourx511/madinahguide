@@ -1,5 +1,5 @@
 'use strict';
-/* Subul — Festivals, Seasons, Bell Alerts & Calendar Export */
+/* FIJAJ — Festivals, Seasons, Bell Alerts & Calendar Export */
 
 function festivalNotifKey(f) {
   if (!f || typeof f !== 'object') return String(f || '');
@@ -202,7 +202,7 @@ async function renderHomeFestivalsStrip(containerId) {
               </div>
             </div>
             <div style="padding:8px 14px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px">
-              <span style="font-size:11.5px;color:#0f766e;font-weight:700">${f.source === 'visitmadinahsa' ? (isAr ? '🌐 روح المدينة' : '🌐 Visit Madinah') : (isAr ? '🕌 سُبُل' : '🕌 Subul')}</span>
+              <span style="font-size:11.5px;color:#0f766e;font-weight:700">${f.source === 'visitmadinahsa' ? (isAr ? '🌐 روح المدينة' : '🌐 Visit Madinah') : (isAr ? '🕌 فِجَاج' : '🕌 FIJAJ')}</span>
               <span style="font-size:12.5px;font-weight:800;color:#0f3d2e">${esc(isAr ? 'التفاصيل ←' : 'Details →')}</span>
             </div>
           </article>`;

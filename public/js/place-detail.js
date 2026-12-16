@@ -1177,9 +1177,9 @@ async function openAboutModal() {
   box.innerHTML = `
     <div style="background:linear-gradient(135deg,#072017 0%,#0f3d2e 65%,#195843 100%);padding:20px 22px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid #c9a227">
       <div style="display:flex;align-items:center;gap:12px;min-width:0">
-        <img src="/icons/icon-192.png?v=3" alt="سُبُل — Subul" width="48" height="48" style="border-radius:12px;border:2px solid rgba(245,223,152,.7);flex-shrink:0" />
+        <img src="/images/fijaj-logo-full.png?v=1" alt="فِجَاج — FIJAJ" width="58" height="58" style="border-radius:14px;background:#FDF9F6;padding:3px;border:2px solid #B58D3C;object-fit:contain;flex-shrink:0" />
         <div style="min-width:0">
-          <div style="font-size:11.5px;color:#f5df98;font-weight:700">سُبُل — Subul</div>
+          <div style="font-size:12px;color:#f5df98;font-weight:800">فِجَاج (FIJAJ) — إلى طيبة، من كلِّ فجٍّ عميق</div>
           <h2 style="margin:2px 0 0;font-size:19px;font-weight:900;color:#fff">${esc(title)}</h2>
         </div>
       </div>

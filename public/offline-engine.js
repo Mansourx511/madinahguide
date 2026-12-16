@@ -47,7 +47,7 @@
       ctx.fillStyle = 'rgba(15, 61, 46, 0.25)';
       ctx.font = 'bold 12px Tajawal, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('سُبُل · خريطة محلية', 128, 132);
+      ctx.fillText('فِجَاج · خريطة محلية', 128, 132);
       fallbackTileDataUrl = c.toDataURL('image/png');
     } catch (_) {
       fallbackTileDataUrl = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
