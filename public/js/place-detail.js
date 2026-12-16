@@ -823,7 +823,7 @@ async function mountHomeFeaturedVideos(containerId) {
   const isAr = currentLang === 'ar';
   try {
     if (!__featuredVideosCache) {
-      const r = await fetch('/static-api/bundle-details.json?v=36');
+      const r = await fetch('/static-api/bundle-details.json?v=37');
       if (!r.ok) return;
       const det = await r.json();
       const vbp = (det && det.videosByPlace) || {};
