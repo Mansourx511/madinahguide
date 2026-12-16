@@ -2,6 +2,11 @@ name: Publish FIJAJ (فِجَاج) Beta Release
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/publish-beta-release.yml'
   workflow_run:
     workflows:
       - "Build FIJAJ (فِجَاج) Android APK"
@@ -15,33 +20,45 @@ permissions:
 
 jobs:
   publish:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download latest Android APK and iOS Simulator artifacts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p release_files
-          ANDROID_RUN=$(gh api repos/${{ github.repository }}/actions/workflows/build-android-apk.yml/runs?status=success\&per_page=1 --jq '.workflow_runs[0].id')
-          IOS_RUN=$(gh api repos/${{ github.repository }}/actions/workflows/build-ios-simulator-appetize.yml/runs?status=success\&per_page=1 --jq '.workflow_runs[0].id')
+          set -euo pipefail
+          mkdir -p release_files/android release_files/ios
+          ANDROID_RUN=$(gh api "repos/${{ github.repository }}/actions/workflows/build-android-apk.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          IOS_RUN=$(gh api "repos/${{ github.repository }}/actions/workflows/build-ios-simulator-appetize.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
           echo "Using Android run: $ANDROID_RUN, iOS run: $IOS_RUN"
-          gh run download "$ANDROID_RUN" --repo ${{ github.repository }} --dir release_files/android
-          gh run download "$IOS_RUN" --repo ${{ github.repository }} --dir release_files/ios
+          if [ -z "$ANDROID_RUN" ] || [ -z "$IOS_RUN" ]; then
+            echo "Waiting for both Android and iOS builds to have a completed successful run."
+            exit 0
+          fi
+          gh run download "$ANDROID_RUN" --repo "${{ github.repository }}" --dir release_files/android
+          gh run download "$IOS_RUN" --repo "${{ github.repository }}" --dir release_files/ios
           APK_FILE=$(find release_files/android -name "*.apk" | head -n 1)
           IOS_FILE=$(find release_files/ios -name "*.zip" | head -n 1)
           cp "$APK_FILE" release_files/Fijaj-android.apk
           cp "$IOS_FILE" release_files/Fijaj-ios-simulator.zip
-          ls -lh release_files/TaibahGuide-*
+          ls -lh release_files/Fijaj-*
 
       - name: Create or update GitHub Release v3.2.0-beta
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete v3.2.0-beta --repo ${{ github.repository }} --yes || true
+          if [ ! -f release_files/Fijaj-android.apk ] || [ ! -f release_files/Fijaj-ios-simulator.zip ]; then
+            echo "Artifacts not ready yet; skipping release step."
+            exit 0
+          fi
+          gh release delete v3.2.0-beta --repo "${{ github.repository }}" --yes || true
           gh release create v3.2.0-beta \
             release_files/Fijaj-android.apk \
             release_files/Fijaj-ios-simulator.zip \
-            --repo ${{ github.repository }} \
+            --repo "${{ github.repository }}" \
             --title "FIJAJ (فِجَاج) v3.2.0 Beta (Android & iOS)" \
-            --notes "النسخة التجريبية الأحدث من منصة وتطبيق فِجَاج (FIJAJ — إلى طيبة، من كلِّ فجٍّ عميق) لأندرويد (APK) ومحاكي iOS."
+            --notes "النسخة المحدثة من منصة وتطبيق فِجَاج (FIJAJ — إلى طيبة، من كلِّ فجٍّ عميق) لأندرويد (APK) ومحاكي iOS."
