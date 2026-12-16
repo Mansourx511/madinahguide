@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - '.github/workflows/build-android-apk.yml'
+      - 'fetch-offline-tiles-for-build.js'
       - 'prepare-android-assets.js'
       - 'public/**'
 

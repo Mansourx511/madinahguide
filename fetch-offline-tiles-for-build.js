@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const BASE = 'https://madinah-guide-sa.web.app/offline-tiles';
+const BASE = 'https://subul-sa.web.app/offline-tiles';
 const OUT_DIR = path.join(__dirname, 'public', 'offline-tiles');
 
 async function fetchBuf(url) {
@@ -60,7 +60,7 @@ async function main() {
   // Also download self-contained Madinah vector basemap (madinah.pmtiles) from Firebase CDN
   const pmDst = path.join(__dirname, 'public', 'vector-map', 'madinah.pmtiles');
   fs.mkdirSync(path.dirname(pmDst), { recursive: true });
-  const pmBuf = await fetchBuf('https://madinah-guide-sa.web.app/vector-map/madinah.pmtiles');
+  const pmBuf = await fetchBuf('https://subul-sa.web.app/vector-map/madinah.pmtiles');
   if (!pmBuf || pmBuf.length < 500000) {
     throw new Error('Failed to fetch madinah.pmtiles for native bundle');
   }
