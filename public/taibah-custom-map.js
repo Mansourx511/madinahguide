@@ -428,7 +428,7 @@
           'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.4, 14, 7.2, 18, 16],
         },
       },
-      // NOTE: Third-party 'pois' layer from OSM is INTENTIONALLY OMITTED so ONLY Taibah Guide locations appear!
+      // NOTE: Third-party 'pois' layer from OSM is INTENTIONALLY OMITTED so ONLY Subul locations appear!
       {
         id: 'road-labels',
         type: 'symbol',
@@ -1273,7 +1273,7 @@
     if (existing) existing.remove();
     const esc = getEsc();
     const isAr = isArLang();
-    const base = (typeof location !== 'undefined' && location.origin) ? location.origin : 'https://madinah-guide-sa.web.app';
+    const base = (typeof location !== 'undefined' && location.origin) ? location.origin : 'https://subul-sa.web.app';
     const focusParam = state.selectedItem && state.selectedItem.slug ? `&focus=${encodeURIComponent(state.selectedItem.slug)}` : '';
     const embedUrl = `${base}/#/map?embed=1${focusParam}`;
     const iframeCode = `<iframe src="${embedUrl}" width="100%" height="560" style="border:0;border-radius:16px" loading="lazy"></iframe>`;
@@ -1519,7 +1519,7 @@
     },
     copyShareLink() {
       const it = state.selectedItem;
-      const base = (typeof location !== 'undefined' && location.origin) ? location.origin : 'https://madinah-guide-sa.web.app';
+      const base = (typeof location !== 'undefined' && location.origin) ? location.origin : 'https://subul-sa.web.app';
       const url = it ? `${base}/#/map?focus=${encodeURIComponent(it.slug || it.uid)}` : `${base}/#/map`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).catch(() => {});

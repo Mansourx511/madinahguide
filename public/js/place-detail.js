@@ -1,5 +1,5 @@
 'use strict';
-/* Taibah Guide — Place Detail, YouTube Experiences, Reviews, Gallery & About */
+/* Subul — Place Detail, YouTube Experiences, Reviews, Gallery & About */
 
 let activeMenuView = 'original';
 let activeReviewSort = 'newest';
@@ -269,8 +269,8 @@ async function renderPlaceDetail(slug) {
         <span style="font-size:13px;color:#6b7280">🌤️ ${esc(isAr ? 'جاري تحميل حالة الطقس ونصيحة المشي للمكان...' : 'Loading live weather & walking advisor...')}</span>
       </div>
 
-      <!-- 4.5 YouTube Experiences (auto-hidden when offline) -->
-      <div class="card mg-online-video-only" id="placeVideosSection" data-place-id="${p.id}" data-place-slug="${esc(p.slug)}" data-place-name="${esc(isAr ? p.name_ar : (p.name_en || p.name_ar))}">
+      <!-- 4.5 YouTube Experiences (auto-hidden when offline; omitted when closed for redevelopment) -->
+      ${p.slug === 'masjid-al-ijabah' ? '' : `<div class="card mg-online-video-only" id="placeVideosSection" data-place-id="${p.id}" data-place-slug="${esc(p.slug)}" data-place-name="${esc(isAr ? p.name_ar : (p.name_en || p.name_ar))}">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <h3 style="margin:0">🎬 ${isAr ? 'تجارب الزوار بالفيديو' : 'Visitor Video Experiences'}</h3>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -282,7 +282,7 @@ async function renderPlaceDetail(slug) {
             </button>
           </div>
         </div>
-      </div>
+      </div>`}
 
       <!-- 5. Menu -->
       ${menuHtml}
@@ -823,7 +823,7 @@ async function mountHomeFeaturedVideos(containerId) {
   const isAr = currentLang === 'ar';
   try {
     if (!__featuredVideosCache) {
-      const r = await fetch('/static-api/bundle-details.json?v=37');
+      const r = await fetch('/static-api/bundle-details.json?v=39');
       if (!r.ok) return;
       const det = await r.json();
       const vbp = (det && det.videosByPlace) || {};

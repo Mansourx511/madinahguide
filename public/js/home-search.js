@@ -1,5 +1,5 @@
 'use strict';
-/* Taibah Guide — Home Page, Categories & Search/Filter Views */
+/* Subul — Home Page, Categories & Search/Filter Views */
 
 const CATEGORY_SVG_ICONS = {
   'seerah-mosques': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l1-3 1 3v12"/><path d="M18 21V9l1-3 1 3v12"/><path d="M8 21v-5c0-3 2-5.5 4-6.5 2 1 4 3.5 4 6.5v5"/><path d="M12 7v2.5"/><path d="M2 21h20"/></svg>',

@@ -1,5 +1,5 @@
 'use strict';
-/* Taibah Guide — Daily Al-Masjid an-Nabawi Imams & Muezzins Schedule (PRH Official API)
+/* Subul — Daily Al-Masjid an-Nabawi Imams & Muezzins Schedule (PRH Official API)
    + Official 3D Haramain Indoor Map & Essential Services Guide (maps.alharamain.gov.sa) */
 
 (function (global) {

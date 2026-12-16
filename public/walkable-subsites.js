@@ -936,7 +936,7 @@
       lng = 39.6112;
     }
 
-    const title = opts.title || (isAr ? 'الموقع على خريطة دليل طيبة' : 'Location on Taibah Guide Map');
+    const title = opts.title || (isAr ? 'الموقع على خريطة سُبُل' : 'Location on Subul Map');
     const subtitle = opts.subtitle || '';
     const modal = document.createElement('div');
     modal.id = 'mgInAppMapModal';

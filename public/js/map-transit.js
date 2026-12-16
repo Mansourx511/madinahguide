@@ -1,5 +1,5 @@
 'use strict';
-/* Taibah Guide — Interactive Map, Visitor-Origin Routing & Public Transit Guide */
+/* Subul — Interactive Map, Visitor-Origin Routing & Public Transit Guide */
 
 let homeMarkersLayer = null;
 

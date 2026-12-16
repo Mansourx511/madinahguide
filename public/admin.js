@@ -126,7 +126,7 @@ function renderLogin() {
   document.getElementById('adminApp').innerHTML = `
     <div class="card" style="max-width:440px;margin:40px auto">
       <h2 style="margin-top:0">🔐 دخول فريق العمل</h2>
-      <p style="color:#6b7280;font-size:13.5px">${isFb ? 'سجّل الدخول بحسابك المسجّل في Firebase Auth لإدارة دليل طيبة مباشرة أونلاين.' : 'هذه اللوحة مخصصة للمدير وأعضاء فريق التحرير المصرح لهم فقط.'}</p>
+      <p style="color:#6b7280;font-size:13.5px">${isFb ? 'سجّل الدخول بحسابك المسجّل في Firebase Auth لإدارة سُبُل مباشرة أونلاين.' : 'هذه اللوحة مخصصة للمدير وأعضاء فريق التحرير المصرح لهم فقط.'}</p>
       <form onsubmit="doLogin(event)" style="display:flex;flex-direction:column;gap:10px">
         <input class="input" id="lu" type="${isFb ? 'email' : 'text'}" placeholder="${isFb ? 'البريد الإلكتروني (مثل ab03bad@gmail.com)' : 'اسم المستخدم'}" autocomplete="username" required />
         <input class="input" id="lp" type="password" placeholder="كلمة المرور" autocomplete="current-password" required />
@@ -2189,7 +2189,7 @@ async function renderAnnouncementsTab(box) {
       </div>
       <form onsubmit="submitAdminAnnouncement(event, 'published')" style="display:flex;flex-direction:column;gap:12px">
         <label style="font-size:13px;font-weight:700">عنوان الرسالة *
-          <input class="input" id="annTitleInput" required maxlength="200" placeholder="مثال: تحديث مهم لمستخدمي دليل طيبة" value="${esc(editing ? editing.title : '')}" />
+          <input class="input" id="annTitleInput" required maxlength="200" placeholder="مثال: تحديث مهم لمستخدمي سُبُل" value="${esc(editing ? editing.title : '')}" />
         </label>
 
         <div>
@@ -2899,7 +2899,7 @@ async function clearAnalyticsLogs() {
 
 async function seedSampleAnalytics() {
   const samples = [
-    { session_id: 'demo_sa_1', country: 'السعودية (SA)', ip: '188.54.120.14', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/', place_slug: '', place_name: 'الرئيسية — دليل طيبة' },
+    { session_id: 'demo_sa_1', country: 'السعودية (SA)', ip: '188.54.120.14', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/', place_slug: '', place_name: 'الرئيسية — سُبُل' },
     { session_id: 'demo_sa_1', country: 'السعودية (SA)', ip: '188.54.120.14', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/imams', place_slug: '', place_name: 'أئمة ومؤذنو المسجد النبوي' },
     { session_id: 'demo_sa_1', country: 'السعودية (SA)', ip: '188.54.120.14', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: 'المسجد النبوي الشريف' },
     { session_id: 'demo_sa_2', country: 'السعودية (SA)', ip: '5.109.44.82', device_type: 'Mobile (Samsung)', os: 'Android', browser: 'Chrome', lang: 'ar', page_hash: '#/planner', place_slug: '', place_name: 'مخطط الرحلة الذكي' },
@@ -2908,7 +2908,7 @@ async function seedSampleAnalytics() {
     { session_id: 'demo_sa_3', country: 'السعودية (SA)', ip: '93.168.71.19', device_type: 'Desktop', os: 'Windows', browser: 'Edge', lang: 'ar', page_hash: '#/health', place_slug: '', place_name: 'المرافق الصحية والطوارئ' },
     { session_id: 'demo_ae_1', country: 'الإمارات (AE)', ip: '94.200.18.45', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: 'المسجد النبوي الشريف' },
     { session_id: 'demo_ae_1', country: 'الإمارات (AE)', ip: '94.200.18.45', device_type: 'Mobile (iPhone)', os: 'iOS', browser: 'Safari', lang: 'ar', page_hash: '#/place/mount-uhud-martyrs', place_slug: 'mount-uhud-martyrs', place_name: 'جبل أحد وساحة الشهداء' },
-    { session_id: 'demo_id_1', country: 'إندونيسيا (ID)', ip: '114.124.160.33', device_type: 'Mobile (Samsung/Oppo)', os: 'Android', browser: 'Chrome', lang: 'id', page_hash: '#/', place_slug: '', place_name: 'Beranda — Taibah Guide' },
+    { session_id: 'demo_id_1', country: 'إندونيسيا (ID)', ip: '114.124.160.33', device_type: 'Mobile (Samsung/Oppo)', os: 'Android', browser: 'Chrome', lang: 'id', page_hash: '#/', place_slug: '', place_name: 'Beranda — Subul' },
     { session_id: 'demo_id_1', country: 'إندونيسيا (ID)', ip: '114.124.160.33', device_type: 'Mobile (Samsung/Oppo)', os: 'Android', browser: 'Chrome', lang: 'id', page_hash: '#/place/al-masjid-an-nabawi', place_slug: 'al-masjid-an-nabawi', place_name: 'Masjid Nabawi' },
     { session_id: 'demo_id_1', country: 'إندونيسيا (ID)', ip: '114.124.160.33', device_type: 'Mobile (Samsung/Oppo)', os: 'Android', browser: 'Chrome', lang: 'id', page_hash: '#/place/masjid-quba', place_slug: 'masjid-quba', place_name: 'Masjid Quba' },
     { session_id: 'demo_id_2', country: 'إندونيسيا (ID)', ip: '36.73.112.90', device_type: 'Mobile (Xiaomi)', os: 'Android', browser: 'Chrome', lang: 'id', page_hash: '#/place/masjid-al-qiblatayn', place_slug: 'masjid-al-qiblatayn', place_name: 'Masjid Al-Qiblatayn' },

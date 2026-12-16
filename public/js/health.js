@@ -1,5 +1,5 @@
 'use strict';
-/* Taibah Guide — Health Facilities Directory & Detail Views */
+/* Subul — Health Facilities Directory & Detail Views */
 
 let healthGeoCoords = null;
 

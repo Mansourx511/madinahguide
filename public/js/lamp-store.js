@@ -85,8 +85,8 @@
     const savedOrders = getSavedPreorders();
 
     document.title = ar
-      ? 'قنديل طيبة النحاسي — 150 ريال (طلب مسبق) | دليل طيبة'
-      : 'Taibah Heritage Brass Lamp — 150 SAR (Pre-Order) | Taibah Guide';
+      ? 'قنديل طيبة النحاسي — 150 ريال (طلب مسبق) | سُبُل'
+      : 'Taibah Heritage Brass Lamp — 150 SAR (Pre-Order) | Subul';
 
     app.innerHTML = `
       <style>
@@ -167,15 +167,15 @@
 
             <div class="lamp-card">
               <div class="lamp-badge-row">
-                <span class="lamp-pill-official">🪔 ${ar ? 'الإصدار الرسمي لشعار دليل طيبة' : 'Official Taibah Guide Emblem Edition'}</span>
+                <span class="lamp-pill-official">🪔 ${ar ? 'الإصدار الرسمي لشعار سُبُل' : 'Official Subul Emblem Edition'}</span>
                 <span class="lamp-pill-oos">⚠️ ${ar ? 'نفذ من المخزون' : 'Out of Stock'}</span>
               </div>
 
               <h1 class="lamp-title">${ar ? 'قنديل طيبة النحاسي التراثي' : 'Taibah Heritage Engraved Brass Lamp'}</h1>
               <p class="lamp-subtitle">
                 ${ar
-                  ? 'تحفة نحاسية مستوحاة من الشعار الرسمي لمنصة «دليل طيبة»، بنقوش إسلامية دقيقة وآية النور ﴿اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ﴾، مع قمة هلالية وسلسلة ومقبض منحوت بعناية.'
-                  : 'An authentic hammered brass lamp inspired by the official Taibah Guide emblem, featuring intricate Islamic engravings, Quranic calligraphy ("Allah is the Light of the heavens and the earth"), crescent finial, and chained lid.'}
+                  ? 'تحفة نحاسية مستوحاة من الشعار الرسمي لمنصة «سُبُل»، بنقوش إسلامية دقيقة وآية النور ﴿اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ﴾، مع قمة هلالية وسلسلة ومقبض منحوت بعناية.'
+                  : 'An authentic hammered brass lamp inspired by the official Subul emblem, featuring intricate Islamic engravings, Quranic calligraphy ("Allah is the Light of the heavens and the earth"), crescent finial, and chained lid.'}
               </p>
 
               <div class="lamp-price-box">

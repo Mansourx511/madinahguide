@@ -55,7 +55,7 @@
 
   const I18N = {
     ar: {
-      brandTitle: 'دليل طيبة',
+      brandTitle: 'سُبُل',
       aiPoweredBadge: '✨ مدعوم بالذكاء الاصطناعي',
       travelNav: '✈️🚄 المطار والقطار',
       lampNav: '🪔 قنديل طيبة',
@@ -125,8 +125,8 @@
       footerSupport: '🛟 الدعم الفني',
       footerSourcesTitle: 'مصادر البيانات والجهات الرسمية والمفتوحة',
       footerMeta: 'المدينة المنورة، المملكة العربية السعودية · دليل عام مفتوح للجميع دون تسجيل دخول',
-      footerCopy: '© 2026 دليل طيبة — جميع الحقوق محفوظة.',
-      iosBannerTitle: 'أضف «دليل طيبة» لآيفونك',
+      footerCopy: '© 2026 سُبُل — جميع الحقوق محفوظة.',
+      iosBannerTitle: 'أضف «سُبُل» لآيفونك',
       iosBannerSub: 'للتصفح بملء الشاشة كتطبيق آيفون مجاناً',
       iosBannerInstall: 'تثبيت',
       designerTitle: '🎨 تصميم: هاجر منصور — طالبة هندسة الحاسب بجامعة طيبة',
@@ -140,7 +140,7 @@
       footerTag: 'تصميم سياحي وخدمي مستقل للمدينة المنورة',
     },
     en: {
-      brandTitle: 'Taibah Guide',
+      brandTitle: 'Subul',
       aiPoweredBadge: '✨ AI-Powered Guide',
       travelNav: '✈️🚄 Airport & Train',
       lampNav: '🪔 Taibah Lamp',
@@ -210,8 +210,8 @@
       footerSupport: '🛟 Technical Support',
       footerSourcesTitle: 'Official & Open Data Sources',
       footerMeta: 'Al-Madinah Al-Munawwarah, Saudi Arabia · Open public guide with no login required',
-      footerCopy: '© 2026 Taibah Guide — All rights reserved.',
-      iosBannerTitle: 'Add Taibah Guide to iPhone',
+      footerCopy: '© 2026 Subul — All rights reserved.',
+      iosBannerTitle: 'Add Subul to iPhone',
       iosBannerSub: 'Fullscreen iPhone app experience — free',
       iosBannerInstall: 'Install',
       designerTitle: '🎨 Designed by: Hajar Mansour — Computer Engineering Student, Taibah University',
@@ -268,7 +268,7 @@
       footerAbout: 'مدینہ منورہ کی تاریخی مساجد، مرکزی علاقہ، کھجور بازار، ریستوران اور ہوٹل تلاش کرنے کے لیے آزاد رہنما۔',
       footerContactTitle: 'معلومات و رابطہ',
       footerPrivacy: '📜 رازداری کی پالیسی',
-      footerCopy: '© 2026 مدینہ گائیڈ — تمام حقوق محفوظ ہیں۔',
+      footerCopy: '© 2026 سُبُل (Subul) — تمام حقوق محفوظ ہیں۔',
     },
     id: {
       tagline: 'Panduan Lengkap Anda di Madinah',
@@ -314,7 +314,7 @@
       footerAbout: 'Panduan wisata & pengunjung independen untuk masjid bersejarah, Area Pusat, pasar kurma, restoran, dan hotel di Madinah.',
       footerContactTitle: 'Info & Kontak',
       footerPrivacy: '📜 Kebijakan Privasi',
-      footerCopy: '© 2026 Madinah Guide — Hak cipta dilindungi.',
+      footerCopy: '© 2026 Subul — Hak cipta dilindungi.',
     },
     ms: {
       tagline: 'Panduan Lengkap Anda ke Madinah',

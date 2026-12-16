@@ -1,5 +1,5 @@
 'use strict';
-/* Native iOS / Capacitor Bridge for دليل طيبة (Taibah Guide)
+/* Native iOS / Capacitor Bridge for سُبُل (Subul)
  * Gracefully enhances the app with native GPS, Haptics, Share Sheet, StatusBar, and SplashScreen
  * when running inside the iOS App Store build, while remaining a clean no-op on web browsers.
  */
@@ -96,10 +96,10 @@
     const isAr = (global.currentLang || 'ar') === 'ar';
     const title = isAr ? (place.name_ar || place.name_en) : (place.name_en || place.name_ar);
     const area = place.area ? ` (${place.area})` : '';
-    const shareUrl = `https://madinah-guide-sa.web.app/#/place/${encodeURIComponent(place.slug || '')}`;
+    const shareUrl = `https://subul-sa.web.app/#/place/${encodeURIComponent(place.slug || '')}`;
     const text = isAr
-      ? `استكشف ${title}${area} عبر تطبيق دليل طيبة للمدينة المنورة:`
-      : `Explore ${title}${area} on Taibah Guide (Al-Madinah):`;
+      ? `استكشف ${title}${area} عبر تطبيق سُبُل للمدينة المنورة:`
+      : `Explore ${title}${area} on Subul (Al-Madinah):`;
 
     hapticTap('MEDIUM');
 
@@ -107,7 +107,7 @@
     if (Share && Share.share) {
       try {
         await Share.share({
-          title: `${title} — ${isAr ? 'دليل طيبة' : 'Taibah Guide'}`,
+          title: `${title} — ${isAr ? 'سُبُل' : 'Subul'}`,
           text,
           url: shareUrl,
           dialogTitle: isAr ? 'مشاركة المكان' : 'Share Place',

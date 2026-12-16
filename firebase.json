@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "subul-sa",
     "public": "public",
     "ignore": [
       "firebase.json",

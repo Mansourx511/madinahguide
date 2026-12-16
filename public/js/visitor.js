@@ -1,5 +1,5 @@
 'use strict';
-/* Taibah Guide — Visitor Submissions, Category Suggestions & Local Favorites */
+/* Subul — Visitor Submissions, Category Suggestions & Local Favorites */
 
 async function renderVisitorPlacesPage() {
   const app = document.getElementById('app');
