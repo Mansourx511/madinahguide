@@ -1189,7 +1189,7 @@ async function openAboutModal() {
       <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #d97706;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div>
           <div style="font-size:12px;font-weight:800;color:#92400e">✨ ${isAr ? 'تصميم وتطوير' : 'Designed & Developed by'}</div>
-          <div style="font-size:15.5px;font-weight:900;color:#09271d;margin-top:2px">${isAr ? 'المهندسة هاجر' : 'Eng. Hajar'}</div>
+          <div style="font-size:15.5px;font-weight:900;color:#09271d;margin-top:2px">${isAr ? 'هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة' : 'Hajar Mansour — Department of Computer Engineering, Taibah University'}</div>
         </div>
       </div>
       ${contentHtml}

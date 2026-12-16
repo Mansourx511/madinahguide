@@ -13,7 +13,7 @@
   const VISIT_EVENTS_LS_KEY = 'mg_visitmadinah_events_v2';
   const WEATHER_LS_KEY = 'mg_weather_cache_v1';
   const OWNER_EMAIL = 'ab03bad@gmail.com';
-  const SHIM_VERSION = '45';
+  const SHIM_VERSION = '46';
 
   window.__MG_FIREBASE_MODE = true;
 

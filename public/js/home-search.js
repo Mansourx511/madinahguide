@@ -248,7 +248,7 @@ async function renderHome(isBackgroundRefresh = false) {
             <button type="button" class="btn btn-outline" onclick="jumpToSection('mapSection')">🗺️ ${t('exploreMapBtn')}</button>
           </div>
           <div style="margin-top:14px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:rgba(9,39,29,0.72);border:1px solid rgba(245,223,152,0.55);color:#fef3c7;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;backdrop-filter:blur(6px);cursor:pointer" onclick="openAboutModal()">
-            <span>✨ ${currentLang === 'ar' ? 'تصميم وتطوير: المهندسة هاجر' : 'Designed & Developed by: Eng. Hajar'}</span>
+            <span>✨ ${currentLang === 'ar' ? 'تصميم وتطوير: هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة' : 'Designed & Developed by: Hajar Mansour — Dept. of Computer Engineering, Taibah University'}</span>
             <span style="opacity:.75">·</span>
             <span style="color:#fde68a">🌐 ${currentLang === 'ar' ? '14 لغة' : '14 Languages'}</span>
           </div>
@@ -334,12 +334,12 @@ async function renderHome(isBackgroundRefresh = false) {
               ✨ ${currentLang === 'ar' ? 'فِجَاج | إلى طيبة، من كلِّ فجٍّ عميق' : 'FIJAJ | To Taibah, from every distant pass'}
             </div>
             <h3 style="margin:0 0 6px;color:#fff;font-size:19px">
-              ${currentLang === 'ar' ? 'المهندسة هاجر' : 'Eng. Hajar'}
+              ${currentLang === 'ar' ? 'هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة' : 'Hajar Mansour — Department of Computer Engineering, Taibah University'}
             </h3>
             <p style="margin:0;color:#d1fae5;font-size:14px;line-height:1.8;max-width:740px">
               ${currentLang === 'ar'
-                ? 'إهداءٌ خاصٌّ إلى ضيوف الرحمن وزوّار المسجد النبوي الشريف وأهل المدينة المنورة بـ 14 لغة، بتصميم وتطوير المهندسة هاجر.'
-                : 'A special dedication to the Guests of Allah and visitors of Al-Masjid an-Nabawi in 14 languages, designed and developed by Eng. Hajar.'}
+                ? 'إهداءٌ خاصٌّ إلى ضيوف الرحمن وزوّار المسجد النبوي الشريف وأهل المدينة المنورة بـ 14 لغة، بتصميم وتطوير هاجر منصور من قسم هندسة الحاسب الآلي بجامعة طيبة.'
+                : 'A special dedication to the Guests of Allah and visitors of Al-Masjid an-Nabawi in 14 languages, designed and developed by Hajar Mansour from the Department of Computer Engineering at Taibah University.'}
             </p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
