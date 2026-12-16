@@ -128,7 +128,7 @@ function renderLogin() {
       <h2 style="margin-top:0">🔐 دخول فريق العمل</h2>
       <p style="color:#6b7280;font-size:13.5px">${isFb ? 'سجّل الدخول بحسابك المسجّل في Firebase Auth لإدارة سُبُل مباشرة أونلاين.' : 'هذه اللوحة مخصصة للمدير وأعضاء فريق التحرير المصرح لهم فقط.'}</p>
       <form onsubmit="doLogin(event)" style="display:flex;flex-direction:column;gap:10px">
-        <input class="input" id="lu" type="${isFb ? 'email' : 'text'}" placeholder="${isFb ? 'البريد الإلكتروني (مثل ab03bad@gmail.com)' : 'اسم المستخدم'}" autocomplete="username" required />
+        <input class="input" id="lu" type="${isFb ? 'email' : 'text'}" placeholder="${isFb ? 'البريد الإلكتروني' : 'اسم المستخدم'}" autocomplete="username" required />
         <input class="input" id="lp" type="password" placeholder="كلمة المرور" autocomplete="current-password" required />
         <div id="lerr" style="color:#b91c1c;font-size:13px;line-height:1.6"></div>
         <button type="submit" class="btn btn-green" id="lbtn">تسجيل الدخول</button>

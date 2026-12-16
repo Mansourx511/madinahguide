@@ -1177,9 +1177,9 @@ async function openAboutModal() {
   box.innerHTML = `
     <div style="background:linear-gradient(135deg,#072017 0%,#0f3d2e 65%,#195843 100%);padding:20px 22px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid #c9a227">
       <div style="display:flex;align-items:center;gap:12px;min-width:0">
-        <img src="/icons/icon-192.png?v=1" alt="Madinah Guide" width="48" height="48" style="border-radius:12px;border:2px solid rgba(245,223,152,.7);flex-shrink:0" />
+        <img src="/icons/icon-192.png?v=3" alt="سُبُل — Subul" width="48" height="48" style="border-radius:12px;border:2px solid rgba(245,223,152,.7);flex-shrink:0" />
         <div style="min-width:0">
-          <div style="font-size:11.5px;color:#f5df98;font-weight:700">Madinah Guide — دليل المدينة المنورة</div>
+          <div style="font-size:11.5px;color:#f5df98;font-weight:700">سُبُل — Subul</div>
           <h2 style="margin:2px 0 0;font-size:19px;font-weight:900;color:#fff">${esc(title)}</h2>
         </div>
       </div>
@@ -1188,10 +1188,9 @@ async function openAboutModal() {
     <div style="padding:18px 20px;max-height:calc(86vh - 96px);overflow-y:auto">
       <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #d97706;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div>
-          <div style="font-size:12px;font-weight:800;color:#92400e">🎨 ${isAr ? 'تصميم التطبيق' : 'App Designer'}</div>
-          <div style="font-size:15.5px;font-weight:900;color:#09271d;margin-top:2px">${isAr ? 'هاجر منصور — طالبة هندسة الحاسب بجامعة طيبة' : 'Hajar Mansour — Computer Engineering Student, Taibah University'}</div>
+          <div style="font-size:12px;font-weight:800;color:#92400e">✨ ${isAr ? 'تصميم وتطوير' : 'Designed & Developed by'}</div>
+          <div style="font-size:15.5px;font-weight:900;color:#09271d;margin-top:2px">${isAr ? 'المهندسة هاجر' : 'Eng. Hajar'}</div>
         </div>
-        <a href="mailto:ab03bad@gmail.com" class="btn btn-green" style="font-size:12.5px;padding:7px 12px;text-decoration:none">🤝 ${isAr ? 'تواصل للشراكة' : 'Partner With Us'}</a>
       </div>
       ${contentHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #efe7d6">

@@ -248,7 +248,7 @@ async function renderHome(isBackgroundRefresh = false) {
             <button type="button" class="btn btn-outline" onclick="jumpToSection('mapSection')">🗺️ ${t('exploreMapBtn')}</button>
           </div>
           <div style="margin-top:14px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:rgba(9,39,29,0.72);border:1px solid rgba(245,223,152,0.55);color:#fef3c7;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;backdrop-filter:blur(6px);cursor:pointer" onclick="openAboutModal()">
-            <span>🎨 ${currentLang === 'ar' ? 'تصميم: هاجر منصور — طالبة هندسة الحاسب بجامعة طيبة' : 'Designed by: Hajar Mansour — Computer Engineering Student, Taibah University'}</span>
+            <span>✨ ${currentLang === 'ar' ? 'تصميم وتطوير: المهندسة هاجر' : 'Designed & Developed by: Eng. Hajar'}</span>
             <span style="opacity:.75">·</span>
             <span style="color:#fde68a">🌐 ${currentLang === 'ar' ? '14 لغة' : '14 Languages'}</span>
           </div>
@@ -308,7 +308,7 @@ async function renderHome(isBackgroundRefresh = false) {
 
         <div id="mapCenterCard" class="map-center-card">
           <div class="map-float-actions">
-            <button type="button" class="btn btn-green" onclick="navigateTo('#/map')">🗺️ ${currentLang === 'ar' ? 'خريطة طيبة الكاملة' : 'Full Custom Map'}</button>
+            <button type="button" class="btn btn-green" onclick="navigateTo('#/map')">🗺️ ${currentLang === 'ar' ? 'خريطة سُبُل الكاملة' : 'Full Custom Map'}</button>
             <button type="button" class="btn btn-gold" onclick="centerHomeMapOnVisitor(true)">📍 ${currentLang === 'ar' ? 'موقعي' : 'My Location'}</button>
             <a href="tel:911" class="btn" style="background:#dc2626;color:#fff;font-weight:900;text-decoration:none">🚨 ${currentLang === 'ar' ? 'طوارئ 911' : 'Emergency 911'}</a>
             <button type="button" id="expandMapBtn" class="btn btn-soft" onclick="toggleMapExpand()">${t('expandMap')}</button>
@@ -328,20 +328,19 @@ async function renderHome(isBackgroundRefresh = false) {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
           <div style="flex:1;min-width:260px">
             <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.2);border:1px solid rgba(245,223,152,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:8px">
-              🎨 ${currentLang === 'ar' ? 'تصميم وإبداع من جامعة طيبة' : 'Crafted at Taibah University'}
+              ✨ ${currentLang === 'ar' ? 'سُبُل — المدينة المنورة' : 'Subul — Al-Madinah Al-Munawwarah'}
             </div>
             <h3 style="margin:0 0 6px;color:#fff;font-size:19px">
-              ${currentLang === 'ar' ? 'المصمّمة: هاجر منصور — طالبة هندسة الحاسب بجامعة طيبة' : 'Designer: Hajar Mansour — Computer Engineering Student, Taibah University'}
+              ${currentLang === 'ar' ? 'المهندسة هاجر' : 'Eng. Hajar'}
             </h3>
             <p style="margin:0;color:#d1fae5;font-size:14px;line-height:1.8;max-width:740px">
               ${currentLang === 'ar'
-                ? 'إهداءٌ خاصٌّ إلى ضيوف الرحمن وزوّار المسجد النبوي الشريف وأهل المدينة المنورة بـ 14 لغة، بإشراف وتطوير فريق العمل (أبو عبيد · هاجر منصور). نرحّب بكل من يملك الشغف والأفكار الإبداعية ليكون شريكًا معنا في هذا العمل.'
-                : 'A special dedication to the Guests of Allah and visitors of Al-Masjid an-Nabawi in 14 languages, developed with Abu Obaid. We welcome passionate partners with creative ideas to join us.'}
+                ? 'إهداءٌ خاصٌّ إلى ضيوف الرحمن وزوّار المسجد النبوي الشريف وأهل المدينة المنورة بـ 14 لغة، بتصميم وتطوير المهندسة هاجر.'
+                : 'A special dedication to the Guests of Allah and visitors of Al-Masjid an-Nabawi in 14 languages, designed and developed by Eng. Hajar.'}
             </p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-gold" onclick="openAboutModal()">ℹ️ ${currentLang === 'ar' ? 'نبذة عن الفريق والتطبيق' : 'About the Team'}</button>
-            <a class="btn btn-outline" href="mailto:ab03bad@gmail.com" style="color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none">🤝 ${currentLang === 'ar' ? 'انضم كشريك' : 'Partner With Us'}</a>
+            <button type="button" class="btn btn-gold" onclick="openAboutModal()">ℹ️ ${currentLang === 'ar' ? 'نبذة عن التطبيق' : 'About Subul'}</button>
           </div>
         </div>
       </section>

@@ -49,9 +49,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="سُبُل" />
-  <link rel="manifest" href="/manifest.json?v=4" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=2" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2" />
+  <link rel="manifest" href="/manifest.json?v=5" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=3" />
   <link rel="preload" as="image" href="/images/hero-madinah.webp" imagesrcset="/images/hero-madinah-sm.webp 760w, /images/hero-madinah.webp 1440w" imagesizes="100vw" fetchpriority="high" />
   <link rel="stylesheet" href="/fonts/tajawal.css?v=24" />
   <link rel="stylesheet" href="/styles.css?v=47" />
@@ -76,7 +76,7 @@
         document.documentElement.dir = rtlSet[base] ? 'rtl' : 'ltr';
       } catch(_) {}
     })();
-    window.__earlyCoreBundleP = fetch('/static-api/bundle-core.json?v=34').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    window.__earlyCoreBundleP = fetch('/static-api/bundle-core.json?v=35').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
     window.__earlyEventsP = fetch('/static-api/visitmadinah-events.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   </script>
 </head>
@@ -84,9 +84,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="/" onclick="event.preventDefault();navigateTo('/')" aria-label="سُبُل — الرئيسية" style="text-decoration:none;color:inherit">
-        <div class="brand-badge" aria-hidden="true" style="padding:0;overflow:hidden;background:#e0d9d0">
-          <img src="/icons/logo-lamp.png?v=2" alt="" width="38" height="38" style="width:100%;height:100%;object-fit:cover;display:block" />
-        </div>
+        <div class="brand-badge" aria-hidden="true" style="padding:0;overflow:hidden;background:linear-gradient(135deg,#09271d,#14533a);border:1.5px solid #d4af37;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2"/><path d="M6 13a6 6 0 0 1 12 0v7H6v-7Z"/><path d="M4 20h16"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg></div>
         <div>
           <div class="brand-title" data-i18n="brandTitle">سُبُل</div>
           <div class="brand-sub" data-i18n="tagline">دليلك الشامل إلى المدينة المنورة</div>
@@ -101,7 +99,6 @@
         <button type="button" class="nav-link" data-nav="planner" onclick="closeMobileNav();navigateTo('#/planner')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span data-i18n="plannerNav" data-strip-emoji="1">خطط رحلتك</span></button>
         <button type="button" class="nav-link" data-nav="transport" onclick="closeMobileNav();navigateTo('#/transport')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg><span data-i18n="transportNav" data-strip-emoji="1">خارطة النقل</span></button>
         <button type="button" class="nav-link" data-nav="travel" onclick="closeMobileNav();navigateTo('#/travel')">✈️🚄 <span data-i18n="travelNav" data-strip-emoji="1">المطار والقطار</span></button>
-        <button type="button" class="nav-link" data-nav="lamp" onclick="closeMobileNav();navigateTo('#/lamp')">🪔 <span data-i18n="lampNav" data-strip-emoji="1">قنديل طيبة</span></button>
         <button type="button" class="nav-link" data-nav="map" onclick="closeMobileNav();navigateTo('#/map')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="mapNav" data-strip-emoji="1">الخريطة</span></button>
         <button type="button" class="nav-link" data-nav="visitor-places" onclick="closeMobileNav();navigateTo('#/visitor-places')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg><span data-i18n="visitorPlacesNav" data-strip-emoji="1">مواقع أضافها الزوار</span></button>
         <button type="button" class="nav-link" data-nav="favorites" onclick="closeMobileNav();navigateTo('#/favorites')"><svg class="lucide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span data-i18n="favoritesNav" data-strip-emoji="1">مفضلتي</span></button>
@@ -164,9 +161,7 @@
     <div class="container footer-grid">
       <div>
         <div class="brand" style="margin-bottom:10px;cursor:default">
-          <div class="brand-badge" aria-hidden="true" style="padding:0;overflow:hidden;background:#e0d9d0">
-            <img src="/icons/logo-lamp.png?v=2" alt="" width="38" height="38" style="width:100%;height:100%;object-fit:cover;display:block" />
-          </div>
+          <div class="brand-badge" aria-hidden="true" style="padding:0;overflow:hidden;background:linear-gradient(135deg,#09271d,#14533a);border:1.5px solid #d4af37;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2"/><path d="M6 13a6 6 0 0 1 12 0v7H6v-7Z"/><path d="M4 20h16"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg></div>
           <div>
             <div class="brand-title" data-i18n="brandTitle">سُبُل</div>
             <div class="brand-sub" data-i18n="tagline">دليلك الشامل إلى المدينة المنورة</div>
@@ -174,8 +169,7 @@
         </div>
         <p class="footer-desc" data-i18n="footerAbout">منصة سياحية وخدمية مستقلة تساعد زوار المسجد النبوي والعائلات على اكتشاف المعالم التاريخية، المنطقة المركزية، أسواق التمور، المطاعم والفنادق في المدينة المنورة.</p>
         <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(201,162,39,0.14);border:1px solid rgba(245,223,152,0.4);font-size:13px;line-height:1.7">
-          <div style="font-weight:800;color:#fde68a" data-i18n="designerTitle">🎨 تصميم: هاجر منصور — طالبة هندسة الحاسب بجامعة طيبة</div>
-          <div style="font-size:12px;color:#d1fae5;margin-top:2px"><span data-i18n="supervisorLabel">إشراف وتطوير: أبو عبيد</span> · <a href="mailto:ab03bad@gmail.com" style="color:#fde68a;text-decoration:underline">ab03bad@gmail.com</a></div>
+          <div style="font-weight:800;color:#fde68a" data-i18n="designerTitle">✨ تصميم وتطوير: المهندسة هاجر</div>
         </div>
       </div>
 
@@ -197,7 +191,6 @@
           <a href="/planner" data-i18n="plannerNav">🗓️ خطط رحلتك</a>
           <a href="/transport" data-i18n="transportNav">🚌 خارطة النقل</a>
           <a href="/travel" data-i18n="travelNav">✈️🚄 المطار والقطار</a>
-          <a href="/lamp" data-i18n="lampNav">🪔 قنديل طيبة</a>
           <a href="/imams" data-i18n="footerImams">🕌 أئمة الحرم النبوي</a>
           <a href="/search" data-i18n="footerExploreAll">🔎 استكشف جميع الأماكن</a>
           <a href="/health" data-i18n="footerHealth">🏥 الصحة والعناية الطبية</a>
@@ -240,12 +233,12 @@
     </div>
     <div class="container footer-bottom">
       <span data-i18n="footerCopy">© 2026 سُبُل — جميع الحقوق محفوظة.</span>
-      <span style="color:#fde68a;font-weight:700" data-i18n="footerBottomCredit">🎨 تصميم: هاجر منصور — طالبة هندسة الحاسب بجامعة طيبة · بـ 14 لغة · ✨ مدعوم بالذكاء الاصطناعي</span>
+      <span style="color:#fde68a;font-weight:700" data-i18n="footerBottomCredit">✨ تصميم وتطوير: المهندسة هاجر · بـ 14 لغة · مدعوم بالذكاء الاصطناعي</span>
     </div>
   </footer>
 
   <div class="ios-install-banner" id="iosInstallBanner" hidden>
-    <img src="/icons/icon-192.png?v=2" alt="سُبُل" class="ios-install-banner-ico" width="40" height="40" />
+    <img src="/icons/icon-192.png?v=3" alt="سُبُل" class="ios-install-banner-ico" width="40" height="40" />
     <div class="ios-install-banner-text">
       <div class="ios-install-banner-title" id="iosBannerTitle" data-i18n="iosBannerTitle">أضف «سُبُل» لآيفونك</div>
       <div class="ios-install-banner-sub" id="iosBannerSub" data-i18n="iosBannerSub">للتصفح بملء الشاشة كتطبيق آيفون مجاناً</div>
@@ -280,19 +273,18 @@
     </button>
   </nav>
 
-  <script defer src="/firebase-api-shim.js?v=43"></script>
+  <script defer src="/firebase-api-shim.js?v=44"></script>
   <script defer src="/offline-engine.js?v=34"></script>
   <script defer src="/native-bridge.js?v=20"></script>
-  <script defer src="/i18n.js?v=32"></script>
+  <script defer src="/i18n.js?v=33"></script>
   <script defer src="/planner.js?v=48"></script>
   <script defer src="/js/core.js?v=40"></script>
   <script defer src="/js/map-transit.js?v=27"></script>
-  <script defer src="/js/home-search.js?v=53"></script>
-  <script defer src="/js/place-detail.js?v=42"></script>
+  <script defer src="/js/home-search.js?v=54"></script>
+  <script defer src="/js/place-detail.js?v=43"></script>
   <script defer src="/js/festivals.js?v=32"></script>
   <script defer src="/js/nabawi-imams.js?v=49"></script>
   <script defer src="/js/travel-schedules.js?v=3"></script>
-  <script defer src="/js/lamp-store.js?v=2"></script>
-  <script defer src="/js/pwa-init.js?v=45"></script>
+  <script defer src="/js/pwa-init.js?v=46"></script>
 </body>
 </html>
