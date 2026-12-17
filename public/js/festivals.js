@@ -139,10 +139,15 @@ function onFestivalPosterError(img) {
   img.src = '/images/cat-entertainment.webp';
 }
 
-function renderFestivalPosterImg(f, altText, styleCss, lazy = true) {
-  const primary = (f && (f.poster_url || f.poster_remote_url)) || '/images/cat-entertainment.webp';
+function renderFestivalPosterImg(f, altText, styleCss, lazy = false) {
+  const slug = f && f.source_slug ? String(f.source_slug).trim() : '';
+  const rawPoster = f && f.poster_url ? String(f.poster_url).trim() : '';
+  const localSlugPoster = slug ? `/images/events/${slug}.webp` : '';
+  const primary = (rawPoster && !/^https?:\/\//i.test(rawPoster))
+    ? rawPoster
+    : (localSlugPoster || rawPoster || (f && f.poster_remote_url) || '/images/cat-entertainment.webp');
   const remote = (f && f.poster_remote_url && f.poster_remote_url !== primary) ? f.poster_remote_url : '';
-  return `<img src="${esc(primary)}" ${remote ? `data-remote-src="${esc(remote)}"` : ''} alt="${esc(altText)}" style="${styleCss}" ${lazy ? 'loading="lazy"' : ''} onerror="onFestivalPosterError(this)" />`;
+  return `<img src="${esc(primary)}" ${remote ? `data-remote-src="${esc(remote)}"` : ''} alt="${esc(altText)}" style="${styleCss};background:#0f3d2e" loading="${lazy ? 'lazy' : 'eager'}" decoding="async" onerror="onFestivalPosterError(this)" />`;
 }
 
 async function renderHomeFestivalsStrip(containerId) {
@@ -189,7 +194,7 @@ async function renderHomeFestivalsStrip(containerId) {
           <article class="card" style="margin:0;border:1px solid #e5dbc7;overflow:hidden;padding:0;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer" onclick="navigateTo('#/festivals/${f.id}')">
             <div>
               ${(f.poster_url || f.poster_remote_url)
-                ? renderFestivalPosterImg(f, fTitle, 'width:100%;height:165px;object-fit:cover;display:block', true)
+                ? renderFestivalPosterImg(f, fTitle, 'width:100%;height:165px;object-fit:cover;display:block', false)
                 : `<div style="height:130px;background:linear-gradient(135deg,#0f3d2e,#1d5e48);display:flex;align-items:center;justify-content:center;color:#fde68a;font-size:36px">🎉</div>`}
               <div style="padding:12px 14px 8px">
                 <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
@@ -410,7 +415,7 @@ async function renderFestivalsPage() {
             <article class="card" style="margin:0;border:1px solid #e5dbc7;overflow:hidden;padding:0;display:flex;flex-direction:column;justify-content:space-between">
               <div>
                 ${(f.poster_url || f.poster_remote_url)
-                  ? renderFestivalPosterImg(f, fTitle, 'width:100%;height:190px;object-fit:cover;display:block', true)
+                  ? renderFestivalPosterImg(f, fTitle, 'width:100%;height:190px;object-fit:cover;display:block', false)
                   : `<div style="height:140px;background:linear-gradient(135deg,#0f3d2e,#1d5e48);display:flex;align-items:center;justify-content:center;color:#fde68a;font-size:40px">🎉</div>`}
                 <div style="padding:14px 16px 8px">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">

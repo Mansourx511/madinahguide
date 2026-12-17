@@ -420,7 +420,7 @@
       return syncedEventsCache;
     }
     try {
-      const r = await fetchWithTimeout('/static-api/visitmadinah-events.json?v=36', { cache: 'no-cache' }, 3200);
+      const r = await fetchWithTimeout('/static-api/visitmadinah-events.json?v=37', { cache: 'no-cache' }, 3200);
       if (r && r.ok) {
         const j = await r.json();
         if (j && Array.isArray(j.events)) {
@@ -774,9 +774,16 @@
       if (titleKey && seenTitles.has(titleKey)) return;
       if (slugKey) seenSlugs.add(slugKey);
       if (titleKey) seenTitles.add(titleKey);
+      const rawPoster = String(item.poster_url || '').trim();
+      const slugPoster = slugKey ? `/images/events/${slugKey}.webp` : '';
+      const safePoster = (rawPoster && !/^https?:\/\//i.test(rawPoster))
+        ? rawPoster
+        : (slugPoster || rawPoster || item.poster_remote_url || '/images/cat-entertainment.webp');
+      const safeRemote = item.poster_remote_url || (/^https?:\/\//i.test(rawPoster) ? rawPoster : '');
       mergedFestivals.push({
         ...item,
-        poster_url: item.poster_url || item.poster_remote_url || '/images/cat-entertainment.webp',
+        poster_url: safePoster,
+        poster_remote_url: safeRemote,
         festival_phase: phase,
       });
     };

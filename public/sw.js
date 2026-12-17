@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v46 Unified Prayer Times + Nabawi Imams & Muezzins) */
-const CACHE_VERSION = 'fijaj-pwa-v73';
+const CACHE_VERSION = 'fijaj-pwa-v74';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
@@ -31,7 +31,7 @@ const CORE_ASSETS = [
   '/vector-map/fonts/Noto%20Sans%20Regular/8192-8447.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/64256-64511.pbf',
   '/vector-map/fonts/Noto%20Sans%20Regular/65024-65279.pbf',
-  '/firebase-api-shim.js?v=46',
+  '/firebase-api-shim.js?v=47',
   '/offline-engine.js?v=34',
   '/native-bridge.js?v=21',
   '/i18n.js?v=35',
@@ -39,10 +39,10 @@ const CORE_ASSETS = [
   '/walkable-subsites.js?v=27',
   '/planner.js?v=48',
   '/taibah-custom-map.js?v=39',
-  '/js/core.js?v=41', '/js/map-transit.js?v=27', '/js/home-search.js?v=56', '/js/place-detail.js?v=45', '/js/health.js?v=27', '/js/festivals.js?v=32', '/js/nabawi-imams.js?v=49', '/js/travel-schedules.js?v=3', '/js/visitor.js?v=26', '/js/pwa-init.js?v=47',
+  '/js/core.js?v=41', '/js/map-transit.js?v=27', '/js/home-search.js?v=56', '/js/place-detail.js?v=45', '/js/health.js?v=27', '/js/festivals.js?v=33', '/js/nabawi-imams.js?v=49', '/js/travel-schedules.js?v=3', '/js/visitor.js?v=26', '/js/pwa-init.js?v=47',
   '/static-api/bundle-core.json?v=37',
   '/static-api/bundle-details.json?v=39',
-  '/static-api/visitmadinah-events.json?v=36',
+  '/static-api/visitmadinah-events.json?v=37',
   '/static-api/madinah-flights.json?v=1',
   '/static-api/haramain-timetable.json?v=2',
   '/static-api/nabawi-imams.json',
@@ -51,6 +51,7 @@ const CORE_ASSETS = [
   '/manifest.json?v=6',
   '/images/hero-madinah.webp',
   '/images/hero-madinah-sm.webp',
+  '/images/cat-entertainment.webp',
   '/images/fijaj-mark.png?v=1',
   '/images/fijaj-logo-full.png?v=1',
   '/icons/icon-192.png?v=4',
@@ -153,7 +154,12 @@ self.addEventListener('fetch', (event) => {
   ) {
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => {
-        if (cached) return cached;
+        if (cached) {
+          const cachedCt = String((cached.headers && cached.headers.get('content-type')) || '').toLowerCase();
+          if (!url.pathname.startsWith('/images/') || cachedCt.startsWith('image/')) {
+            return cached;
+          }
+        }
         return fetch(req).then((res) => {
           const ct = String((res && res.headers && res.headers.get('content-type')) || '').toLowerCase();
           const isValidImage = !url.pathname.startsWith('/images/') || ct.startsWith('image/');
