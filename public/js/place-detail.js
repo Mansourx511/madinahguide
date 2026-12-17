@@ -1093,7 +1093,7 @@ function formatAboutBody(rawText) {
   return html;
 }
 
-async function openAboutModal() {
+async function openAboutModal(focusSection = '') {
   const existing = document.getElementById('aboutAppModal');
   if (existing) existing.remove();
 
@@ -1171,6 +1171,73 @@ async function openAboutModal() {
       ? `<div style="background:#fcfaf5;border:1px solid #efe7d6;border-radius:14px;padding:16px">${formatAboutBody(fallbackBody)}</div>`
       : `<div style="text-align:center;padding:24px;color:#6b7280">${isAr ? 'لم يتم إضافة محتوى النبذة بعد. يمكن للمدير إضافته من لوحة الإدارة.' : 'No about content has been added yet. Admins can add it from the Staff Portal.'}</div>`);
 
+  const identityHtml = `
+    <div id="aboutIdentitySection" style="background:#FDF9F6;border:1.5px solid #C9AF76;border-radius:16px;padding:16px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eadfc9">
+        <div style="display:flex;align-items:center;gap:10px">
+          <img src="/images/fijaj-logo-full.png?v=1" alt="فِجَاج — FIJAJ" width="52" height="52" style="border-radius:12px;background:#fff;padding:3px;border:1.5px solid #B58D3C;object-fit:contain;flex-shrink:0" />
+          <div>
+            <div style="font-size:15.5px;font-weight:900;color:#07523E">${isAr ? '🎨 تعريف الهوية البصرية لشعار «فِجَاج»' : '🎨 FIJAJ Brand Identity Guide'}</div>
+            <div style="font-size:12.5px;color:#785a1c;font-weight:700">${isAr ? 'فِجَاج | إلى طيبة، من كلِّ فجٍّ عميق' : 'FIJAJ | To Taibah, from every distant pass'}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px">
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px">
+          <div style="font-weight:800;font-size:13.5px;color:#07523E;margin-bottom:4px">📖 ${isAr ? 'الاسم ومصدر الإلهام' : 'Name & Inspiration'}</div>
+          <p style="margin:0 0 6px;font-size:13px;line-height:1.7;color:#1f2937">
+            ${isAr
+              ? '«فِجَاج» جمع فَجّ، أي الطريق الواسع. يعكس الاسم تنوّع الطرق التي يسلكها الزائر، ودور المنصة في الإرشاد وتيسير الوصول إلى معالم طيبة وخدماتها.'
+              : '"FIJAJ" (فِجَاج) is the plural of "Fajj", meaning a wide pass or road — reflecting the diverse paths pilgrims and visitors take toward Madinah and how the platform guides them.'}
+          </p>
+          <div style="font-size:12.5px;font-weight:800;color:#B58D3C">${isAr ? '﴿لِتَسْلُكُوا مِنْهَا سُبُلًا فِجَاجًا﴾ — سورة نوح: 20' : '"That you may walk therein along spacious paths" — Surah Nuh: 20'}</div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e5dbc7;border-radius:12px;padding:12px">
+          <div style="font-weight:800;font-size:13.5px;color:#07523E;margin-bottom:4px">✨ ${isAr ? 'الشعار اللفظي وفلسفة الهوية' : 'Tagline & Philosophy'}</div>
+          <p style="margin:0 0 6px;font-size:13px;line-height:1.7;color:#1f2937">
+            ${isAr
+              ? '«إلى طيبة، من كلِّ فجٍّ عميق» — عبارة تستلهم شوق الزائر للمدينة وتنوّع وجهاته، مستوحاة من الآية ﴿يَأْتِينَ مِن كُلِّ فَجٍّ عَمِيقٍ﴾ (الحج: 27). توظّف الهوية الخط العربي والطرق المتداخلة والعمارة المدينية في رمز دائري يجمع بين الأصالة والروحانية والتقنية.'
+              : '"To Taibah, from every distant pass" — inspired by Surah Al-Hajj: 27, blending Arabic calligraphy, converging roads, and Madinah architecture into one circular emblem uniting heritage, spirituality, and technology.'}
+          </p>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #eadfc9;border-radius:12px;padding:12px;margin-bottom:12px">
+        <div style="font-weight:800;font-size:13.5px;color:#07523E;margin-bottom:8px">🧭 ${isAr ? 'لغة الشعار البصرية (دلالات العناصر)' : 'Visual Elements of the Logo'}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:12.5px;line-height:1.65;color:#374151">
+          <div><b style="color:#07523E">${isAr ? '• نجمة الشمال:' : '• North Star:'}</b> ${isAr ? 'علامة الاستدلال والاتجاهات؛ مستوحاة من ﴿وَبِالنَّجْمِ هُمْ يَهْتَدُونَ﴾ (النحل: 16)، وتعبّر عن دور المنصة في الملاحة.' : 'Guidance & navigation emblem inspired by Surah An-Nahl: 16.'}</div>
+          <div><b style="color:#07523E">${isAr ? '• القبة والمئذنة:' : '• Dome & Minaret:'}</b> ${isAr ? 'إشارة إلى المسجد النبوي والمدينة المنورة، تربط الهوية بمكانة طيبة وروحانيتها وتاريخها المعماري.' : 'Symbolizes Al-Masjid an-Nabawi and Madinah’s spiritual heritage.'}</div>
+          <div><b style="color:#07523E">${isAr ? '• جبل أُحد:' : '• Mount Uhud:'}</b> ${isAr ? 'الخط الجبلي الذهبي في أعلى التكوين مستوحى من تضاريس المدينة ويربط الشعار ببيئتها الجغرافية والتاريخية.' : 'Golden mountain silhouette inspired by Madinah’s iconic terrain.'}</div>
+          <div><b style="color:#07523E">${isAr ? '• الهلال والزخارف:' : '• Crescent & Ornaments:'}</b> ${isAr ? 'تستحضر جمال الفن الإسلامي والهوية الثقافية، بينما يرمز الإطار الدائري إلى الترابط واكتمال تجربة الزائر.' : 'Evokes Islamic art while the circular frame represents unity.'}</div>
+          <div><b style="color:#07523E">${isAr ? '• المسارات المتداخلة:' : '• Converging Paths:'}</b> ${isAr ? 'انحناءات خضراء وذهبية ترمز إلى الفجاج والطرق المختلفة التي تتلاقى في مقصد واحد.' : 'Green and gold curves symbolizing diverse paths meeting at one destination.'}</div>
+          <div><b style="color:#07523E">${isAr ? '• الخط العربي:' : '• Arabic Calligraphy:'}</b> ${isAr ? 'دمج اسم «فِجَاج» داخل الرمز بأسلوب خطي زخرفي، ليصبح الاسم جزءاً من الحركة البصرية.' : 'FIJAJ integrated calligraphically as part of the visual motion.'}</div>
+        </div>
+      </div>
+
+      <div style="font-weight:800;font-size:13px;color:#07523E;margin-bottom:6px">🎨 ${isAr ? 'لوحة الألوان الرسمية' : 'Official Color Palette'}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px">
+          <span style="width:26px;height:26px;border-radius:7px;background:#07523E;flex-shrink:0;border:1px solid rgba(0,0,0,.1)"></span>
+          <div style="font-size:11.5px;line-height:1.35"><b>${isAr ? 'أخضر طيبة' : 'Taibah Green'}</b><div style="color:#6b7280">#07523E</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px">
+          <span style="width:26px;height:26px;border-radius:7px;background:#B58D3C;flex-shrink:0;border:1px solid rgba(0,0,0,.1)"></span>
+          <div style="font-size:11.5px;line-height:1.35"><b>${isAr ? 'ذهبي الاستدلال' : 'Guidance Gold'}</b><div style="color:#6b7280">#B58D3C</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px">
+          <span style="width:26px;height:26px;border-radius:7px;background:#C9AF76;flex-shrink:0;border:1px solid rgba(0,0,0,.1)"></span>
+          <div style="font-size:11.5px;line-height:1.35"><b>${isAr ? 'رملي تراثي' : 'Heritage Sand'}</b><div style="color:#6b7280">#C9AF76</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px">
+          <span style="width:26px;height:26px;border-radius:7px;background:#FDF9F6;flex-shrink:0;border:1px solid #d1d5db"></span>
+          <div style="font-size:11.5px;line-height:1.35"><b>${isAr ? 'عاجي هادئ' : 'Calm Ivory'}</b><div style="color:#6b7280">#FDF9F6</div></div>
+        </div>
+      </div>
+    </div>
+  `;
+
   const box = div.querySelector('.modal-content');
   box.style.padding = '0';
   box.style.overflow = 'hidden';
@@ -1192,6 +1259,7 @@ async function openAboutModal() {
           <div style="font-size:15.5px;font-weight:900;color:#09271d;margin-top:2px">${isAr ? 'هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة' : 'Hajar Mansour — Department of Computer Engineering, Taibah University'}</div>
         </div>
       </div>
+      ${identityHtml}
       ${contentHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #efe7d6">
         ${isAdmin
@@ -1203,6 +1271,10 @@ async function openAboutModal() {
   `;
   box.querySelector('#closeAboutModalBtn').onclick = closeAbout;
   box.querySelector('#closeAboutFooterBtn').onclick = closeAbout;
+  if (focusSection === 'identity') {
+    const idEl = box.querySelector('#aboutIdentitySection');
+    if (idEl) setTimeout(() => idEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
   const editBtn = box.querySelector('#editAboutInlineBtn');
   if (editBtn) {
     editBtn.onclick = () => {

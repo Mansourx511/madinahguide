@@ -326,7 +326,7 @@ async function renderHome(isBackgroundRefresh = false) {
 
       <section class="card" style="margin:26px 0 10px;background:linear-gradient(135deg,#09271d 0%,#0f3d2e 65%,#164e3b 100%);color:#fff;border:1.5px solid #c9a227;padding:22px 24px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px">
-          <div style="width:108px;height:108px;border-radius:20px;background:#FDF9F6;border:2px solid #B58D3C;padding:6px;flex-shrink:0;box-shadow:0 6px 18px rgba(0,0,0,0.22)">
+          <div role="button" tabindex="0" onclick="openAboutModal('identity')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAboutModal('identity');}" title="${currentLang === 'ar' ? 'اضغط لعرض تعريف الهوية ونبذة عن التطبيق' : 'Click to view Brand Identity & About FIJAJ'}" style="width:108px;height:108px;border-radius:20px;background:#FDF9F6;border:2px solid #B58D3C;padding:6px;flex-shrink:0;box-shadow:0 6px 18px rgba(0,0,0,0.22);cursor:pointer">
             <img src="/images/fijaj-logo-full.png?v=1" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:14px" loading="lazy" />
           </div>
           <div style="flex:1;min-width:250px">
