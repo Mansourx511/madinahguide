@@ -396,11 +396,7 @@ function buildGoogleMapsPlaceUrl(p) {
 }
 
 function toFastThumbUrl(url) {
-  const s = String(url || '').trim();
-  if (/^\/images\/places\/[^/]+\.webp$/i.test(s)) {
-    return s.replace(/^\/images\/places\//i, '/images/places/thumbs/');
-  }
-  return s;
+  return String(url || '').trim();
 }
 
 function getPlacePhoto(p, size = 'thumb') {

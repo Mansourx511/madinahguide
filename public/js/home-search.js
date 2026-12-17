@@ -217,10 +217,10 @@ async function renderHome(isBackgroundRefresh = false) {
   const renderSideMiniCard = (p) => {
     const pName = currentLang === 'ar' ? p.name_ar : (p.name_en || p.name_ar);
     const pCat = MG_I18N.translateCategoryName(p.category_slug, p.category_name_ar, p.category_name_en, currentLang);
-    const pPhoto = getPlacePhoto(p);
+    const pPhoto = getPlacePhoto(p, 'full') || getPlacePhoto(p);
     const pSvg = CATEGORY_SVG_ICONS[p.category_slug] || CATEGORY_SVG_ICONS['tourist-attractions'];
     const pThumb = pPhoto
-      ? `<img src="${esc(pPhoto)}" alt="${esc(pName)}" width="116" height="116" loading="lazy" decoding="async" />`
+      ? `<img src="${esc(pPhoto)}" alt="${esc(pName)}" width="116" height="116" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/images/cat-attractions.webp';" />`
       : `<span style="display:flex;width:22px;height:22px">${pSvg}</span>`;
     return `
       <div class="editorial-mini-card" onclick="navigateTo('#/place/${esc(p.slug)}')">

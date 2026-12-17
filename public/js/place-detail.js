@@ -1173,13 +1173,13 @@ async function openAboutModal(focusSection = '') {
 
   const identityHtml = `
     <div id="aboutIdentitySection" style="background:#FDF9F6;border:1.5px solid #C9AF76;border-radius:16px;padding:16px;margin-bottom:14px">
+      <div style="text-align:center;background:#fff;border:1.5px solid #B58D3C;border-radius:16px;padding:16px 14px;margin-bottom:14px;box-shadow:0 8px 22px rgba(7,82,62,0.08)">
+        <img src="/images/fijaj-logo-full.png?v=1" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:210px;max-width:72%;height:auto;max-height:210px;object-fit:contain;display:block;margin:0 auto" />
+      </div>
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eadfc9">
-        <div style="display:flex;align-items:center;gap:10px">
-          <img src="/images/fijaj-logo-full.png?v=1" alt="فِجَاج — FIJAJ" width="52" height="52" style="border-radius:12px;background:#fff;padding:3px;border:1.5px solid #B58D3C;object-fit:contain;flex-shrink:0" />
-          <div>
-            <div style="font-size:15.5px;font-weight:900;color:#07523E">${isAr ? '🎨 تعريف الهوية البصرية لشعار «فِجَاج»' : '🎨 FIJAJ Brand Identity Guide'}</div>
-            <div style="font-size:12.5px;color:#785a1c;font-weight:700">${isAr ? 'فِجَاج | إلى طيبة، من كلِّ فجٍّ عميق' : 'FIJAJ | To Taibah, from every distant pass'}</div>
-          </div>
+        <div>
+          <div style="font-size:15.5px;font-weight:900;color:#07523E">${isAr ? '🎨 تعريف الهوية البصرية لشعار «فِجَاج»' : '🎨 FIJAJ Brand Identity Guide'}</div>
+          <div style="font-size:12.5px;color:#785a1c;font-weight:700">${isAr ? 'فِجَاج | إلى طيبة، من كلِّ فجٍّ عميق' : 'FIJAJ | To Taibah, from every distant pass'}</div>
         </div>
       </div>
 
