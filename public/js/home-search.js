@@ -208,7 +208,7 @@ async function renderHome(isBackgroundRefresh = false) {
       : t('placeCountWord');
     return `
       <div class="cat-card" style="--cat-bg:${theme.bg};--cat-accent:${theme.accent}" onclick="navigateTo('${target}')">
-        <div class="cat-visual"><img src="${esc(cImg)}" alt="${esc(title)}" width="320" height="200" loading="${idx < 4 ? 'eager' : 'lazy'}" decoding="async" /></div>
+        <div class="cat-visual with-watermark"><img src="${esc(cImg)}" alt="${esc(title)}" width="320" height="200" loading="${idx < 4 ? 'eager' : 'lazy'}" decoding="async" /></div>
         <div class="cat-name">${esc(title)}</div>
         <div class="cat-count">(${count}) ${unitWord}</div>
       </div>`;
@@ -224,7 +224,7 @@ async function renderHome(isBackgroundRefresh = false) {
       : `<span style="display:flex;width:22px;height:22px">${pSvg}</span>`;
     return `
       <div class="editorial-mini-card" onclick="navigateTo('#/place/${esc(p.slug)}')">
-        <div class="editorial-mini-thumb">${pThumb}</div>
+        <div class="editorial-mini-thumb with-watermark">${pThumb}</div>
         <div>
           <div style="font-weight:800;font-size:13.5px;color:var(--green-dark);margin-bottom:4px">${esc(pName)}</div>
           <span class="badge badge-green">${esc(pCat)}</span>

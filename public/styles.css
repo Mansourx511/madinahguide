@@ -134,7 +134,7 @@ a { color: inherit; text-decoration: none; }
   background-color: #0f3d2e;
   background-image:
     linear-gradient(180deg, rgba(6, 26, 18, 0.2) 0%, rgba(6, 26, 18, 0.35) 100%),
-    url('/images/hero-madinah.webp');
+    url('/images/hero-madinah.webp?v=2');
   background-size: cover;
   background-position: center center !important;
   background-repeat: no-repeat;
@@ -147,7 +147,7 @@ html[dir="ltr"] .hero {
   background-color: #0f3d2e;
   background-image:
     linear-gradient(180deg, rgba(6, 26, 18, 0.2) 0%, rgba(6, 26, 18, 0.35) 100%),
-    url('/images/hero-madinah.webp');
+    url('/images/hero-madinah.webp?v=2');
   background-size: cover;
   background-position: center center !important;
   background-repeat: no-repeat;
@@ -764,7 +764,7 @@ html[dir="ltr"] .hero {
   width: 58px; height: 58px; border-radius: 10px; overflow: hidden; flex-shrink: 0;
   background: linear-gradient(135deg, #09271d, #16513d);
   display: flex; align-items: center; justify-content: flex-start; color: #fff; font-size: 22px;
-}
+ position: relative !important; overflow: hidden !important; }
 .editorial-mini-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 /* 6-Column Collection Showcase Strip */
@@ -905,7 +905,7 @@ html[dir="ltr"] .hero {
   background-color: #0f3d2e;
   background-image:
     linear-gradient(180deg, rgba(6, 26, 18, 0.2) 0%, rgba(6, 26, 18, 0.35) 100%),
-    url('/images/hero-madinah.webp');
+    url('/images/hero-madinah.webp?v=2');
   background-size: cover;
   background-position: center center !important;
   background-repeat: no-repeat;
@@ -2236,7 +2236,7 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
 .cat-visual,
 .editorial-mini-thumb {
   background: linear-gradient(135deg, #efe8d8 0%, #e4dac2 100%);
-}
+ position: relative !important; overflow: hidden !important; }
 .footer-sources {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   padding: 10px 0 8px;
@@ -2374,3 +2374,50 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
   left: auto !important;
   transform: none !important;
 }
+
+
+
+.with-watermark {
+  position: relative !important;
+}
+
+
+.fijaj-watermark {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  right: auto !important;
+  width: 36px !important;
+  height: 36px !important;
+  object-fit: contain !important;
+  opacity: 0.78 !important;
+  pointer-events: none !important;
+  z-index: 20 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.cat-visual img.fijaj-watermark,
+.editorial-mini-thumb img.fijaj-watermark,
+img.fijaj-watermark {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  right: auto !important;
+  width: 34px !important;
+  height: 34px !important;
+  object-fit: contain !important;
+  opacity: 0.78 !important;
+  pointer-events: none !important;
+  z-index: 20 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+
+/* Fix alignment issues */
+.brand-badge, .btn, .cat-svg-badge, .place-fav-float, .carousel-btn, .ios-tab, .ios-tab-ico, .ios-tab-badge, .ios-install-banner-close, .ios-sheet-step-ico, .mg-subsite-num, .mg-subsite-pin, .transit-step-dot, .planner-stop-num, .ig-ann-icon, .modal-backdrop { justify-content: center !important; }
