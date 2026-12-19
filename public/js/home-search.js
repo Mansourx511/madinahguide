@@ -233,30 +233,44 @@ async function renderHome(isBackgroundRefresh = false) {
   };
 
   app.innerHTML = `
+    <div class="container" style="padding-top:16px;padding-bottom:0">
+      <section class="card" style="margin:26px 0 10px;background:linear-gradient(135deg,#09271d 0%,#0f3d2e 65%,#164e3b 100%);color:#fff;border:1.5px solid #c9a227;padding:22px 24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px">
+          <div role="button" tabindex="0" onclick="openAboutModal('identity')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAboutModal('identity');}" title="${currentLang === 'ar' ? 'اضغط لعرض تعريف الهوية ونبذة عن التطبيق' : 'Click to view Brand Identity & About FIJAJ'}" style="width:108px;height:108px;border-radius:20px;background:transparent !important;border:none !important;padding:0;flex-shrink:0;box-shadow:none !important;cursor:pointer;display:flex;justify-content:center;align-items:center;margin:0 auto">
+            <img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:14px" loading="lazy" />
+          </div>
+          <div style="flex:1;min-width:250px">
+            <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.2);border:1px solid rgba(245,223,152,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:8px">
+              ✨ ${currentLang === 'ar' ? 'فِجَاج | إلى طيبة، من كلِّ فجٍّ عميق' : 'FIJAJ | To Taibah, from every distant pass'}
+            </div>
+            <h3 style="margin:0 0 6px;color:#fff;font-size:19px">
+              ${currentLang === 'ar' ? 'هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة' : 'Hajar Mansour — Department of Computer Engineering, Taibah University'}
+            </h3>
+            <p style="margin:0;color:#d1fae5;font-size:14px;line-height:1.8;max-width:740px">
+              ${currentLang === 'ar'
+                ? 'إهداءٌ خاصٌّ إلى ضيوف الرحمن وزوّار المسجد النبوي الشريف وأهل المدينة المنورة بـ 14 لغة، بتصميم وتطوير هاجر منصور من قسم هندسة الحاسب الآلي بجامعة طيبة.'
+                : 'A special dedication to the Guests of Allah and visitors of Al-Masjid an-Nabawi in 14 languages, designed and developed by Hajar Mansour from the Department of Computer Engineering at Taibah University.'}
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-gold" onclick="openAboutModal()">ℹ️ ${currentLang === 'ar' ? 'نبذة عن التطبيق' : 'About FIJAJ'}</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <section class="hero">
       <div class="container">
-        <div class="hero-inner">
-          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px;cursor:pointer" onclick="navigateTo('#/planner')">✨ ${currentLang === 'ar' ? 'مدعوم بالذكاء الاصطناعي' : 'AI-Powered Guide'}</div>
-          <h1>${t('heroTitle')}</h1>
-          <p>${t('heroSub')}</p>
-          <form class="search-bar" onsubmit="event.preventDefault(); submitHomeSearch()">
-            <input id="homeQ" type="text" placeholder="${t('searchPlaceholder')}" aria-label="${t('searchPlaceholder')}" />
-            <button type="submit" class="btn btn-gold">🔍 ${t('searchBtn')}</button>
-          </form>
-          <div class="hero-ctas">
-            <button type="button" class="btn btn-gold" onclick="jumpToSection('categoriesSection')">🧭 ${t('explore')}</button>
-            <button type="button" class="btn btn-outline" onclick="jumpToSection('mapSection')">🗺️ ${t('exploreMapBtn')}</button>
-          </div>
-          <div style="margin-top:14px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:rgba(9,39,29,0.72);border:1px solid rgba(245,223,152,0.55);color:#fef3c7;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;backdrop-filter:blur(6px);cursor:pointer" onclick="openAboutModal()">
-            <span>✨ ${currentLang === 'ar' ? 'تصميم وتطوير: هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة' : 'Designed & Developed by: Hajar Mansour — Dept. of Computer Engineering, Taibah University'}</span>
-            <span style="opacity:.75">·</span>
-            <span style="color:#fde68a">🌐 ${currentLang === 'ar' ? '14 لغة' : '14 Languages'}</span>
-          </div>
+                        <div class="hero-inner">
+          <h1 style="color:#d4af37;text-shadow:0 2px 10px rgba(0,0,0,0.75);margin-bottom:10px;font-size:clamp(28px, 6vw, 48px);font-weight:900;">اكتشف المدينة المنورة</h1>
+          <p style="color:#f8f5ec;text-shadow:0 2px 8px rgba(0,0,0,0.7);font-size:clamp(16px, 3vw, 20px);max-width:600px;line-height:1.5;">دليلك للمساجد التاريخية ومعالم السيرة والمنطقة المركزية وأسواق التمور والمطاعم والفنادق</p>
         </div>
       </div>
     </section>
 
     <div class="container">
+
+
       <section id="categoriesSection" class="categories-strip">
         <div class="cat-grid-10">
           ${orderedCats.map((c, idx) => renderCategoryCard(
@@ -324,29 +338,7 @@ async function renderHome(isBackgroundRefresh = false) {
         </aside>
       </section>
 
-      <section class="card" style="margin:26px 0 10px;background:linear-gradient(135deg,#09271d 0%,#0f3d2e 65%,#164e3b 100%);color:#fff;border:1.5px solid #c9a227;padding:22px 24px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px">
-          <div role="button" tabindex="0" onclick="openAboutModal('identity')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAboutModal('identity');}" title="${currentLang === 'ar' ? 'اضغط لعرض تعريف الهوية ونبذة عن التطبيق' : 'Click to view Brand Identity & About FIJAJ'}" style="width:108px;height:108px;border-radius:20px;background:#FDF9F6;border:2px solid #B58D3C;padding:6px;flex-shrink:0;box-shadow:0 6px 18px rgba(0,0,0,0.22);cursor:pointer">
-            <img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:14px" loading="lazy" />
-          </div>
-          <div style="flex:1;min-width:250px">
-            <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.2);border:1px solid rgba(245,223,152,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:8px">
-              ✨ ${currentLang === 'ar' ? 'فِجَاج | إلى طيبة، من كلِّ فجٍّ عميق' : 'FIJAJ | To Taibah, from every distant pass'}
-            </div>
-            <h3 style="margin:0 0 6px;color:#fff;font-size:19px">
-              ${currentLang === 'ar' ? 'هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة' : 'Hajar Mansour — Department of Computer Engineering, Taibah University'}
-            </h3>
-            <p style="margin:0;color:#d1fae5;font-size:14px;line-height:1.8;max-width:740px">
-              ${currentLang === 'ar'
-                ? 'إهداءٌ خاصٌّ إلى ضيوف الرحمن وزوّار المسجد النبوي الشريف وأهل المدينة المنورة بـ 14 لغة، بتصميم وتطوير هاجر منصور من قسم هندسة الحاسب الآلي بجامعة طيبة.'
-                : 'A special dedication to the Guests of Allah and visitors of Al-Masjid an-Nabawi in 14 languages, designed and developed by Hajar Mansour from the Department of Computer Engineering at Taibah University.'}
-            </p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-gold" onclick="openAboutModal()">ℹ️ ${currentLang === 'ar' ? 'نبذة عن التطبيق' : 'About FIJAJ'}</button>
-          </div>
-        </div>
-      </section>
+
 
       <section id="homeTravelStripsSection" style="margin:26px 0 10px"></section>
     </div>

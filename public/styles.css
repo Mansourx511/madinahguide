@@ -54,7 +54,7 @@ a { color: inherit; text-decoration: none; }
   width: 42px; height: 42px; border-radius: 12px;
   background: linear-gradient(135deg, var(--gold), var(--gold-bright));
   color: var(--green-dark); font-weight: 900; font-size: 18px;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: flex-start;
   box-shadow: 0 4px 12px rgba(201, 162, 39, 0.35);
 }
 .brand-title { font-size: 19px; font-weight: 900; color: #fff; letter-spacing: 0.2px; }
@@ -113,7 +113,7 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid transparent; border-radius: 11px;
   padding: 9px 15px; font-size: 13.5px; font-weight: 800;
   cursor: pointer; font-family: inherit; display: inline-flex;
-  align-items: center; justify-content: center; gap: 6px;
+  align-items: center; justify-content: flex-start; gap: 6px;
   transition: transform .15s ease, filter .15s ease, background .15s ease;
 }
 .btn:hover { transform: translateY(-1px); }
@@ -129,24 +129,42 @@ a { color: inherit; text-decoration: none; }
 
 /* Panoramic Luxury Hero — Al-Masjid an-Nabawi, Madinah */
 .hero {
-  position: relative;
-  min-height: 360px;
+  position: relative !important;
+  min-height: 280px;
   background-color: #0f3d2e;
   background-image:
-    linear-gradient(270deg, rgba(6, 26, 18, 0.34) 0%, rgba(6, 26, 18, 0.14) 45%, rgba(6, 26, 18, 0) 78%),
+    linear-gradient(180deg, rgba(6, 26, 18, 0.2) 0%, rgba(6, 26, 18, 0.35) 100%),
     url('/images/hero-madinah.webp');
   background-size: cover;
-  background-position: center;
+  background-position: center center !important;
+  background-repeat: no-repeat;
   color: #fff;
-  padding: 58px 0 96px;
+  padding: 60px 0;
 }
 html[dir="ltr"] .hero {
+  position: relative !important;
+  min-height: 280px;
+  background-color: #0f3d2e;
   background-image:
-    linear-gradient(90deg, rgba(6, 26, 18, 0.34) 0%, rgba(6, 26, 18, 0.14) 45%, rgba(6, 26, 18, 0) 78%),
+    linear-gradient(180deg, rgba(6, 26, 18, 0.2) 0%, rgba(6, 26, 18, 0.35) 100%),
     url('/images/hero-madinah.webp');
+  background-size: cover;
+  background-position: center center !important;
+  background-repeat: no-repeat;
+  color: #fff;
+  padding: 60px 0;
 }
 .hero-inner {
-  max-width: 630px;
+  position: absolute !important;
+  right: 40px !important;
+  left: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  text-align: right !important;
+  max-width: 500px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 2 !important;
 }
 .hero h1 {
   margin: 0 0 12px;
@@ -250,7 +268,7 @@ html[dir="ltr"] .hero {
   color: var(--cat-accent, var(--green));
   border: 2px solid #fff;
   box-shadow: 0 4px 12px rgba(9, 39, 29, 0.14);
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: flex-start;
   margin: -19px auto 6px;
   position: relative; z-index: 2;
 }
@@ -315,7 +333,7 @@ html[dir="ltr"] .hero {
   background:
     radial-gradient(circle at 20% 20%, rgba(228, 194, 83, 0.18), transparent 55%),
     linear-gradient(135deg, #09271d 0%, #124836 60%, #1d5e48 100%);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   color: #fff; position: relative; overflow: hidden;
 }
 .place-thumb-wave {
@@ -355,7 +373,7 @@ html[dir="ltr"] .hero {
   background: rgba(9, 39, 29, 0.5);
   border: 1.5px solid rgba(255, 255, 255, 0.78);
   color: #fff;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: flex-start;
   font-size: 16px;
   line-height: 1;
   padding: 0;
@@ -413,7 +431,7 @@ html[dir="ltr"] .hero {
   font-weight: 800 !important;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 .btn-pill-maps:hover { background: #fef3c7; }
 .maps-btn-text {
@@ -434,7 +452,7 @@ html[dir="ltr"] .hero {
   background: rgba(255, 255, 255, 0.13);
   border: 1.5px solid rgba(228, 194, 83, 0.5);
   backdrop-filter: blur(6px);
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: flex-start;
   color: #fef3c7;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
 }
@@ -545,7 +563,7 @@ html[dir="ltr"] .hero {
   font-weight: 900;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: flex-start;
 }
 .carousel-btn:hover { background: var(--gold); color: #fff; }
 .carousel-btn-prev { right: -12px; }
@@ -730,7 +748,7 @@ html[dir="ltr"] .hero {
   color: #fff;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   font-size: 13px;
   flex-shrink: 0;
 }
@@ -745,7 +763,7 @@ html[dir="ltr"] .hero {
 .editorial-mini-thumb {
   width: 58px; height: 58px; border-radius: 10px; overflow: hidden; flex-shrink: 0;
   background: linear-gradient(135deg, #09271d, #16513d);
-  display: flex; align-items: center; justify-content: center; color: #fff; font-size: 22px;
+  display: flex; align-items: center; justify-content: flex-start; color: #fff; font-size: 22px;
 }
 .editorial-mini-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -810,7 +828,7 @@ html[dir="ltr"] .hero {
 
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 1000;
-  display: flex; align-items: center; justify-content: center; padding: 16px;
+  display: flex; align-items: center; justify-content: flex-start; padding: 16px;
 }
 .modal-content {
   background: #fff; border-radius: 16px; max-width: 94vw; max-height: 92vh;
@@ -882,13 +900,18 @@ html[dir="ltr"] .hero {
   .nav-actions.open { display: flex; }
   .nav-link { text-align: start; }
   .hero {
-    min-height: 295px;
-    padding: 40px 0 68px;
-    background-image:
-      linear-gradient(270deg, rgba(6, 26, 18, 0.38) 0%, rgba(6, 26, 18, 0.14) 55%, rgba(6, 26, 18, 0) 90%),
-      url('/images/hero-madinah-sm.webp');
-    background-position: center;
-  }
+  position: relative !important;
+  min-height: 280px;
+  background-color: #0f3d2e;
+  background-image:
+    linear-gradient(180deg, rgba(6, 26, 18, 0.2) 0%, rgba(6, 26, 18, 0.35) 100%),
+    url('/images/hero-madinah.webp');
+  background-size: cover;
+  background-position: center center !important;
+  background-repeat: no-repeat;
+  color: #fff;
+  padding: 60px 0;
+}
   .search-bar { border-radius: 16px; padding: 6px; }
   .cat-grid-10 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .places-carousel .place-card { flex: 0 0 calc(54% - 8px); min-width: 215px; }
@@ -931,7 +954,7 @@ html[dir="ltr"] .hero {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   width: 26px;
   height: 26px;
   border-radius: 999px;
@@ -1028,7 +1051,7 @@ html[dir="ltr"] .hero {
   background: linear-gradient(135deg, #09271d 0%, #144d39 100%);
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -1082,7 +1105,7 @@ html[dir="ltr"] .hero {
   }
   .festival-spotlight-body {
     padding: 18px 22px;
-    justify-content: center;
+    justify-content: flex-start;
   }
   .festival-spotlight-title {
     font-size: 20px;
@@ -1098,7 +1121,7 @@ html[dir="ltr"] .hero {
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 16px;
   direction: rtl;
 }
@@ -1137,7 +1160,7 @@ html[dir="ltr"] .hero {
   color: #f6d57a;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   font-size: 22px;
   flex-shrink: 0;
 }
@@ -1550,7 +1573,7 @@ html[dir="ltr"] .hero {
   font-size: 13px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-shrink: 0;
 }
 .is-planned {
@@ -1631,7 +1654,7 @@ button, a, .place-card, .cat-card, .ios-tab {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 3px;
   padding: 5px 4px;
   border-radius: 12px;
@@ -1645,7 +1668,7 @@ button, a, .place-card, .cat-card, .ios-tab {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   width: 34px;
   height: 26px;
   border-radius: 999px;
@@ -1688,7 +1711,7 @@ button, a, .place-card, .cat-card, .ios-tab {
   font-weight: 800;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   border: 1.5px solid #fffdf8;
 }
 
@@ -1751,7 +1774,7 @@ button, a, .place-card, .cat-card, .ios-tab {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 /* iOS Bottom Sheet for 2-Step Home Screen Install */
@@ -1764,7 +1787,7 @@ button, a, .place-card, .cat-card, .ios-tab {
   z-index: 1050;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 0;
 }
 .ios-sheet {
@@ -1814,7 +1837,7 @@ button, a, .place-card, .cat-card, .ios-tab {
   color: #e9c97b;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-shrink: 0;
 }
 .ios-sheet-step-ico svg {
@@ -1899,7 +1922,7 @@ button, a, .place-card, .cat-card, .ios-tab {
   font-size: 13px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-shrink: 0;
   box-shadow: 0 2px 6px rgba(15, 61, 46, 0.25);
 }
@@ -1946,7 +1969,7 @@ button, a, .place-card, .cat-card, .ios-tab {
   font-size: 12.5px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   border: 2.5px solid #ffffff;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
   font-family: Tajawal, sans-serif;
@@ -2264,7 +2287,7 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
   z-index: 99999;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   background: radial-gradient(circle at center, #ffffff 0%, #f9f6ef 100%);
   opacity: 1;
   transition: opacity 0.4s ease;
@@ -2277,7 +2300,7 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
 .fijaj-splash-inner {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 24px;
   animation: fijajSplashPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2307,4 +2330,47 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
     transform: scale(1.03);
     filter: drop-shadow(0 16px 36px rgba(7, 82, 62, 0.2));
   }
+}
+
+.welcome-bar {
+  background-color: #0b2e23;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .welcome-bar { font-size: 12px; }
+}
+
+/* Splash Screen Styles */
+#fijajSplashOverlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  background: rgba(11, 46, 35, 0.35) !important;
+  backdrop-filter: blur(4px) !important;
+  z-index: 99999 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+}
+#fijajSplashOverlay .fijaj-splash-inner,
+#fijajSplashOverlay .fijaj-splash-logo {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  position: static !important;
+  right: auto !important;
+  left: auto !important;
+  transform: none !important;
 }

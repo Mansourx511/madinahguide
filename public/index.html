@@ -52,9 +52,9 @@
   <link rel="manifest" href="/manifest.json?v=7" />
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=4" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4" />
-  <link rel="preload" as="image" href="/images/hero-madinah.webp" imagesrcset="/images/hero-madinah-sm.webp 760w, /images/hero-madinah.webp 1440w" imagesizes="100vw" fetchpriority="high" />
+  <link rel="preload" as="image" href="/images/hero-madinah.webp?v=2" imagesrcset="/images/hero-madinah-sm.webp 760w, /images/hero-madinah.webp?v=2 1440w" imagesizes="100vw" fetchpriority="high" />
   <link rel="stylesheet" href="/fonts/tajawal.css?v=24" />
-  <link rel="stylesheet" href="/styles.css?v=49" />
+  <link rel="stylesheet" href="/styles.css?v=62" />
   <script>
     (function(){
       try {
@@ -81,6 +81,12 @@
   </script>
 </head>
 <body>
+  <div class="welcome-bar">
+    <span style="color:#d4af37">رحلةُ طمأنينة.. تبدأ من طيبة</span>
+    <span style="color:#f8f5ec"> | </span>
+    <span style="color:#f8f5ec">دليلك الذكي للمسجد النبوي ومعالم المدينة بـ 14 لغة</span>
+  </div>
+
   <div id="fijajSplashOverlay" class="fijaj-splash-overlay" aria-hidden="true">
     <div class="fijaj-splash-inner">
       <img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — FIJAJ" class="fijaj-splash-logo" />
@@ -113,7 +119,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="/" onclick="event.preventDefault();navigateTo('/')" aria-label="فِجَاج — الرئيسية" style="text-decoration:none;color:inherit">
-        <div class="brand-badge" aria-hidden="true" style="width:44px;height:44px;padding:2px;border-radius:50%;overflow:hidden;background:#FDF9F6;border:1.5px solid #B58D3C;box-shadow:0 3px 10px rgba(7,82,62,0.22);flex-shrink:0"><img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — FIJAJ" width="40" height="40" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:50%" /></div>
+        <div class="brand-badge" aria-hidden="true" style="width:44px;height:44px;padding:0;border-radius:50%;overflow:hidden;background:transparent !important;border:none !important;box-shadow:none !important;flex-shrink:0"><img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — FIJAJ" width="40" height="40" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:50%" /></div>
         <div>
           <div class="brand-title" data-i18n="brandTitle">فِجَاج</div>
           <div class="brand-sub" data-i18n="tagline">إلى طيبة، من كلِّ فجٍّ عميق</div>
@@ -167,17 +173,6 @@
     <section class="hero">
       <div class="container">
         <div class="hero-inner">
-          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px;cursor:pointer" onclick="navigateTo('#/planner')" data-i18n="aiPoweredBadge">✨ مدعوم بالذكاء الاصطناعي</div>
-          <h1 data-i18n="heroTitle">اكتشف المدينة المنورة</h1>
-          <p data-i18n="heroSub">دليلك لاكتشاف المساجد التاريخية ومعالم السيرة والمنطقة المركزية وأسواق التمور والمطاعم والفنادق</p>
-          <form class="search-bar" onsubmit="event.preventDefault(); if(window.submitHomeSearch) submitHomeSearch()">
-            <input id="homeQ" type="text" placeholder="ابحث عن مسجد، معلم سيرة، مطعم، سوق تمور، أو فندق..." aria-label="ابحث عن مسجد، معلم سيرة، مطعم، سوق تمور، أو فندق..." data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchPlaceholder" />
-            <button type="submit" class="btn btn-gold" data-i18n="searchBtn">🔍 بحث</button>
-          </form>
-          <div class="hero-ctas">
-            <button type="button" class="btn btn-gold" onclick="if(window.jumpToSection) jumpToSection('categoriesSection')" data-i18n="explore">🧭 استكشف الأماكن</button>
-            <button type="button" class="btn btn-outline" onclick="navigateTo('#/map')" data-i18n="exploreMapBtn">🗺️ استكشف الخريطة</button>
-          </div>
         </div>
       </div>
     </section>
@@ -190,7 +185,7 @@
     <div class="container footer-grid">
       <div>
         <div class="brand" style="margin-bottom:10px;cursor:default">
-          <div class="brand-badge" aria-hidden="true" style="width:44px;height:44px;padding:2px;border-radius:50%;overflow:hidden;background:#FDF9F6;border:1.5px solid #B58D3C;box-shadow:0 3px 10px rgba(7,82,62,0.22);flex-shrink:0"><img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — FIJAJ" width="40" height="40" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:50%" /></div>
+          <div class="brand-badge" aria-hidden="true" style="width:44px;height:44px;padding:0;border-radius:50%;overflow:hidden;background:transparent !important;border:none !important;box-shadow:none !important;flex-shrink:0"><img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — FIJAJ" width="40" height="40" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:50%" /></div>
           <div>
             <div class="brand-title" data-i18n="brandTitle">فِجَاج</div>
             <div class="brand-sub" data-i18n="tagline">إلى طيبة، من كلِّ فجٍّ عميق</div>
@@ -309,7 +304,7 @@
   <script defer src="/planner.js?v=48"></script>
   <script defer src="/js/core.js?v=44"></script>
   <script defer src="/js/map-transit.js?v=27"></script>
-  <script defer src="/js/home-search.js?v=59"></script>
+  <script defer src="/js/home-search.js?v=68"></script>
   <script defer src="/js/place-detail.js?v=48"></script>
   <script defer src="/js/festivals.js?v=33"></script>
   <script defer src="/js/nabawi-imams.js?v=49"></script>
