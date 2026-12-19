@@ -2256,3 +2256,55 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
   flex-shrink: 0;
   color: #fde68a;
 }
+
+/* Fijaj Splash & Navigation Transition Overlay */
+.fijaj-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #ffffff 0%, #f9f6ef 100%);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+  pointer-events: all;
+}
+.fijaj-splash-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.fijaj-splash-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fijajSplashPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fijaj-splash-logo {
+  width: min(72vw, 320px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 28px rgba(7, 82, 62, 0.14));
+  animation: fijajSplashPulse 2.5s ease-in-out infinite;
+}
+@keyframes fijajSplashPop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes fijajSplashPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 12px 28px rgba(7, 82, 62, 0.14));
+  }
+  50% {
+    transform: scale(1.03);
+    filter: drop-shadow(0 16px 36px rgba(7, 82, 62, 0.2));
+  }
+}

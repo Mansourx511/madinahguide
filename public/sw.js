@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v46 Unified Prayer Times + Nabawi Imams & Muezzins) */
-const CACHE_VERSION = 'fijaj-pwa-v76';
+const CACHE_VERSION = 'fijaj-pwa-v78';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
@@ -52,6 +52,7 @@ const CORE_ASSETS = [
   '/images/hero-madinah.webp',
   '/images/hero-madinah-sm.webp',
   '/images/cat-entertainment.webp',
+  '/images/fijaj_3d_logo_transparent4.png',
   '/images/fijaj-mark.png?v=1',
   '/images/fijaj-logo-full.png?v=1',
   '/icons/icon-192.png?v=4',

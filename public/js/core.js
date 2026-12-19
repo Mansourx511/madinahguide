@@ -348,6 +348,9 @@ window.getAppRoute = getAppRoute;
 window.toCleanPath = toCleanPath;
 
 function navigateTo(target) {
+  if (typeof window.showFijajSplash === 'function') {
+    window.showFijajSplash(2500);
+  }
   const clean = toCleanPath(target);
   if (location.protocol !== 'file:' && typeof history !== 'undefined' && typeof history.pushState === 'function') {
     const cur = (location.pathname || '/') + (location.search || '');

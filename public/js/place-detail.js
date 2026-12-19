@@ -1174,7 +1174,7 @@ async function openAboutModal(focusSection = '') {
   const identityHtml = `
     <div id="aboutIdentitySection" style="background:#FDF9F6;border:1.5px solid #C9AF76;border-radius:16px;padding:16px;margin-bottom:14px">
       <div style="text-align:center;background:#fff;border:1.5px solid #B58D3C;border-radius:16px;padding:16px 14px;margin-bottom:14px;box-shadow:0 8px 22px rgba(7,82,62,0.08)">
-        <img src="/images/fijaj-logo-full.png?v=1" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:210px;max-width:72%;height:auto;max-height:210px;object-fit:contain;display:block;margin:0 auto" />
+        <img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:210px;max-width:72%;height:auto;max-height:210px;object-fit:contain;display:block;margin:0 auto" />
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eadfc9">
         <div>
@@ -1244,7 +1244,7 @@ async function openAboutModal(focusSection = '') {
   box.innerHTML = `
     <div style="background:linear-gradient(135deg,#072017 0%,#0f3d2e 65%,#195843 100%);padding:20px 22px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid #c9a227">
       <div style="display:flex;align-items:center;gap:12px;min-width:0">
-        <img src="/images/fijaj-logo-full.png?v=1" alt="فِجَاج — FIJAJ" width="58" height="58" style="border-radius:14px;background:#FDF9F6;padding:3px;border:2px solid #B58D3C;object-fit:contain;flex-shrink:0" />
+        <img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — FIJAJ" width="58" height="58" style="border-radius:14px;background:#FDF9F6;padding:3px;border:2px solid #B58D3C;object-fit:contain;flex-shrink:0" />
         <div style="min-width:0">
           <div style="font-size:12px;color:#f5df98;font-weight:800">فِجَاج (FIJAJ) — إلى طيبة، من كلِّ فجٍّ عميق</div>
           <h2 style="margin:2px 0 0;font-size:19px;font-weight:900;color:#fff">${esc(title)}</h2>
