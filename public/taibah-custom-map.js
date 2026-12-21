@@ -1032,7 +1032,7 @@
     const title = isAr ? it.name_ar : it.name_en;
     const refOrigin = state.userPos || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1], label_ar: 'المسجد النبوي', label_en: 'Al-Haram' };
     const distKm = haversineKm(refOrigin.lat, refOrigin.lng, it.lat, it.lng);
-    const distLabel = distKm < 1 ? `${Math.round(distKm * 1000)} ${isAr ? 'م' : 'm'}` : `${distKm.toFixed(1)} ${isAr ? 'كم' : 'km'}`;
+    const distLabel = distKm < 1 ? `${Math.round(distKm * 1000)} ${isAr ? 'م' : 'm'}` : `${distKm.toFixed(1)} ${t('kmUnit')}`;
 
     sheet.classList.add('is-open');
     sheet.innerHTML = `
@@ -1056,9 +1056,9 @@
         <button type="button" class="btn btn-green" style="padding:7px 11px;font-size:12.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('foot')">🚶 ${isAr ? 'مشياً' : 'Walk'}</button>
         <button type="button" class="btn btn-primary" style="padding:7px 11px;font-size:12.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('driving')">🚗 ${isAr ? 'بالسيارة' : 'Car'}</button>
         <button type="button" class="btn btn-soft" style="padding:7px 11px;font-size:12.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('transit')">🚌 ${isAr ? 'حافلة' : 'Bus'}</button>
-        ${it.routeHash ? `<a class="btn btn-gold" style="padding:7px 12px;font-size:12.5px" href="${esc(it.routeHash)}">📖 ${isAr ? 'التفاصيل' : 'Details'}</a>` : ''}
+        ${it.routeHash ? `<a class="btn btn-gold" style="padding:7px 12px;font-size:12.5px" href="${esc(it.routeHash)}">📖 ${t('detailsBtn')}</a>` : ''}
         ${it.plannerItem ? `<button type="button" class="btn btn-soft" style="padding:7px 10px;font-size:12.5px" onclick="MG_CUSTOM_MAP.addSelectedToPlanner()">+ ${isAr ? 'لمساري' : 'Trip'}</button>` : ''}
-        <button type="button" class="btn btn-soft" style="padding:7px 10px;font-size:12.5px" onclick="MG_CUSTOM_MAP.copyShareLink()">🔗 ${isAr ? 'مشاركة' : 'Share'}</button>
+        <button type="button" class="btn btn-soft" style="padding:7px 10px;font-size:12.5px" onclick="MG_CUSTOM_MAP.copyShareLink()">🔗 ${t('shareBtn')}</button>
       </div>
     `;
   }
@@ -1107,7 +1107,7 @@
       } catch (_) {}
       state.routePts = pts;
       state.routeColor = prof === 'foot' ? '#15803d' : '#0369a1';
-      const distTxt = distM >= 1000 ? `${(distM / 1000).toFixed(1)} ${isAr ? 'كم' : 'km'}` : `${distM} ${isAr ? 'م' : 'm'}`;
+      const distTxt = distM >= 1000 ? `${(distM / 1000).toFixed(1)} ${t('kmUnit')}` : `${distM} ${isAr ? 'م' : 'm'}`;
       const minTxt = Math.max(1, Math.round(durS / 60));
       state.routeMeta = `${prof === 'foot' ? '🚶' : '🚗'} ${distTxt} · ~${minTxt} ${isAr ? 'دقيقة داخل التطبيق' : 'min in-app route'}`;
     }
@@ -1332,41 +1332,13 @@
     }
 
     appEl.innerHTML = `
+      <div class="${state.embed ? '' : 'container tmap-page-wrap'}">
       <div class="tmap-shell ${state.embed ? 'is-embed' : ''}">
         <div class="tmap-toolbar">
-          <div class="tmap-top-row">
-            <div class="tmap-search-wrap">
-              <input id="tmapSearchInput" type="search" class="tmap-search-input"
-                placeholder="${esc(isAr ? 'ابحث في خريطة طيبة (مساجد، معالم سيرة، متاحف، حافلات...)' : 'Search Madinah historic mosques, Seerah sites, museums & buses...')}"
-                oninput="MG_CUSTOM_MAP.onSearchInput(this.value)" />
-              <div id="tmapSearchDropdown" class="tmap-search-dropdown" style="display:none"></div>
-            </div>
-            <div class="tmap-controls-row">
-              <a href="tel:911" class="btn tmap-mini-btn" style="background:#dc2626;color:#fff;font-weight:900;text-decoration:none;border:1px solid #fca5a5" title="${esc(isAr ? 'اتصال فوري بالطوارئ 911' : 'Call 911 Emergency')}">🚨 ${esc(isAr ? 'طوارئ 911' : '911 ER')}</a>
-              <span id="tmapCountBadge" class="badge badge-gold">${state.items.length} ${esc(isAr ? 'موقع' : 'sites')}</span>
-              <select id="tmapStyleSel" class="tmap-select" onchange="MG_CUSTOM_MAP.setMapStyle(this.value)" aria-label="Map Style">
-                <option value="heritage" ${state.theme === 'heritage' ? 'selected' : ''}>🌿 ${esc(isAr ? 'طيبة التراثية' : 'Taibah Heritage')}</option>
-                <option value="night" ${state.theme === 'night' ? 'selected' : ''}>🌙 ${esc(isAr ? 'الوضع الليلي' : 'Night Mode')}</option>
-                <option value="focus" ${state.theme === 'focus' ? 'selected' : ''}>🎯 ${esc(isAr ? 'تركيز المعالم' : 'Focus Mode')}</option>
-              </select>
-              <button type="button" id="tmapEngineToggleBtn" class="btn btn-soft tmap-mini-btn" onclick="MG_CUSTOM_MAP.toggleEngine()">✨</button>
-              <button type="button" id="tmapPitchBtn" class="btn btn-soft tmap-mini-btn" onclick="MG_CUSTOM_MAP.togglePitch()" style="display:none">3D</button>
-              <button type="button" class="btn btn-soft tmap-mini-btn" onclick="MG_CUSTOM_MAP.openEmbedModal()" title="${esc(isAr ? 'مشاركة وتضمين الخريطة' : 'Share / Embed')}">🔗</button>
-            </div>
-          </div>
-
           <div class="tmap-chips" id="tmapPresetsRow">
             ${PRESETS.map((pr) => `
               <button type="button" class="tmap-chip ${state.preset === pr.id ? 'is-active' : ''}" data-preset="${esc(pr.id)}" onclick="MG_CUSTOM_MAP.setPreset('${esc(pr.id)}')">
                 ${esc(pr.icon)} ${esc(isAr ? pr.ar : pr.en)}
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="tmap-chips tmap-layers-row" id="tmapLayersRow">
-            ${LAYER_DEFS.map((ld) => `
-              <button type="button" class="tmap-layer-pill ${state.layers[ld.id] ? 'is-on' : ''}" data-layer="${esc(ld.id)}" onclick="MG_CUSTOM_MAP.toggleLayer('${esc(ld.id)}')">
-                ${esc(ld.icon)} ${esc(isAr ? ld.ar : ld.en)} <b>(${layerCounts[ld.id] || 0})</b>
               </button>
             `).join('')}
           </div>
@@ -1376,22 +1348,8 @@
 
         <div id="tmapCompanionCard" class="tmap-companion-card" style="display:none"></div>
 
-        <div class="tmap-fab-col">
-          <button type="button" id="tmapGpsBtn" class="btn btn-soft tmap-fab-btn" onclick="MG_CUSTOM_MAP.toggleGpsCompanion()" title="${esc(isAr ? 'المرافق الميداني GPS' : 'Live GPS Companion')}">
-            🧭 ${esc(isAr ? 'موقعي' : 'GPS')}
-          </button>
-          <button type="button" id="tmapDemoBtn" class="btn btn-gold tmap-fab-btn" onclick="MG_CUSTOM_MAP.toggleDemoCompanionTour()" title="${esc(isAr ? 'تجربة جولة افتراضية' : 'Demo Companion Tour')}">
-            🧪 ${esc(isAr ? 'تجربة جولة' : 'Demo Tour')}
-          </button>
-          <button type="button" class="btn btn-soft tmap-fab-btn" onclick="MG_CUSTOM_MAP.resetView()">
-            🕌 ${esc(isAr ? 'الحرم' : 'Al-Haram')}
-          </button>
-          <a href="tel:911" class="btn tmap-fab-btn" style="background:#dc2626;color:#fff;font-weight:900;text-decoration:none;border:2px solid #fff" title="${esc(isAr ? 'الاتصال المباشر بالطوارئ 911' : 'Call 911 Emergency')}">
-            🚨 911
-          </a>
-        </div>
-
         <div id="taibahMapSheet" class="tmap-sheet"></div>
+      </div>
       </div>
     `;
 
@@ -1403,6 +1361,23 @@
         setTimeout(() => selectMapItem(target, true), 350);
       }
     }
+  }
+
+  function fitMapShellHeight() {
+    const shell = document.querySelector('.tmap-shell');
+    if (!shell) return;
+    if (shell.classList.contains('is-embed')) {
+      shell.style.height = window.innerHeight + 'px';
+    } else {
+      const top = Math.max(0, shell.getBoundingClientRect().top);
+      shell.style.height = Math.max(320, Math.floor(window.innerHeight - top)) + 'px';
+    }
+    try { if (state.lfMap && typeof state.lfMap.invalidateSize === 'function') state.lfMap.invalidateSize(); } catch (_) {}
+    try { if (state.mlMap && typeof state.mlMap.resize === 'function') state.mlMap.resize(); } catch (_) {}
+  }
+  if (!window.__tmapResizeBound) {
+    window.__tmapResizeBound = true;
+    window.addEventListener('resize', fitMapShellHeight);
   }
 
   function destroyCustomMap() {

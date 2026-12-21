@@ -468,7 +468,7 @@
     app.innerHTML = `
       <div class="container" style="padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${esc(isAr ? 'العودة للرئيسية' : 'Back to Home')}</button>
+          <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${esc(t('backHomeBtn'))}</button>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <a class="btn btn-gold" href="#/place/al-masjid-an-nabawi">🕌 ${esc(isAr ? 'دليل المسجد النبوي' : 'Prophet’s Mosque Guide')}</a>
             <a class="btn btn-soft" href="https://apps.apple.com/us/app/imamz/id6742852971" target="_blank" rel="noopener">📱 ${esc(isAr ? 'تطبيق الأئمة الرسمي (Imamz) ↗' : 'Official Imamz App ↗')}</a>

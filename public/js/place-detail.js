@@ -160,7 +160,7 @@ async function renderPlaceDetail(slug) {
 
   app.innerHTML = `
     <div class="container" style="padding-top:20px">
-      <button class="btn btn-soft" style="margin-bottom:12px" onclick="history.back()">${isAr ? '← رجوع' : '← Back'}</button>
+      <button class="btn btn-soft" style="margin-bottom:12px" onclick="history.back()">${t('backBtn')}</button>
 
       <!-- 1. Photos & Basic Info -->
       <div class="card">
@@ -170,28 +170,28 @@ async function renderPlaceDetail(slug) {
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
               <span class="badge badge-green">${esc(p.category_icon || '')} ${esc(catName)}</span>
               ${subName ? `<span class="badge badge-gold">${esc(subName)}</span>` : ''}
-              ${p.branch_name ? `<span class="badge badge-soft">${isAr ? 'فرع:' : 'Branch:'} ${esc(p.branch_name)}</span>` : ''}
+              ${p.branch_name ? `<span class="badge badge-soft">${t('branchPrefix')} ${esc(p.branch_name)}</span>` : ''}
               ${p.brand_name ? `<span class="badge badge-soft">${esc(p.brand_name)}</span>` : ''}
-              ${p.needs_verification ? `<span class="badge badge-warn">${isAr ? 'معلومات أولية قيد التحقق' : 'Preliminary info'}</span>` : ''}
+              ${p.needs_verification ? `<span class="badge badge-warn">${t('preliminaryInfo')}</span>` : ''}
             </div>
             <h1 style="margin:0">${esc(placeName)}</h1>
             ${p.name_en && isAr ? `<div style="color:#6b7280;font-weight:600">${esc(p.name_en)}</div>` : ''}
           </div>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px">
             <div style="font-size:24px;font-weight:900;color:#b45309">★ ${p.avg_rating || '0.0'}</div>
-            <div style="font-size:12px;color:#6b7280">${p.review_count || 0} ${isAr ? 'تقييم' : 'reviews'}</div>
-            <button type="button" class="btn btn-soft" data-fav-detail-id="${Number(p.id)}" onclick="toggleFavoritePlace(${Number(p.id)})">${isPlaceFavorited(p.id) ? (isAr ? '♥ في المفضلة' : '♥ Favorited') : (isAr ? '♡ أضف للمفضلة' : '♡ Add Favorite')}</button>
-            <button type="button" class="btn btn-gold" data-planner-slug="${esc(p.slug)}" onclick="MG_NATIVE && MG_NATIVE.hapticTap('LIGHT'); MG_PLANNER && MG_PLANNER.addItemToPlanner(window.__placeCardCache[${Number(p.id)}])">${(window.MG_PLANNER && window.MG_PLANNER.isInPlanner(p.slug)) ? (isAr ? '✓ في مساري' : '✓ In Trip') : (isAr ? '+ أضف لمساري' : '+ Add to Trip')}</button>
-            <button type="button" class="btn btn-soft" onclick="MG_NATIVE && MG_NATIVE.sharePlace(window.__placeCardCache[${Number(p.id)}])">📤 ${isAr ? 'مشاركة' : 'Share'}</button>
+            <div style="font-size:12px;color:#6b7280">${p.review_count || 0} ${t('reviewsWord')}</div>
+            <button type="button" class="btn btn-soft" data-fav-detail-id="${Number(p.id)}" onclick="toggleFavoritePlace(${Number(p.id)})">${isPlaceFavorited(p.id) ? t('favoritedBtn') : t('addFavoriteBtn')}</button>
+            <button type="button" class="btn btn-gold" data-planner-slug="${esc(p.slug)}" onclick="MG_NATIVE && MG_NATIVE.hapticTap('LIGHT'); MG_PLANNER && MG_PLANNER.addItemToPlanner(window.__placeCardCache[${Number(p.id)}])">${(window.MG_PLANNER && window.MG_PLANNER.isInPlanner(p.slug)) ? t('inTripBtn') : t('addToTripBtn')}</button>
+            <button type="button" class="btn btn-soft" onclick="MG_NATIVE && MG_NATIVE.sharePlace(window.__placeCardCache[${Number(p.id)}])">📤 ${t('shareBtn')}</button>
           </div>
         </div>
       </div>
 
       <!-- 2. Description & Features -->
       <div class="card">
-        <h3 style="margin-top:0">${isAr ? 'نبذة عن المكان ومميزاته' : 'About & Highlights'}</h3>
+        <h3 style="margin-top:0">${t('aboutHighlightsTitle')}</h3>
         <p>${esc(descText)}</p>
-        ${editorialText ? `<div style="background:var(--gold-light);padding:10px 12px;border-radius:10px;font-size:13.5px"><b>${isAr ? 'ملاحظة فريق التحرير:' : 'Editorial Note:'}</b> <span>${esc(editorialText)}</span></div>` : ''}
+        ${editorialText ? `<div style="background:var(--gold-light);padding:10px 12px;border-radius:10px;font-size:13.5px"><b>${t('editorialNoteLabel')}</b> <span>${esc(editorialText)}</span></div>` : ''}
         <div class="chip-row" style="margin-top:12px">
           ${(p.features || []).map(f => `<span class="badge badge-green">✓ <span>${esc(loc(f.feature_ar, f.feature_en))}</span></span>`).join('')}
         </div>
@@ -210,15 +210,15 @@ async function renderPlaceDetail(slug) {
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
           <div>
-            <h3 style="margin:0 0 4px">📍 ${isAr ? 'العنوان والموقع ومسار النقل العام من موقعك' : 'Location, Route & Public Transit From You'}</h3>
+            <h3 style="margin:0 0 4px">📍 ${t('locationRouteTitle')}</h3>
             <div><span>${esc(addressText)}</span>${p.area ? ` (<span>${esc(MG_I18N.translateAreaName(p.area, currentLang))}</span>)` : ''}</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${p.latitude != null && p.longitude != null ? `<button type="button" class="btn btn-green" onclick="document.getElementById('placeMiniMap')&&document.getElementById('placeMiniMap').scrollIntoView({behavior:'smooth',block:'center'})">🗺️ ${isAr ? 'عرض الموقع والمسار داخل الخريطة' : 'Show Location & Route on Map'}</button>` : ''}
-            ${p.booking_url ? `<a class="btn btn-green" href="${esc(p.booking_url)}" target="_blank" rel="noopener">📅 ${isAr ? 'رابط الحجز ↗' : 'Book Now ↗'}</a>` : ''}
-            ${p.menu_url ? `<a class="btn btn-green" href="${esc(p.menu_url)}" target="_blank" rel="noopener">🍽️ ${isAr ? 'عرض المنيو ↗' : 'View Menu ↗'}</a>` : ''}
-            ${p.website_url ? `<a class="btn btn-soft" href="${esc(p.website_url)}" target="_blank" rel="noopener">${isAr ? 'الموقع الرسمي ↗' : 'Official Website ↗'}</a>` : ''}
-            <button type="button" class="btn btn-soft" data-place-name="${esc(placeName)}" onclick="openCategorySuggestionModal(${Number(p.id)}, this.dataset.placeName)">🏷️ ${isAr ? 'اقترح تصنيفًا مناسبًا' : 'Suggest Category'}</button>
+            ${p.latitude != null && p.longitude != null ? `<button type="button" class="btn btn-green" onclick="document.getElementById('placeMiniMap')&&document.getElementById('placeMiniMap').scrollIntoView({behavior:'smooth',block:'center'})">🗺️ ${t('showOnMapBtn')}</button>` : ''}
+            ${p.booking_url ? `<a class="btn btn-green" href="${esc(p.booking_url)}" target="_blank" rel="noopener">📅 ${t('bookNowBtn')}</a>` : ''}
+            ${p.menu_url ? `<a class="btn btn-green" href="${esc(p.menu_url)}" target="_blank" rel="noopener">🍽️ ${t('viewMenuBtn')}</a>` : ''}
+            ${p.website_url ? `<a class="btn btn-soft" href="${esc(p.website_url)}" target="_blank" rel="noopener">${t('officialWebsiteBtn')}</a>` : ''}
+            <button type="button" class="btn btn-soft" data-place-name="${esc(placeName)}" onclick="openCategorySuggestionModal(${Number(p.id)}, this.dataset.placeName)">🏷️ ${t('suggestCategoryBtn')}</button>
           </div>
         </div>
         ${p.latitude != null && p.longitude != null ? `
@@ -250,14 +250,14 @@ async function renderPlaceDetail(slug) {
 
       <!-- 4. Working Hours & Price Level -->
       <div class="card">
-        <h3 style="margin-top:0">🕒 ${isAr ? 'أوقات العمل والتفاصيل' : 'Hours & Details'}</h3>
+        <h3 style="margin-top:0">🕒 ${t('hoursDetailsTitle')}</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:14px">
-          <div><b>${isAr ? 'أوقات العمل:' : 'Working Hours:'}</b> <span>${esc(hoursText)}</span></div>
-          <div><b>${isAr ? 'مستوى الأسعار:' : 'Price Level:'}</b> ${esc(priceLabel(p.price_level))} ${p.avg_cost_sar ? `(<span>${esc(MG_I18N.localizeCostText(p.avg_cost_sar, currentLang))}</span>)` : ''}</div>
-          <div><b>${isAr ? 'الهاتف:' : 'Phone:'}</b> ${esc(p.phone || '—')}</div>
-          <div><b>${isAr ? 'آخر تحديث:' : 'Last Updated:'}</b> ${esc(String(p.updated_at || '').slice(0, 10))}</div>
-          ${p.star_rating ? `<div><b>${isAr ? 'التصنيف:' : 'Rating:'}</b> ${'⭐'.repeat(Number(p.star_rating))} (${p.star_rating} ${isAr ? 'نجوم' : 'stars'})</div>` : ''}
-          ${p.facilities_ar ? `<div><b>${isAr ? 'المرافق والخدمات:' : 'Facilities:'}</b> <span>${esc(p.facilities_ar)}</span></div>` : ''}
+          <div><b>${t('workingHoursLabel')}</b> <span>${esc(hoursText)}</span></div>
+          <div><b>${t('priceLevelLabel')}</b> ${esc(priceLabel(p.price_level))} ${p.avg_cost_sar ? `(<span>${esc(MG_I18N.localizeCostText(p.avg_cost_sar, currentLang))}</span>)` : ''}</div>
+          <div><b>${t('phoneLabel')}</b> ${esc(p.phone || '—')}</div>
+          <div><b>${t('lastUpdatedLabel')}</b> ${esc(String(p.updated_at || '').slice(0, 10))}</div>
+          ${p.star_rating ? `<div><b>${t('ratingLabel')}</b> ${'⭐'.repeat(Number(p.star_rating))} (${p.star_rating} ${isAr ? 'نجوم' : 'stars'})</div>` : ''}
+          ${p.facilities_ar ? `<div><b>${t('facilitiesLabel')}</b> <span>${esc(p.facilities_ar)}</span></div>` : ''}
           ${p.subscription_fees_ar ? `<div><b>${isAr ? 'رسوم الاشتراك / الدخول:' : 'Entry / Fees:'}</b> <span>${esc(p.subscription_fees_ar)}</span></div>` : ''}
           ${p.has_trainers ? `<div><b>${isAr ? 'المدربون:' : 'Trainers:'}</b> ${isAr ? 'يتوفر مدربون' : 'Trainers available'}</div>` : ''}
           ${p.audience_section && p.audience_section !== 'all' ? `<div><b>${isAr ? 'الأقسام:' : 'Access:'}</b> ${esc(audienceText)}</div>` : ''}
@@ -609,7 +609,7 @@ async function openSuggestVideoModal(opts = {}) {
     <div class="modal-content" style="max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:22px;border:1.5px solid #d4af37;background:#fff;border-radius:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
         <h3 style="margin:0;color:#0f3d2e;font-size:18px">🎬 ${esc(isAr ? 'اقتراح مقطع فيديو للمعلم' : 'Suggest a Video for This Landmark')}</h3>
-        <button type="button" class="btn btn-soft" onclick="document.getElementById('mgSuggestVideoModal').remove()" aria-label="${esc(isAr ? 'إغلاق' : 'Close')}">✕</button>
+        <button type="button" class="btn btn-soft" onclick="document.getElementById('mgSuggestVideoModal').remove()" aria-label="${esc(t('closeBtn'))}">✕</button>
       </div>
       <div style="display:inline-block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:8px">
         🔓 ${esc(isAr ? 'متاح لجميع الزوار دون تسجيل دخول · يُنشر بعد مراجعة الإدارة' : 'Open to all visitors without login · Published after admin review')}
@@ -655,8 +655,8 @@ async function openSuggestVideoModal(opts = {}) {
         <textarea id="svNote" rows="2" maxlength="800" placeholder="${esc(isAr ? 'ملاحظة قصيرة: لماذا ترشّح هذا المقطع لزوار المدينة؟ (اختياري)' : 'Short note: why do you recommend this video for visitors? (optional)')}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit"></textarea>
         <div id="svStatusMsg" style="font-size:13px;min-height:18px"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          <button type="button" class="btn btn-soft" onclick="document.getElementById('mgSuggestVideoModal').remove()">${esc(isAr ? 'إلغاء' : 'Cancel')}</button>
-          <button type="submit" class="btn btn-green" id="svSubmitBtn">📤 ${esc(isAr ? 'إرسال المقترح للمراجعة' : 'Submit Video for Review')}</button>
+          <button type="button" class="btn btn-soft" onclick="document.getElementById('mgSuggestVideoModal').remove()">${esc(t('cancelBtn'))}</button>
+          <button type="submit" class="btn btn-green" id="svSubmitBtn">📤 ${esc(t('submitVideoBtn'))}</button>
         </div>
       </form>
     </div>
@@ -709,11 +709,11 @@ async function openSuggestVideoModal(opts = {}) {
     ev.preventDefault();
     const parsed = parseClientYouTubeUrl(urlInp.value);
     if (parsed.error === 'tiktok' || parsed.error === 'shorts') {
-      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(isAr ? 'لا تُقبل مقاطع TikTok أو YouTube Shorts.' : 'TikTok and YouTube Shorts are not accepted.')}</div>`;
+      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(t('noShortsOrTiktok'))}</div>`;
       return;
     }
     if (!parsed.videoId) {
-      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(isAr ? 'يرجى إدخال رابط فيديو يوتيوب صحيح.' : 'Please enter a valid YouTube video URL.')}</div>`;
+      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(t('invalidYoutubeUrl'))}</div>`;
       return;
     }
     let pid = fixedPlaceId;
@@ -727,13 +727,13 @@ async function openSuggestVideoModal(opts = {}) {
       pName = (opt && opt.getAttribute('data-name')) || '';
     }
     if (!pid) {
-      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(isAr ? 'يرجى اختيار المعلم أولاً.' : 'Please select a landmark first.')}</div>`;
+      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(t('selectLandmarkFirst'))}</div>`;
       return;
     }
 
     const submitBtn = document.getElementById('svSubmitBtn');
     submitBtn.disabled = true;
-    msgEl.innerHTML = `<span style="color:#0f3d2e">${esc(isAr ? 'جاري إرسال المقترح...' : 'Submitting suggestion...')}</span>`;
+    msgEl.innerHTML = `<span style="color:#0f3d2e">${esc(t('submittingSuggestion'))}</span>`;
 
     try {
       const res = await fetch('/api/visitor-video-suggestions', {
@@ -756,15 +756,15 @@ async function openSuggestVideoModal(opts = {}) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || 'submit_failed');
       msgEl.innerHTML = `<div style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;padding:10px 12px;border-radius:9px;font-weight:700">✅ ${esc(data.queued_offline
-        ? (isAr ? 'تم حفظ اقتراحك على جهازك بدون إنترنت، وسيُرسل تلقائياً فور توفر الاتصال.' : 'Saved offline on your device and will be sent automatically once online.')
-        : (isAr ? 'شكراً لمساهمتك! تم إرسال الفيديو بنجاح وسيظهر في صفحة المعلم بعد مراجعة واعتماد الإدارة.' : 'Thank you! Your video suggestion has been submitted and will appear after admin review.'))}</div>`;
+        ? t('videoSavedOffline')
+        : t('videoSubmittedOk'))}</div>`;
       setTimeout(() => {
         const m = document.getElementById('mgSuggestVideoModal');
         if (m) m.remove();
       }, 2200);
     } catch (_) {
       submitBtn.disabled = false;
-      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(isAr ? 'تعذر إرسال المقترح حالياً، يرجى المحاولة لاحقاً.' : 'Could not submit right now. Please try again.')}</div>`;
+      msgEl.innerHTML = `<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:8px 10px;border-radius:8px">⚠️ ${esc(t('videoSubmitFailed'))}</div>`;
     }
   });
 }
@@ -786,7 +786,7 @@ function openFeaturedVideoModal(videoId, title, placeSlug, placeName) {
     <div class="card" style="width:100%;max-width:760px;padding:16px;margin:0;background:#fff;border:1.5px solid #d4af37">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
         <strong style="color:#0f3d2e;font-size:15.5px">🎬 ${esc(title || '')}</strong>
-        <button type="button" class="btn btn-soft" data-close-vid="1" aria-label="${esc(isAr ? 'إغلاق' : 'Close')}">✕</button>
+        <button type="button" class="btn btn-soft" data-close-vid="1" aria-label="${esc(t('closeBtn'))}">✕</button>
       </div>
       <div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#091f17;margin-bottom:12px">
         <iframe src="${esc(embedUrl)}" title="${esc(title || '')}" style="position:absolute;inset:0;width:100%;height:100%;border:0"
@@ -856,11 +856,11 @@ async function mountHomeFeaturedVideos(containerId) {
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
           <div>
             <div style="display:inline-flex;align-items:center;gap:6px;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;margin-bottom:4px">
-              ⭐ ${esc(isAr ? 'جولات ميدانية مختارة في المدينة المنورة' : 'Curated Madinah Field Tours')}
+              ⭐ ${esc(t('curatedFieldTours'))}
             </div>
-            <h2 class="section-title" style="margin:0;font-size:19px">🎬 ${esc(isAr ? 'فيديوهات مختارة — عدسة محمد الريس' : 'Featured Videos — Muhammad Al-Rayyis')}</h2>
+            <h2 class="section-title" style="margin:0;font-size:19px">🎬 ${esc(t('featuredVideosTitle'))}</h2>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge badge-gold">${items.length} ${esc(isAr ? 'فيديو مختار' : 'featured videos')}</span><button type="button" class="btn btn-gold" style="padding:5px 11px;font-size:12.5px" onclick="openSuggestVideoModal()">➕ ${esc(isAr ? 'اقترح فيديو لمعلم' : 'Suggest a Video')}</button></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge badge-gold">${items.length} ${esc(t('featuredVideosCountWord'))}</span><button type="button" class="btn btn-gold" style="padding:5px 11px;font-size:12.5px" onclick="openSuggestVideoModal()">➕ ${esc(t('suggestVideoBtn'))}</button></div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
           ${items.map((item, i) => `
@@ -878,8 +878,8 @@ async function mountHomeFeaturedVideos(containerId) {
                 </div>
               </div>
               <div style="padding:8px 12px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px">
-                <button type="button" class="btn btn-gold" style="padding:5px 10px;font-size:12px" data-fv-play="${i}">▶ ${esc(isAr ? 'مشاهدة الآن' : 'Watch Now')}</button>
-                ${item.slug ? `<button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px" data-fv-place="${esc(item.slug)}">📍 ${esc(isAr ? 'المعلم' : 'Place')}</button>` : ''}
+                <button type="button" class="btn btn-gold" style="padding:5px 10px;font-size:12px" data-fv-play="${i}">▶ ${esc(t('watchNowBtn'))}</button>
+                ${item.slug ? `<button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px" data-fv-place="${esc(item.slug)}">📍 ${esc(t('placeWord'))}</button>` : ''}
               </div>
             </article>
           `).join('')}
@@ -924,7 +924,7 @@ async function submitAdHocVideoTranslation(ev) {
   const outEl = document.getElementById('adhocYtResult');
   if (!urlInput || !outEl) return;
   const isAr = currentLang === 'ar';
-  outEl.innerHTML = `<span class="badge badge-soft">${esc(isAr ? 'جاري جلب وترجمة المقطع...' : 'Fetching & translating clip...')}</span>`;
+  outEl.innerHTML = `<span class="badge badge-soft">${esc(t('fetchingTranslatingClip'))}</span>`;
   try {
     const r = await fetch('/api/videos/translate', {
       method: 'POST',
@@ -948,7 +948,7 @@ async function submitAdHocVideoTranslation(ev) {
       is_translated: true,
     }, [], '', 'adhocYtResult', 0);
   } catch (_) {
-    outEl.innerHTML = `<span style="color:#b91c1c;font-size:13px">${esc(isAr ? 'تعذر قراءة أو ترجمة رابط يوتيوب.' : 'Could not translate this YouTube URL.')}</span>`;
+    outEl.innerHTML = `<span style="color:#b91c1c;font-size:13px">${esc(t('couldNotTranslateYoutube'))}</span>`;
   }
 }
 
@@ -972,9 +972,9 @@ async function submitReview(ev, placeId) {
     lang: normReviewLang(currentLang || 'ar') || 'ar',
     website: document.getElementById('revTrap').value,
   };
-  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = isAr ? 'جاري الإرسال...' : 'Submitting...'; }
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = t('submittingBtn'); }
   msgEl.style.color = '#374151';
-  msgEl.textContent = isAr ? 'جاري حفظ تعليقك...' : 'Saving your review...';
+  msgEl.textContent = t('savingReview');
   try {
     const r = await fetch(`/api/places/${placeId}/reviews`, {
       method: 'POST',
@@ -988,7 +988,7 @@ async function submitReview(ev, placeId) {
       msgEl.style.border = '1px solid #86efac';
       msgEl.style.padding = '8px 12px';
       msgEl.style.borderRadius = '8px';
-      msgEl.textContent = isAr ? ('✅ ' + (j.message || 'تم استلام تقييمك بنجاح وهو بانتظار المراجعة.')) : '✅ Your review has been submitted and is pending moderation.';
+      msgEl.textContent = t('reviewSubmittedOk');
       ev.target.reset();
     } else {
       msgEl.style.color = '#b91c1c';
@@ -1014,7 +1014,7 @@ async function submitReview(ev, placeId) {
 
 async function reportReview(reviewId) {
   const isAr = currentLang === 'ar';
-  const reason = prompt(isAr ? 'سبب الإبلاغ عن هذا التعليق:' : 'Reason for reporting this review:', isAr ? 'محتوى غير مناسب' : 'Inappropriate content');
+  const reason = prompt(t('reportReasonPrompt'), t('reportDefaultReason'));
   if (!reason) return;
   const r = await fetch(`/api/reviews/${reviewId}/report`, {
     method: 'POST',
@@ -1022,7 +1022,7 @@ async function reportReview(reviewId) {
     body: JSON.stringify({ reason }),
   });
   const j = await r.json();
-  alert(isAr ? (j.message || 'تم إرسال البلاغ') : 'Report submitted');
+  alert(t('reportSubmittedAlert'));
 }
 
 function openZoomGallery(startIndex = 0) {
@@ -1039,13 +1039,13 @@ function openZoomGallery(startIndex = 0) {
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px">
           <span style="font-size:13px;font-weight:700">${cur + 1} / ${imgs.length}</span>
           <span style="font-size:12px;color:#6b7280">${esc(im.caption_ar || '')} ${im.source_name ? `· ${esc(im.source_name)}` : ''}</span>
-          <button class="btn btn-soft" onclick="this.closest('.modal-backdrop').remove()">${isAr ? 'إغلاق ✕' : 'Close ✕'}</button>
+          <button class="btn btn-soft" onclick="this.closest('.modal-backdrop').remove()">${t('closeXBtn')}</button>
         </div>
         <img src="${esc(im.image_url)}" style="max-width:86vw;max-height:74vh;border-radius:10px;display:block;margin:0 auto" />
         ${imgs.length > 1 ? `
           <div style="display:flex;justify-content:center;gap:12px;margin-top:10px">
-            <button class="btn btn-soft" id="galPrev">${isAr ? '← السابق' : '← Prev'}</button>
-            <button class="btn btn-soft" id="galNext">${isAr ? 'التالي →' : 'Next →'}</button>
+            <button class="btn btn-soft" id="galPrev">${t('prevArrowBtn')}</button>
+            <button class="btn btn-soft" id="galNext">${t('nextArrowBtn')}</button>
           </div>
         ` : ''}
       </div>
@@ -1103,7 +1103,7 @@ async function openAboutModal(focusSection = '') {
   div.className = 'modal-backdrop';
   div.setAttribute('role', 'dialog');
   div.setAttribute('aria-modal', 'true');
-  div.innerHTML = `<div class="modal-content" dir="${isAr ? 'rtl' : 'ltr'}" style="max-width:680px;width:92vw;max-height:86vh;overflow-y:auto;padding:24px;background:#fff;border-radius:20px">${isAr ? 'جاري التحميل...' : 'Loading...'}</div>`;
+  div.innerHTML = `<div class="modal-content" dir="${isAr ? 'rtl' : 'ltr'}" style="max-width:680px;width:92vw;max-height:86vh;overflow-y:auto;padding:24px;background:#fff;border-radius:20px">${t('loading')}</div>`;
   document.body.appendChild(div);
 
   const closeAbout = () => {
@@ -1250,22 +1250,22 @@ async function openAboutModal(focusSection = '') {
           <h2 style="margin:2px 0 0;font-size:19px;font-weight:900;color:#fff">${esc(title)}</h2>
         </div>
       </div>
-      <button type="button" id="closeAboutModalBtn" aria-label="${isAr ? 'إغلاق' : 'Close'}" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;flex-shrink:0">✕</button>
+      <button type="button" id="closeAboutModalBtn" aria-label="${t('closeBtn')}" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;flex-shrink:0">✕</button>
     </div>
     <div style="padding:18px 20px;max-height:calc(86vh - 96px);overflow-y:auto">
       <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #d97706;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div>
-          <div style="font-size:12px;font-weight:800;color:#92400e">✨ ${isAr ? 'تصميم وتطوير' : 'Designed & Developed by'}</div>
-          <div style="font-size:15.5px;font-weight:900;color:#09271d;margin-top:2px">${isAr ? 'هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة' : 'Hajar Mansour — Department of Computer Engineering, Taibah University'}</div>
+          <div style="font-size:12px;font-weight:800;color:#92400e">✨ ${t('designedDevelopedBy')}</div>
+          <div style="font-size:15.5px;font-weight:900;color:#09271d;margin-top:2px">${t('designerShort')}</div>
         </div>
       </div>
       ${identityHtml}
       ${contentHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #efe7d6">
         ${isAdmin
-          ? `<button type="button" class="btn btn-gold" id="editAboutInlineBtn">${isAr ? '✏️ تعديل النبذة الآن' : '✏️ Edit About Now'}</button>`
-          : `<a class="btn btn-soft" href="/admin.html#about">${isAr ? '🔐 تعديل النبذة (للإدارة)' : '🔐 Edit About (Admin)'}</a>`}
-        <button type="button" class="btn btn-green" id="closeAboutFooterBtn">${isAr ? 'إغلاق' : 'Close'}</button>
+          ? `<button type="button" class="btn btn-gold" id="editAboutInlineBtn">${t('editAboutNowBtn')}</button>`
+          : `<a class="btn btn-soft" href="/admin.html#about">${t('editAboutAdminBtn')}</a>`}
+        <button type="button" class="btn btn-green" id="closeAboutFooterBtn">${t('closeBtn')}</button>
       </div>
     </div>
   `;
@@ -1315,8 +1315,8 @@ async function openAboutModal(focusSection = '') {
           </label>
           <div id="inAbErr" style="color:#b91c1c;font-size:13px"></div>
           <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px">
-            <button type="button" class="btn btn-soft" id="cancelInlineAbBtn">${isAr ? 'إلغاء' : 'Cancel'}</button>
-            <button type="submit" class="btn btn-green">💾 ${isAr ? 'حفظ التغييرات' : 'Save Changes'}</button>
+            <button type="button" class="btn btn-soft" id="cancelInlineAbBtn">${t('cancelBtn')}</button>
+            <button type="submit" class="btn btn-green">💾 ${t('saveChangesBtn')}</button>
           </div>
         </form>
       `;
@@ -1340,7 +1340,7 @@ async function openAboutModal(focusSection = '') {
           }),
         });
         if (!saveR.ok) {
-          document.getElementById('inAbErr').textContent = isAr ? 'تعذر الحفظ — تأكد من صلاحية المدير.' : 'Save failed — admin permission required.';
+          document.getElementById('inAbErr').textContent = t('saveFailedAdmin');
           return;
         }
         openAboutModal();

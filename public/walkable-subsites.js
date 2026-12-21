@@ -985,7 +985,7 @@
 
     const profile = dKm <= 1.4 ? 'foot' : 'driving';
     let pts = [[origin.lat, origin.lng], [lat, lng]];
-    let distText = `${dKm.toFixed(1)} ${isAr ? 'كم' : 'km'}`;
+    let distText = `${dKm.toFixed(1)} ${t('kmUnit')}`;
     let durMin = Math.max(2, Math.round(profile === 'foot' ? dKm * 13 : dKm * 2.5));
     try {
       const coords = `${origin.lng.toFixed(6)},${origin.lat.toFixed(6)};${lng.toFixed(6)},${lat.toFixed(6)}`;
@@ -994,7 +994,7 @@
       if (r.ok && d && d.ok && Array.isArray(d.points) && d.points.length >= 2) {
         pts = d.points;
         distText = d.distance_m >= 1000
-          ? `${(d.distance_m / 1000).toFixed(1)} ${isAr ? 'كم' : 'km'}`
+          ? `${(d.distance_m / 1000).toFixed(1)} ${t('kmUnit')}`
           : `${Math.round(d.distance_m)} ${isAr ? 'م' : 'm'}`;
         durMin = Math.max(1, Math.round((d.duration_s || 120) / 60));
       }

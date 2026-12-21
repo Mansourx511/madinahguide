@@ -234,39 +234,38 @@ async function renderHome(isBackgroundRefresh = false) {
 
   app.innerHTML = `
     <div class="container" style="padding-top:16px;padding-bottom:0">
-      <section class="card" style="margin:26px 0 10px;background:linear-gradient(135deg,#09271d 0%,#0f3d2e 65%,#164e3b 100%);color:#fff;border:1.5px solid #c9a227;padding:22px 24px">
+      <section class="card" style="margin:26px 0 14px;background:linear-gradient(135deg,#09271d 0%,#0f3d2e 65%,#164e3b 100%);color:#fff;border:1.5px solid #c9a227;padding:22px 24px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px">
-          <div role="button" tabindex="0" onclick="openAboutModal('identity')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAboutModal('identity');}" title="${currentLang === 'ar' ? 'اضغط لعرض تعريف الهوية ونبذة عن التطبيق' : 'Click to view Brand Identity & About FIJAJ'}" style="width:108px;height:108px;border-radius:20px;background:transparent !important;border:none !important;padding:0;flex-shrink:0;box-shadow:none !important;cursor:pointer;display:flex;justify-content:center;align-items:center;margin:0 auto">
+          <div role="button" tabindex="0" onclick="openAboutModal('identity')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAboutModal('identity');}" title="${esc(t('identityCardTitle'))}" style="width:108px;height:108px;border-radius:20px;background:transparent !important;border:none !important;padding:0;flex-shrink:0;box-shadow:none !important;cursor:pointer;display:flex;justify-content:center;align-items:center;margin:0 auto">
             <img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:14px" loading="lazy" />
           </div>
           <div style="flex:1;min-width:250px">
             <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.2);border:1px solid rgba(245,223,152,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:8px">
-              ✨ ${currentLang === 'ar' ? 'فِجَاج | إلى طيبة، من كلِّ فجٍّ عميق' : 'FIJAJ | To Taibah, from every distant pass'}
+              ✨ ${t('brandTaglineFull')}
             </div>
             <h3 style="margin:0 0 6px;color:#fff;font-size:19px">
-              ${currentLang === 'ar' ? 'هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة' : 'Hajar Mansour — Department of Computer Engineering, Taibah University'}
+              ${t('designerShort')}
             </h3>
             <p style="margin:0;color:#d1fae5;font-size:14px;line-height:1.8;max-width:740px">
-              ${currentLang === 'ar'
-                ? 'إهداءٌ خاصٌّ إلى ضيوف الرحمن وزوّار المسجد النبوي الشريف وأهل المدينة المنورة بـ 14 لغة، بتصميم وتطوير هاجر منصور من قسم هندسة الحاسب الآلي بجامعة طيبة.'
-                : 'A special dedication to the Guests of Allah and visitors of Al-Masjid an-Nabawi in 14 languages, designed and developed by Hajar Mansour from the Department of Computer Engineering at Taibah University.'}
+              ${t('dedicationText')}
             </p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-gold" onclick="openAboutModal()">ℹ️ ${currentLang === 'ar' ? 'نبذة عن التطبيق' : 'About FIJAJ'}</button>
+            <button type="button" class="btn btn-gold" onclick="openAboutModal()">${t('aboutNav')}</button>
           </div>
         </div>
       </section>
     </div>
 
-    <section class="hero">
-      <div class="container">
-                        <div class="hero-inner">
-          <h1 style="color:#d4af37;text-shadow:0 2px 10px rgba(0,0,0,0.75);margin-bottom:10px;font-size:clamp(28px, 6vw, 48px);font-weight:900;">اكتشف المدينة المنورة</h1>
-          <p style="color:#f8f5ec;text-shadow:0 2px 8px rgba(0,0,0,0.7);font-size:clamp(16px, 3vw, 20px);max-width:600px;line-height:1.5;">دليلك للمساجد التاريخية ومعالم السيرة والمنطقة المركزية وأسواق التمور والمطاعم والفنادق</p>
+    <div class="container" style="padding-top:0;padding-bottom:0">
+      <section class="hero">
+        <div class="hero-inner">
+          <h1 data-i18n="heroHeadline" style="color:#d4af37;text-shadow:0 2px 10px rgba(0,0,0,0.75);margin-bottom:10px;font-size:clamp(26px, 5vw, 46px);font-weight:900;">${esc(t('heroHeadline'))}</h1>
+          <p data-i18n="heroSubtitle" style="color:#f8f5ec;text-shadow:0 2px 8px rgba(0,0,0,0.7);font-size:clamp(15px, 2.6vw, 19px);max-width:520px;line-height:1.5;margin-bottom:10px;">${esc(t('heroSubtitle'))}</p>
+          <a class="hero-site-link" href="https://subul-sa.web.app/" target="_blank" rel="noopener" data-i18n="heroLinkLabel">${esc(t('heroLinkLabel'))}</a>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <div class="container">
 
@@ -296,18 +295,16 @@ async function renderHome(isBackgroundRefresh = false) {
         <div class="card" style="background:linear-gradient(135deg,#0f3d2e 0%,#16543f 100%);color:#fff;border:1px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
           <div style="max-width:640px">
             <div style="display:inline-block;background:rgba(212,175,55,0.22);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:8px">
-              ${currentLang === 'ar' ? 'قسم مستقل لمشاركات المجتمع' : 'Independent Community Section'}
+              ${t('communityBadge')}
             </div>
-            <h2 style="margin:0 0 6px;color:#fff;font-size:22px">➕ ${currentLang === 'ar' ? 'مواقع أضافها الزوار' : 'Visitor-Submitted Places'}</h2>
+            <h2 style="margin:0 0 6px;color:#fff;font-size:22px">${t('visitorPlacesNav')}</h2>
             <p style="margin:0;color:#e5e7eb;font-size:14px;line-height:1.7">
-              ${currentLang === 'ar'
-                ? 'تبقى مواقع الزوار المعتمدة في صفحة وقسم مستقل ولا تُدمج مع التصنيفات الرئيسية. كل إرسال جديد يُحفظ «قيد المراجعة» حتى يعتمده المدير admin-1.'
-                : 'Approved visitor places live in their own independent section and are not merged into main categories. New submissions stay pending until approved by admin-1.'}
+              ${t('visitorPlacesDesc')}
             </p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button type="button" class="btn btn-gold" onclick="navigateTo('#/visitor-places')">👀 ${currentLang === 'ar' ? 'مشاهدة المواقع التي أضافها الزوار' : 'View Visitor-Submitted Places'}</button>
-            <button type="button" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.5)" onclick="openVisitorSubmitModal()">✨ ${currentLang === 'ar' ? 'إضافة موقع مباشرة' : 'Submit Directly'}</button>
+            <button type="button" class="btn btn-gold" onclick="navigateTo('#/visitor-places')">👀 ${t('viewVisitorPlacesBtn')}</button>
+            <button type="button" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.5)" onclick="openVisitorSubmitModal()">✨ ${t('submitDirectlyBtn')}</button>
           </div>
         </div>
       </section>
@@ -322,10 +319,7 @@ async function renderHome(isBackgroundRefresh = false) {
 
         <div id="mapCenterCard" class="map-center-card">
           <div class="map-float-actions">
-            <button type="button" class="btn btn-green" onclick="navigateTo('#/map')">🗺️ ${currentLang === 'ar' ? 'خريطة فِجَاج الكاملة' : 'Full Custom Map'}</button>
-            <button type="button" class="btn btn-gold" onclick="centerHomeMapOnVisitor(true)">📍 ${currentLang === 'ar' ? 'موقعي' : 'My Location'}</button>
-            <a href="tel:911" class="btn" style="background:#dc2626;color:#fff;font-weight:900;text-decoration:none">🚨 ${currentLang === 'ar' ? 'طوارئ 911' : 'Emergency 911'}</a>
-            <button type="button" id="expandMapBtn" class="btn btn-soft" onclick="toggleMapExpand()">${t('expandMap')}</button>
+            <button type="button" class="btn btn-green" onclick="navigateTo('#/map')">🗺️ ${t('fullCustomMapBtn')}</button>
           </div>
           <div id="map"></div>
         </div>

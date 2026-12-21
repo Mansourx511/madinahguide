@@ -7,7 +7,15 @@ const I18N = MG_I18N.I18N;
 
 let langPreference = 'auto';
 try {
-  langPreference = localStorage.getItem(LANG_PREF_KEY) || 'auto';
+  const urlLangRaw = new URLSearchParams(window.location.search).get('lang');
+  const urlLang = urlLangRaw ? MG_I18N.normalizeLangTag(urlLangRaw) : '';
+  const isSupported = urlLang && MG_I18N.SUPPORTED_LANGS.some(l => l.code === urlLang);
+  if (isSupported) {
+    langPreference = urlLang;
+    localStorage.setItem(LANG_PREF_KEY, langPreference);
+  } else {
+    langPreference = localStorage.getItem(LANG_PREF_KEY) || 'auto';
+  }
 } catch (_) {}
 
 let currentLang = langPreference === 'auto'
@@ -171,16 +179,14 @@ function openPrivacyModal() {
   modal.innerHTML = `
     <div style="background:#fff;border-radius:18px;max-width:520px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid #e6dfd1;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="margin:0;color:#0f3d2e">${currentLang === 'ar' ? 'سياسة الخصوصية والتواصل' : 'Privacy & Contact'}</h3>
+        <h3 style="margin:0;color:#0f3d2e">${t('privacyContactTitle')}</h3>
         <button class="btn btn-soft" onclick="document.getElementById('privacyModal').remove()">✕</button>
       </div>
       <p style="color:#4b5563;font-size:14px;line-height:1.8;margin:0 0 14px">
-        ${currentLang === 'ar'
-          ? 'دليل المدينة المنورة هو دليل سياحي وخدمي تعريفي للأماكن والمعالم في المدينة المنورة. تخضع تعليقات الزوار للمراجعة قبل النشر، وتُفتح روابط الخرائط مباشرة عبر Google Maps.'
-          : 'Madinah Guide is a curated tourism and visitor directory for Al-Madinah Al-Munawwarah. Visitor reviews are moderated prior to publication, and external map links open directly on Google Maps.'}
+        ${t('privacyModalDesc')}
       </p>
       <div style="text-align:end">
-        <button class="btn btn-green" onclick="document.getElementById('privacyModal').remove()">${currentLang === 'ar' ? 'إغلاق' : 'Close'}</button>
+        <button class="btn btn-green" onclick="document.getElementById('privacyModal').remove()">${t('closeBtn')}</button>
       </div>
     </div>`;
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
@@ -207,18 +213,18 @@ function safeUrl(u) {
 window.safeUrl = safeUrl;
 
 const CATEGORY_THUMBS = {
-  'seerah-mosques': '/images/cat-seerah-mosques.webp',
-  'central-area': '/images/cat-central-area.webp',
+  'seerah-mosques': '/images/cat-seerah-mosques.jpg',
+  'central-area': '/images/cat-central-area.jpg',
   restaurants: '/images/cat-restaurants.webp',
   cafes: '/images/cat-cafes.webp',
-  hotels: '/images/cat-hotels.webp',
-  'dates-gifts': '/images/cat-dates-gifts.webp',
-  markets: '/images/cat-markets.webp',
-  'tourist-attractions': '/images/cat-attractions.webp',
-  'parks-gardens': '/images/cat-zoo.webp',
-  entertainment: '/images/cat-entertainment.webp',
-  'services-other': '/images/cat-supermarket.webp',
-  'health-medical': '/images/cat-health.webp',
+  hotels: '/images/cat-hotels.jpg',
+  'dates-gifts': '/images/cat-dates-gifts.jpg',
+  markets: '/images/cat-markets.jpg',
+  'tourist-attractions': '/images/cat-attractions.jpg',
+  'parks-gardens': '/images/cat-zoo.jpg',
+  entertainment: '/images/cat-entertainment.jpg',
+  'services-other': '/images/cat-transport.jpg',
+  'health-medical': '/images/cat-health.jpg',
 };
 
 let homePayloadCache = null;
@@ -457,7 +463,7 @@ function renderPlaceCard(p) {
   return `<div class="place-card ${photoUrl ? '' : 'place-card-compact'}" onclick="navigateTo('#/place/${esc(p.slug)}')">
     <div class="place-thumb">
       <span class="place-cat-float" style="--cat-pill-bg:${esc(catTheme)}">${catSvg}<span>${esc(catName)}</span></span>
-      <button type="button" class="place-fav-float ${fav ? 'is-fav' : ''}" data-fav-id="${Number(p.id)}" onclick="event.stopPropagation();toggleFavoritePlace(${Number(p.id)})" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${fav ? (currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites') : (currentLang === 'ar' ? 'إضافة إلى المفضلة' : 'Add to favorites')}">${fav ? '♥' : '♡'}</button>
+      <button type="button" class="place-fav-float ${fav ? 'is-fav' : ''}" data-fav-id="${Number(p.id)}" onclick="event.stopPropagation();toggleFavoritePlace(${Number(p.id)})" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${fav ? t('removeFavAria') : t('addFavAria')}">${fav ? '♥' : '♡'}</button>
       ${img}
       <svg class="place-thumb-wave" viewBox="0 0 400 32" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,8 Q200,34 400,6 L400,32 L0,32 Z" fill="#d8b454"/>
@@ -473,15 +479,15 @@ function renderPlaceCard(p) {
         ${ratingPill}
       </div>
       <div class="place-meta-row" onclick="event.stopPropagation()">
-        <div class="place-loc">📍 ${esc(MG_I18N.translateAreaName(p.area, currentLang) || (currentLang === 'ar' ? (p.address_ar || 'المدينة المنورة') : (p.address_en || p.address_ar || 'Al-Madinah')))}${p.distance_km != null ? ` · ${p.distance_km} ${currentLang === 'ar' ? 'كم' : 'km'}` : ''}${p.branch_name ? ` · ${esc(p.branch_name)}` : ''}</div>
-        ${Number(p.video_count || 0) > 0 ? `<span class="badge badge-gold mg-online-video-only" title="${currentLang === 'ar' ? 'تجارب فيديو متوفرة' : 'YouTube experiences'}">🎬 ${Number(p.video_count)}</span>` : ''}
-        ${p.menu_url ? `<a class="menu-chip-link" href="${esc(p.menu_url)}" target="_blank" rel="noopener">🍽️ ${currentLang === 'ar' ? 'المنيو ↗' : 'Menu ↗'}</a>` : ''}
+        <div class="place-loc">📍 ${esc(MG_I18N.translateAreaName(p.area, currentLang) || (currentLang === 'ar' ? (p.address_ar || 'المدينة المنورة') : (p.address_en || p.address_ar || 'Al-Madinah')))}${p.distance_km != null ? ` · ${p.distance_km} ${t('kmUnit')}` : ''}${p.branch_name ? ` · ${esc(p.branch_name)}` : ''}</div>
+        ${Number(p.video_count || 0) > 0 ? `<span class="badge badge-gold mg-online-video-only" title="${t('videoExpTitle')}">🎬 ${Number(p.video_count)}</span>` : ''}
+        ${p.menu_url ? `<a class="menu-chip-link" href="${esc(p.menu_url)}" target="_blank" rel="noopener">🍽️ ${t('menuChip')}</a>` : ''}
       </div>
       <div class="place-desc">${esc(currentLang === 'ar' ? p.description_ar : (p.description_en || p.description_ar))}</div>
       <div class="place-actions" onclick="event.stopPropagation()">
         <a class="btn btn-pill-green" href="#/place/${esc(p.slug)}">${esc(t('moreBtn'))}</a>
-        <button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px;border-radius:999px" data-planner-slug="${esc(p.slug)}" onclick="MG_PLANNER && MG_PLANNER.addItemToPlanner(window.__placeCardCache[${Number(p.id)}])">${(window.MG_PLANNER && window.MG_PLANNER.isInPlanner(p.slug)) ? (currentLang === 'ar' ? '✓ في مساري' : '✓ In Trip') : (currentLang === 'ar' ? '+ لمساري' : '+ Trip')}</button>
-        ${(p.latitude != null && p.longitude != null) ? `<button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px;border-radius:999px" data-map-title="${esc(p.name_ar || p.name_en || '')}" data-map-subtitle="${esc(p.area || p.address_ar || '')}" data-map-lat="${Number(p.latitude)}" data-map-lng="${Number(p.longitude)}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)">🗺️ ${currentLang === 'ar' ? 'الخريطة' : 'Map'}</button>` : ''}
+        <button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px;border-radius:999px" data-planner-slug="${esc(p.slug)}" onclick="MG_PLANNER && MG_PLANNER.addItemToPlanner(window.__placeCardCache[${Number(p.id)}])">${(window.MG_PLANNER && window.MG_PLANNER.isInPlanner(p.slug)) ? t('inTripBtn') : t('addTripShort')}</button>
+        ${(p.latitude != null && p.longitude != null) ? `<button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px;border-radius:999px" data-map-title="${esc(p.name_ar || p.name_en || '')}" data-map-subtitle="${esc(p.area || p.address_ar || '')}" data-map-lat="${Number(p.latitude)}" data-map-lng="${Number(p.longitude)}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)">🗺️ ${t('mapChip')}</button>` : ''}
       </div>
     </div>
   </div>`;

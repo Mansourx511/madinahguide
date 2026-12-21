@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الدعم الفني — فِجَاج (FIJAJ Support)</title>
+  <title>FIJAJ — Support</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Tajawal', 'Segoe UI', sans-serif; margin: 0; background: #faf8f3; color: #1f2937; line-height: 1.8; }
     .hdr { background: linear-gradient(135deg, #09271d, #0f3d2e); color: #fff; padding: 28px 18px; text-align: center; }
@@ -14,30 +14,53 @@
     h2 { color: #0f3d2e; margin-top: 0; font-size: 18px; }
     a { color: #0f3d2e; font-weight: 700; }
     .btn { display: inline-block; background: #0f3d2e; color: #fff !important; padding: 10px 18px; border-radius: 10px; text-decoration: none; margin-top: 8px; }
-    .en { direction: ltr; text-align: left; }
   </style>
+  <script src="/i18n.js"></script>
 </head>
 <body>
   <header class="hdr">
-    <h1>الدعم الفني والتواصل — فِجَاج</h1>
-    <p>Support & Contact — FIJAJ (Al-Madinah Al-Munawwarah)</p>
+    <h1 id="supTitle">الدعم الفني والتواصل — فِجَاج</h1>
+    <p id="supSub">FIJAJ (Al-Madinah Al-Munawwarah)</p>
   </header>
   <main class="wrap">
     <section class="card">
-      <h2>كيف يمكننا مساعدتك؟</h2>
-      <p>يسعدنا استقبال استفساراتكم وملاحظاتكم واقتراحاتكم لإضافة أماكن جديدة أو تحديث بيانات المعالم والمطاعم والفنادق والمرافق الصحية في المدينة المنورة.</p>
-      <p><strong>إشراف وتطوير المنصة:</strong> هاجر منصور — قسم هندسة الحاسب الآلي بجامعة طيبة — يمكنك إرسال المقترحات والملاحظات مباشرة عبر نماذج المشاركة داخل منصة فِجَاج.</p>
-      <p><strong>سياسة الخصوصية:</strong> <a href="/privacy.html">عرض سياسة الخصوصية</a></p>
-      <a class="btn" href="/">العودة إلى منصة فِجَاج</a>
-    </section>
-
-    <section class="card en">
-      <h2>Support & Help</h2>
-      <p>Need assistance with <strong>FIJAJ (فِجَاج)</strong>, or want to suggest a landmark, route update, or correction in Al-Madinah Al-Munawwarah?</p>
-      <p><strong>Designed &amp; Developed by:</strong> Hajar Mansour — Department of Computer Engineering, Taibah University — You can submit suggestions and feedback directly through the in-app forms on FIJAJ.</p>
-      <p><strong>Privacy Policy:</strong> <a href="/privacy.html">View Privacy Policy</a></p>
-      <a class="btn" href="/">Back to FIJAJ</a>
+      <h2 id="supHeading">كيف يمكننا مساعدتك؟</h2>
+      <p id="supBody">يسعدنا استقبال استفساراتكم وملاحظاتكم واقتراحاتكم لإضافة أماكن جديدة أو تحديث بيانات المعالم والمطاعم والفنادق والمرافق الصحية في المدينة المنورة.</p>
+      <p id="supDesigner"></p>
+      <p><a href="/privacy.html" id="supPrivacyLink">سياسة الخصوصية</a></p>
+      <a class="btn" href="/" id="supBackBtn">العودة إلى منصة فِجَاج</a>
     </section>
   </main>
+  <script>
+    (function () {
+      const m = window.MG_I18N;
+      if (!m) return;
+      const supported = new Set(m.SUPPORTED_LANGS.map(function (x) { return x.code; }));
+      const urlRaw = new URLSearchParams(window.location.search).get('lang');
+      const urlLang = urlRaw ? m.normalizeLangTag(urlRaw) : '';
+      let pref = 'auto';
+      try {
+        if (urlLang && supported.has(urlLang)) {
+          pref = urlLang;
+          localStorage.setItem('mg_lang_pref_v1', pref);
+        } else {
+          pref = localStorage.getItem('mg_lang_pref_v1') || 'auto';
+        }
+      } catch (_) {}
+      const lang = pref === 'auto' ? m.detectDeviceLang() : m.normalizeLangTag(pref);
+      const finalLang = supported.has(lang) ? lang : 'ar';
+      document.documentElement.lang = finalLang;
+      document.documentElement.dir = m.isRtlLang(finalLang) ? 'rtl' : 'ltr';
+      const dict = m.I18N[finalLang] || m.I18N.en || m.I18N.ar || {};
+      const t = function (k) { return dict[k] || (m.I18N.en && m.I18N.en[k]) || (m.I18N.ar && m.I18N.ar[k]) || k; };
+      document.title = t('supportPageTitle');
+      document.getElementById('supTitle').textContent = t('supportPageTitle');
+      document.getElementById('supHeading').textContent = t('supportHeading');
+      document.getElementById('supBody').textContent = t('supportBody');
+      document.getElementById('supDesigner').textContent = t('designerTitle');
+      document.getElementById('supPrivacyLink').textContent = t('footerPrivacy');
+      document.getElementById('supBackBtn').textContent = t('backToFijajBtn');
+    })();
+  </script>
 </body>
 </html>

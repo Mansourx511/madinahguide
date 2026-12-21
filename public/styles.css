@@ -133,23 +133,26 @@ a { color: inherit; text-decoration: none; }
   min-height: 280px;
   background-color: #0f3d2e;
   background-image:
-    linear-gradient(180deg, rgba(6, 26, 18, 0.2) 0%, rgba(6, 26, 18, 0.35) 100%),
-    url('/images/hero-madinah.webp?v=2');
+    linear-gradient(90deg, rgba(6, 26, 18, 0.12) 0%, rgba(6, 26, 18, 0.55) 65%, rgba(6, 26, 18, 0.72) 100%),
+    url('/images/hero-bg.jpeg?v=2');
   background-size: cover;
-  background-position: center center !important;
+  background-position: left center !important;
   background-repeat: no-repeat;
   color: #fff;
   padding: 60px 0;
+  border-radius: 18px;
+  border: 1.5px solid #c9a227;
+  overflow: hidden;
 }
 html[dir="ltr"] .hero {
   position: relative !important;
   min-height: 280px;
   background-color: #0f3d2e;
   background-image:
-    linear-gradient(180deg, rgba(6, 26, 18, 0.2) 0%, rgba(6, 26, 18, 0.35) 100%),
-    url('/images/hero-madinah.webp?v=2');
+    linear-gradient(90deg, rgba(6, 26, 18, 0.12) 0%, rgba(6, 26, 18, 0.55) 65%, rgba(6, 26, 18, 0.72) 100%),
+    url('/images/hero-bg.jpeg?v=2');
   background-size: cover;
-  background-position: center center !important;
+  background-position: left center !important;
   background-repeat: no-repeat;
   color: #fff;
   padding: 60px 0;
@@ -165,6 +168,25 @@ html[dir="ltr"] .hero {
   margin: 0 !important;
   padding: 0 !important;
   z-index: 2 !important;
+}
+html[dir="ltr"] .hero-inner {
+  text-align: left !important;
+}
+.hero-site-link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.22);
+  border: 1px solid rgba(253, 230, 138, 0.55);
+  color: #fde68a;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+}
+.hero-site-link:hover {
+  background: rgba(212, 175, 55, 0.36);
 }
 .hero h1 {
   margin: 0 0 12px;
@@ -252,14 +274,15 @@ html[dir="ltr"] .hero {
 }
 .cat-visual {
   width: 100%;
-  height: 74px;
+  aspect-ratio: 16 / 10;
+  height: auto;
   overflow: hidden;
   background: var(--cat-bg, #eef5f1);
   position: relative;
   margin-bottom: 9px;
 }
 .cat-visual img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
+  width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;
 }
 .cat-svg-badge {
   width: 38px; height: 38px;
@@ -901,17 +924,22 @@ html[dir="ltr"] .hero {
   .nav-link { text-align: start; }
   .hero {
   position: relative !important;
-  min-height: 280px;
+  min-height: 250px;
   background-color: #0f3d2e;
   background-image:
-    linear-gradient(180deg, rgba(6, 26, 18, 0.2) 0%, rgba(6, 26, 18, 0.35) 100%),
-    url('/images/hero-madinah.webp?v=2');
+    linear-gradient(180deg, rgba(6, 26, 18, 0.28) 0%, rgba(6, 26, 18, 0.68) 100%),
+    url('/images/hero-bg.jpeg?v=2');
   background-size: cover;
-  background-position: center center !important;
+  background-position: left center !important;
   background-repeat: no-repeat;
   color: #fff;
-  padding: 60px 0;
+  padding: 48px 0;
 }
+  .hero-inner {
+    right: 16px !important;
+    left: 16px !important;
+    max-width: none !important;
+  }
   .search-bar { border-radius: 16px; padding: 6px; }
   .cat-grid-10 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .places-carousel .place-card { flex: 0 0 calc(54% - 8px); min-width: 215px; }
@@ -1983,16 +2011,26 @@ body.tmap-embed-mode .ios-install-banner,
 body.tmap-embed-mode #mgOfflineStatusBar {
   display: none !important;
 }
+.tmap-page-wrap {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
 .tmap-shell {
   position: relative;
   width: 100%;
-  height: calc(100vh - 76px);
-  min-height: 540px;
+  height: calc(100vh - 180px);
+  height: calc(100dvh - 180px);
+  min-height: 360px;
+  border-radius: 18px;
+  border: 1.5px solid #c9a227;
   overflow: hidden;
   background: #f6f1e4;
 }
 .tmap-shell.is-embed {
   height: 100vh;
+  height: 100dvh;
+  border-radius: 0;
+  border: none;
 }
 .tmap-canvas {
   width: 100%;
@@ -2205,13 +2243,19 @@ body.tmap-embed-mode #mgOfflineStatusBar {
 @media (max-width: 768px) {
   .tmap-shell {
     height: calc(100vh - 128px);
+    height: calc(100dvh - 128px - env(safe-area-inset-bottom, 0px));
+    min-height: 320px;
   }
   .tmap-fab-col {
-    bottom: 92px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     left: 10px;
+    gap: 6px;
   }
   .tmap-sheet {
-    bottom: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    max-height: 42dvh;
+    overflow-y: auto;
+    padding: 12px 14px;
   }
 }
 

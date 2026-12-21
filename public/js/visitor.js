@@ -18,7 +18,7 @@ async function renderVisitorPlacesPage() {
   app.innerHTML = `
     <div class="container" style="padding:24px 0 40px">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-        <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${isAr ? 'العودة للرئيسية' : 'Back to Home'}</button>
+        <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${t('backHomeBtn')}</button>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-gold" onclick="window.openSuggestVideoModal && window.openSuggestVideoModal()">🎬 ${isAr ? 'اقترح فيديو لمعلم' : 'Suggest a Landmark Video'}</button>
           <button type="button" class="btn btn-green" onclick="openVisitorSubmitModal()">✨ ${isAr ? 'إضافة موقع جديدة' : 'Submit a Place'}</button>
@@ -129,7 +129,7 @@ async function openVisitorSubmitModal() {
         <input type="text" id="vsNotes" placeholder="${isAr ? 'ملاحظات إضافية' : 'Additional notes'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px" />
         <div id="vsStatusMsg" style="font-size:13px;min-height:18px"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          <button type="button" class="btn btn-soft" onclick="document.getElementById('visitorSubmitModal').remove()">${isAr ? 'إلغاء' : 'Cancel'}</button>
+          <button type="button" class="btn btn-soft" onclick="document.getElementById('visitorSubmitModal').remove()">${t('cancelBtn')}</button>
           <button type="submit" class="btn btn-green">📤 ${isAr ? 'إرسال للمراجعة' : 'Submit for Review'}</button>
         </div>
       </form>
@@ -222,7 +222,7 @@ async function openCategorySuggestionModal(placeId, placeName) {
         <input type="text" id="csName" placeholder="${isAr ? 'اسمك (اختياري)' : 'Your name (optional)'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px" />
         <div id="csStatusMsg" style="font-size:13px;min-height:18px"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          <button type="button" class="btn btn-soft" onclick="document.getElementById('catSuggestModal').remove()">${isAr ? 'إلغاء' : 'Cancel'}</button>
+          <button type="button" class="btn btn-soft" onclick="document.getElementById('catSuggestModal').remove()">${t('cancelBtn')}</button>
           <button type="submit" class="btn btn-green">📤 ${isAr ? 'إرسال الاقتراح' : 'Send Suggestion'}</button>
         </div>
       </form>
@@ -399,7 +399,7 @@ function renderFavoritesPage() {
   app.innerHTML = `
     <div class="container" style="padding:24px 0 40px">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-        <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${isAr ? 'العودة للرئيسية' : 'Back to Home'}</button>
+        <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${t('backHomeBtn')}</button>
       </div>
       <div class="section-head" style="margin-top:0">
         <h2>❤️ ${isAr ? 'مواقعي المفضلة' : 'My Favorite Places'} (${list.length})</h2>

@@ -30,8 +30,8 @@ function renderHealthCard(f) {
   const specsRaw = currentLang === 'ar' ? (f.specialties_ar || f.specialties_en) : (f.specialties_en || f.specialties_ar);
   const specs = String(specsRaw || '').split(/[،,]/).map(s => s.trim()).filter(Boolean).slice(0, 4);
   const ownershipLabel = f.ownership === 'government'
-    ? (currentLang === 'ar' ? '🏛️ مستشفى حكومي' : '🏛️ Government')
-    : (currentLang === 'ar' ? '🏢 قطاع خاص' : '🏢 Private');
+    ? t('healthGovBadge')
+    : t('healthPrivateBadge');
 
   return `
     <article class="card health-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
@@ -49,10 +49,10 @@ function renderHealthCard(f) {
 
         <div style="display:flex;flex-wrap:wrap;gap:6px">
           ${f.sub_type === 'hospitals' ? `<span class="badge" style="background:#e0f2fe;color:#0369a1">${ownershipLabel}</span>` : ''}
-          ${f.is_24_hours ? `<span class="badge" style="background:#dcfce7;color:#15803d">🕒 ${currentLang === 'ar' ? '24 ساعة' : '24 Hours'}</span>` : ''}
-          ${f.has_emergency ? `<span class="badge" style="background:#fee2e2;color:#b91c1c">🚑 ${currentLang === 'ar' ? 'طوارئ' : 'Emergency'}</span>` : ''}
+          ${f.is_24_hours ? `<span class="badge" style="background:#dcfce7;color:#15803d">🕒 ${t('health24h')}</span>` : ''}
+          ${f.has_emergency ? `<span class="badge" style="background:#fee2e2;color:#b91c1c">🚑 ${t('healthEmergency')}</span>` : ''}
           ${f.area ? `<span class="badge">📍 ${esc(f.area)}</span>` : ''}
-          ${f.distance_km != null ? `<span class="badge" style="background:#fef3c7;color:#92400e">📏 ${f.distance_km} ${currentLang === 'ar' ? 'كم' : 'km'}</span>` : ''}
+          ${f.distance_km != null ? `<span class="badge" style="background:#fef3c7;color:#92400e">📏 ${f.distance_km} ${t('kmUnit')}</span>` : ''}
         </div>
 
         ${desc ? `<p style="margin:0;font-size:13px;color:var(--muted);line-height:1.6">${esc(desc)}</p>` : ''}
@@ -90,7 +90,7 @@ function updateHealthParam(key, value) {
 
 function requestNearestHealth() {
   if (!navigator.geolocation) {
-    alert(currentLang === 'ar' ? 'المتصفح لا يدعم تحديد الموقع الجغرافي.' : 'Geolocation is not supported.');
+    alert(t('healthGeoUnsupported'));
     return;
   }
   navigator.geolocation.getCurrentPosition(
@@ -99,7 +99,7 @@ function requestNearestHealth() {
       updateHealthParam('sort', 'nearest');
     },
     () => {
-      alert(currentLang === 'ar' ? 'تعذر تحديد موقعك الحالي. يمكنك التصفية حسب المنطقة.' : 'Unable to access location. Filter by area instead.');
+      alert(t('healthGeoFailed'));
     },
     { timeout: 8000 }
   );
@@ -134,7 +134,7 @@ async function renderHealthPage(queryString = '') {
             <div style="font-size:12px;color:#a7f3d0;font-weight:700;margin-bottom:4px">
               <a href="#/" style="color:#a7f3d0;text-decoration:none">${currentLang === 'ar' ? 'الرئيسية' : 'Home'}</a> / ${currentLang === 'ar' ? 'الصحة والعناية الطبية' : 'Health & Medical Care'}
             </div>
-            <h1 style="margin:0 0 6px;color:#fff;font-size:26px">🏥 ${currentLang === 'ar' ? 'الصحة والعناية الطبية في المدينة المنورة' : 'Health & Medical Care in Madinah'}</h1>
+            <h1 style="margin:0 0 6px;color:#fff;font-size:26px">🏥 ${t('healthPageTitle')}</h1>
             <p style="margin:0;color:#d1fae5;font-size:14px;max-width:740px;line-height:1.7">
               ${currentLang === 'ar'
                 ? 'مرجع موثق للمستشفيات الحكومية والخاصة، الصيدليات (بما فيها خدمة 24 ساعة)، مراكز التجميل وزراعة الشعر، الأسنان والعيون، المختبرات، والعلاج الطبيعي.'
@@ -143,10 +143,10 @@ async function renderHealthPage(queryString = '') {
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
             <a href="tel:911" class="btn" style="background:#dc2626;color:#fff;font-weight:900;font-size:15px;padding:10px 18px;border:2px solid #fecaca;text-decoration:none;box-shadow:0 4px 12px rgba(220,38,38,.4)">
-              🚨 ${currentLang === 'ar' ? 'اتصال فوري بالطوارئ: 911' : 'Emergency Call: 911'}
+              🚨 ${t('healthEmergencyCall')}
             </a>
             <div style="background:rgba(255,255,255,0.12);padding:6px 12px;border-radius:10px;font-size:12px;color:#ecfdf5">
-              📅 ${currentLang === 'ar' ? 'آخر تحديث موثق:' : 'Last verified:'} <strong>${esc(data.lastUpdated || '2026-11-30')}</strong>
+              📅 ${t('healthLastVerified')} <strong>${esc(data.lastUpdated || '2026-11-30')}</strong>
             </div>
           </div>
         </div>
@@ -154,7 +154,7 @@ async function renderHealthPage(queryString = '') {
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
         <button class="chip ${!activeSub ? 'active' : ''}" onclick="updateHealthParam('sub_type','')">
-          ${currentLang === 'ar' ? 'الكل' : 'All'} (${subTypes.reduce((s, x) => s + (x.count || 0), 0)})
+          ${t('healthAllChip')} (${subTypes.reduce((s, x) => s + (x.count || 0), 0)})
         </button>
         ${subTypes.map(st => `
           <button class="chip ${activeSub === st.slug ? 'active' : ''}" onclick="updateHealthParam('sub_type','${esc(st.slug)}')">
@@ -166,19 +166,19 @@ async function renderHealthPage(queryString = '') {
       <div class="card" style="margin-bottom:18px;padding:14px">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:center">
           <input id="healthSearchInput" type="search" value="${esc(activeQ)}"
-            placeholder="${currentLang === 'ar' ? 'ابحث باسم المستشفى، الصيدلية، أو التخصص...' : 'Search hospital, pharmacy, or specialty...'}"
+            placeholder="${t('healthSearchPlaceholder')}"
             onkeydown="if(event.key==='Enter') updateHealthParam('q', this.value.trim())" />
           <select onchange="updateHealthParam('area', this.value)">
-            <option value="">${currentLang === 'ar' ? 'كل المناطق' : 'All Areas'}</option>
+            <option value="">${t('allAreas')}</option>
             ${areas.map(a => `<option value="${esc(a)}" ${activeArea === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
           </select>
           <select onchange="updateHealthParam('ownership', this.value)">
-            <option value="">${currentLang === 'ar' ? 'حكومي وخاص' : 'Public & Private'}</option>
-            <option value="government" ${activeOwnership === 'government' ? 'selected' : ''}>${currentLang === 'ar' ? 'حكومي فقط' : 'Government Only'}</option>
-            <option value="private" ${activeOwnership === 'private' ? 'selected' : ''}>${currentLang === 'ar' ? 'خاص فقط' : 'Private Only'}</option>
+            <option value="">${t('healthPubPrivAll')}</option>
+            <option value="government" ${activeOwnership === 'government' ? 'selected' : ''}>${t('healthGovOnly')}</option>
+            <option value="private" ${activeOwnership === 'private' ? 'selected' : ''}>${t('healthPrivOnly')}</option>
           </select>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-            <button type="button" class="btn btn-primary" style="padding:8px 12px;font-size:13px" onclick="updateHealthParam('q', document.getElementById('healthSearchInput').value.trim())">🔍 ${currentLang === 'ar' ? 'بحث' : 'Search'}</button>
+            <button type="button" class="btn btn-primary" style="padding:8px 12px;font-size:13px" onclick="updateHealthParam('q', document.getElementById('healthSearchInput').value.trim())">🔍 ${t('searchBtn')}</button>
             <button type="button" class="chip ${only24 ? 'active' : ''}" onclick="updateHealthParam('is_24_hours', ${only24 ? "''" : "'true'"})">🕒 24h</button>
             <button type="button" class="chip ${onlyEmerg ? 'active' : ''}" onclick="updateHealthParam('has_emergency', ${onlyEmerg ? "''" : "'true'"})">🚑 ${currentLang === 'ar' ? 'طوارئ' : 'ER'}</button>
             <button type="button" class="chip ${activeSort === 'nearest' ? 'active' : ''}" onclick="requestNearestHealth()">📍 ${currentLang === 'ar' ? 'الأقرب لي' : 'Nearest'}</button>
@@ -209,7 +209,7 @@ async function renderHealthDetailPage(slug) {
     appEl.innerHTML = `
       <div class="container" style="padding:22px 16px 40px;max-width:880px">
         <div style="margin-bottom:12px">
-          <a href="#/health" class="btn btn-outline">← ${currentLang === 'ar' ? 'العودة إلى الصحة والعناية الطبية' : 'Back to Health & Medical Care'}</a>
+          <a href="#/health" class="btn btn-outline">← ${t('healthBackBtn')}</a>
         </div>
         <div class="card" style="overflow:hidden;padding:0">
           ${f.image_url ? `<img src="${esc(f.image_url)}" alt="${esc(name)}" style="width:100%;max-height:360px;object-fit:cover;display:block" />` : renderHealthImageOrFallback(f)}
@@ -219,15 +219,15 @@ async function renderHealthDetailPage(slug) {
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
               ${f.sub_type === 'hospitals' ? `<span class="badge" style="background:#e0f2fe;color:#0369a1">${f.ownership === 'government' ? (currentLang === 'ar' ? 'حكومي' : 'Government') : (currentLang === 'ar' ? 'خاص' : 'Private')}</span>` : ''}
               ${f.is_24_hours ? `<span class="badge" style="background:#dcfce7;color:#15803d">🕒 24h</span>` : ''}
-              ${f.has_emergency ? `<span class="badge" style="background:#fee2e2;color:#b91c1c">🚑 ${currentLang === 'ar' ? 'طوارئ' : 'Emergency'}</span>` : ''}
+              ${f.has_emergency ? `<span class="badge" style="background:#fee2e2;color:#b91c1c">🚑 ${t('healthEmergency')}</span>` : ''}
               ${f.area ? `<span class="badge">📍 ${esc(f.area)}</span>` : ''}
             </div>
             ${desc ? `<p style="line-height:1.8;font-size:15px">${esc(desc)}</p>` : ''}
-            ${specs ? `<div style="margin:12px 0"><strong>${currentLang === 'ar' ? 'التخصصات والخدمات:' : 'Specialties & Services:'}</strong><p style="margin:4px 0 0;color:#334155">${esc(specs)}</p></div>` : ''}
+            ${specs ? `<div style="margin:12px 0"><strong>${t('healthSpecialtiesLabel')}</strong><p style="margin:4px 0 0;color:#334155">${esc(specs)}</p></div>` : ''}
             <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:14px;margin:14px 0;line-height:1.9;font-size:14px">
-              ${addr ? `<div>📍 <strong>${currentLang === 'ar' ? 'العنوان:' : 'Address:'}</strong> ${esc(addr)}</div>` : ''}
-              ${hours ? `<div>⏰ <strong>${currentLang === 'ar' ? 'ساعات العمل:' : 'Hours:'}</strong> ${esc(hours)}</div>` : ''}
-              ${f.phone ? `<div>📞 <strong>${currentLang === 'ar' ? 'الهاتف:' : 'Phone:'}</strong> <span dir="ltr">${esc(f.phone)}</span></div>` : ''}
+              ${addr ? `<div>📍 <strong>${t('healthAddressLabel')}</strong> ${esc(addr)}</div>` : ''}
+              ${hours ? `<div>⏰ <strong>${t('workingHoursLabel')}</strong> ${esc(hours)}</div>` : ''}
+              ${f.phone ? `<div>📞 <strong>${t('phoneLabel')}</strong> <span dir="ltr">${esc(f.phone)}</span></div>` : ''}
               ${f.last_verified_at ? `<div>✅ <strong>${currentLang === 'ar' ? 'تاريخ التحقق:' : 'Last Verified:'}</strong> ${esc(f.last_verified_at)}</div>` : ''}
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:10px">
@@ -240,6 +240,6 @@ async function renderHealthDetailPage(slug) {
       </div>
     `;
   } catch {
-    appEl.innerHTML = `<div class="container" style="padding:36px 16px"><div class="card"><p>${currentLang === 'ar' ? 'المنشأة غير موجودة.' : 'Facility not found.'}</p><a href="#/health" class="btn btn-primary">${currentLang === 'ar' ? 'العودة' : 'Back'}</a></div></div>`;
+    appEl.innerHTML = `<div class="container" style="padding:36px 16px"><div class="card"><p>${t('healthNotFound')}</p><a href="#/health" class="btn btn-primary">${currentLang === 'ar' ? 'العودة' : 'Back'}</a></div></div>`;
   }
 }

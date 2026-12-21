@@ -318,7 +318,7 @@
     const div = document.createElement('div');
     div.id = 'mgPlannerToast';
     div.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#09271d;color:#fde68a;border:1.5px solid #c9a227;padding:10px 18px;border-radius:999px;font-weight:800;font-size:13.5px;z-index:1200;box-shadow:0 10px 28px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;';
-    div.innerHTML = `<span>✅ ${global.esc(msg)}</span><a href="#/planner" style="background:#c9a227;color:#09271d;padding:4px 10px;border-radius:999px;font-size:12px">${global.currentLang === 'ar' ? 'عرض المسار' : 'View Trip'}</a>`;
+    div.innerHTML = `<span>✅ ${global.esc(msg)}</span><a href="#/planner" style="background:#c9a227;color:#09271d;padding:4px 10px;border-radius:999px;font-size:12px">${t('viewTripBtn')}</a>`;
     document.body.appendChild(div);
     setTimeout(() => div.remove(), 3400);
   }
@@ -1158,7 +1158,7 @@
       const day = st.activeDay || 1;
       const items = trip.days[day] || [];
       if (!items.length) return;
-      const title = `${trip.name} (${global.currentLang === 'ar' ? `اليوم ${day}` : `Day ${day}`})`;
+      const title = `${trip.name} (${`${t('dayWord')} ${day}`})`;
       const desc = items.map((x, i) => `${i + 1}. ${x.name_ar || x.name_en}`).join(' | ');
       const start = new Date(Date.now() + (day - 1) * 86400000);
       start.setHours(9, 0, 0, 0);

@@ -74,7 +74,7 @@ function renderMapMarkers(map, places) {
         <div style="font-size:12px;color:#4b5563;margin-bottom:9px">📍 ${esc(p.area || p.address_ar || 'المدينة المنورة')}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <a href="#/place/${esc(p.slug)}" style="flex:1;text-align:center;background:#0f3d2e;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800">${t('detailsBtn')}</a>
-          <a href="#/place/${esc(p.slug)}" style="flex:1;text-align:center;background:#c9a227;color:#09271d;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800">🧭 ${currentLang === 'ar' ? 'المسار والاتجاهات' : 'In-App Route'}</a>
+          <a href="#/place/${esc(p.slug)}" style="flex:1;text-align:center;background:#c9a227;color:#09271d;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800">🧭 ${t('inAppRouteBtn')}</a>
         </div>
       </div>
     `);
@@ -129,7 +129,7 @@ function initMap(places, containerId, center = [24.4672, 39.6112], zoom = 13) {
           <div style="font-size:12px;color:#6b7280;margin-bottom:8px">${esc(p.area || '')}</div>
           <div style="display:flex;gap:6px">
             <a href="#/place/${esc(p.slug)}" style="background:#0f3d2e;color:#fff;padding:4px 8px;border-radius:6px;font-size:12px">${t('detailsBtn')}</a>
-            <a href="#/place/${esc(p.slug)}" style="background:#c9a227;color:#09271d;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700">🧭 ${currentLang === 'ar' ? 'المسار' : 'Route'}</a>
+            <a href="#/place/${esc(p.slug)}" style="background:#c9a227;color:#09271d;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700">🧭 ${t('routeShortBtn')}</a>
           </div>
         </div>
       `);

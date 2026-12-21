@@ -362,7 +362,7 @@ async function renderFestivalsPage() {
   app.innerHTML = `
     <div class="container" style="padding:24px 0 40px">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-        <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${isAr ? 'العودة للرئيسية' : 'Back to Home'}</button>
+        <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${t('backHomeBtn')}</button>
         <a class="btn btn-gold" href="#/planner">🗓️ ${isAr ? 'مخطط رحلتي' : 'Trip Planner'}</a>
       </div>
 
@@ -434,7 +434,7 @@ async function renderFestivalsPage() {
               <div style="padding:10px 16px 16px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
                 ${f.starts_at ? `<button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px" onclick="downloadFestivalIcsById(${f.id})">📅 .ics</button>` : ''}
                 <button type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px" onclick="addFestivalToPlannerById(${f.id})">+ ${isAr ? 'لمساري' : 'Trip'}</button>
-                <button type="button" class="btn btn-green" style="padding:6px 12px;font-size:12.5px" onclick="navigateTo('#/festivals/${f.id}')">${isAr ? 'التفاصيل' : 'Details'} ←</button>
+                <button type="button" class="btn btn-green" style="padding:6px 12px;font-size:12.5px" onclick="navigateTo('#/festivals/${f.id}')">${t('detailsBtn')} ←</button>
               </div>
             </article>`;
           }).join('')}
