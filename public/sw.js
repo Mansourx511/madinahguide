@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v46 Unified Prayer Times + Nabawi Imams & Muezzins) */
-const CACHE_VERSION = 'fijaj-pwa-v115';
+const CACHE_VERSION = 'fijaj-pwa-v116';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',
@@ -52,7 +52,7 @@ const CORE_ASSETS = [
   '/static-api/offline-routes.json',
   '/offline-tiles/manifest.json',
   '/manifest.json?v=6',
-  '/images/hero-bg.jpeg?v=3',
+  '/images/hero-bg.jpeg?v=4',
   '/images/cat-seerah-mosques.jpg',
   '/images/cat-central-area.jpg',
   '/images/cat-hotels.jpg',
@@ -167,7 +167,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/icons/')
   ) {
     event.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((cached) => {
+      caches.match(req).then((cached) => {
         if (cached) {
           const cachedCt = String((cached.headers && cached.headers.get('content-type')) || '').toLowerCase();
           if (!url.pathname.startsWith('/images/') || cachedCt.startsWith('image/')) {
