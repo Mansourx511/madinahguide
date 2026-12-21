@@ -118,12 +118,14 @@
     engine: 'auto', // 'maplibre' | 'leaflet'
     is3D: true,
     theme: 'heritage', // 'heritage' | 'night' | 'focus'
-    preset: 'all',
+    preset: 'seerah',
     layers: { places: true, subsites: true, transit: true, visitor: true, festivals: true, heritage: true },
     searchQuery: '',
     items: [],
     selectedItem: null,
     routePts: null,
+    routeLegs: null,
+    routeMarkers: null,
     routeColor: '#0f3d2e',
     routeMeta: null,
     mlMap: null,
@@ -741,6 +743,7 @@
 
     const transitFeatures = [];
     if (showTransitLines && global.MG_TRANSPORT && Array.isArray(global.MG_TRANSPORT.TRANSPORT_ROUTES)) {
+      snapTransitRoutesToStreets();
       for (const r of global.MG_TRANSPORT.TRANSPORT_ROUTES) {
         if (r.id === 'walk-quba' && showHeritage) continue;
         const coordsList = (Array.isArray(r.geometry) && r.geometry.length >= 2)
@@ -755,11 +758,26 @@
       }
     }
 
-    const activeRouteFeatures = (Array.isArray(state.routePts) && state.routePts.length >= 2) ? [{
-      type: 'Feature',
-      properties: { color: state.routeColor || '#0f3d2e' },
-      geometry: { type: 'LineString', coordinates: state.routePts.map((pt) => [pt[1], pt[0]]) },
-    }] : [];
+    const activeSolidFeatures = [];
+    const activeDashedFeatures = [];
+    if (Array.isArray(state.routeLegs) && state.routeLegs.length > 0) {
+      for (const leg of state.routeLegs) {
+        if (!Array.isArray(leg.pts) || leg.pts.length < 2) continue;
+        const feat = {
+          type: 'Feature',
+          properties: { color: leg.color || '#0f3d2e' },
+          geometry: { type: 'LineString', coordinates: leg.pts.map((pt) => [pt[1], pt[0]]) },
+        };
+        if (leg.dashed) activeDashedFeatures.push(feat);
+        else activeSolidFeatures.push(feat);
+      }
+    } else if (Array.isArray(state.routePts) && state.routePts.length >= 2) {
+      activeSolidFeatures.push({
+        type: 'Feature',
+        properties: { color: state.routeColor || '#0f3d2e' },
+        geometry: { type: 'LineString', coordinates: state.routePts.map((pt) => [pt[1], pt[0]]) },
+      });
+    }
 
     const upsertGeo = (srcId, fc) => {
       const s = m.getSource(srcId);
@@ -783,9 +801,14 @@
       m.addLayer({ id: 'tmap-transit-lines-layer', type: 'line', source: 'tmap-transit-lines', paint: { 'line-color': ['get', 'color'], 'line-width': 3, 'line-opacity': 0.72 } });
     }
 
-    upsertGeo('tmap-active-route', { type: 'FeatureCollection', features: activeRouteFeatures });
+    upsertGeo('tmap-active-route', { type: 'FeatureCollection', features: activeSolidFeatures });
     if (!m.getLayer('tmap-active-route-layer')) {
       m.addLayer({ id: 'tmap-active-route-layer', type: 'line', source: 'tmap-active-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 6, 'line-opacity': 0.95 } });
+    }
+
+    upsertGeo('tmap-active-route-dashed', { type: 'FeatureCollection', features: activeDashedFeatures });
+    if (!m.getLayer('tmap-active-route-dashed-layer')) {
+      m.addLayer({ id: 'tmap-active-route-dashed-layer', type: 'line', source: 'tmap-active-route-dashed', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 4.5, 'line-dasharray': [2, 2], 'line-opacity': 0.95 } });
     }
   }
 
@@ -857,6 +880,7 @@
       }
 
       if (state.layers.transit && (state.preset === 'all' || state.preset === 'transit') && global.MG_TRANSPORT) {
+        snapTransitRoutesToStreets();
         for (const r of (global.MG_TRANSPORT.TRANSPORT_ROUTES || [])) {
           if (r.id === 'walk-quba' && state.layers.heritage) continue;
           const latLngs = (Array.isArray(r.geometry) && r.geometry.length >= 2)
@@ -869,7 +893,28 @@
         }
       }
 
-      if (Array.isArray(state.routePts) && state.routePts.length >= 2) {
+      if (Array.isArray(state.routeLegs) && state.routeLegs.length > 0) {
+        for (const leg of state.routeLegs) {
+          if (!Array.isArray(leg.pts) || leg.pts.length < 2) continue;
+          L.polyline(leg.pts, {
+            color: leg.color || '#0f3d2e',
+            weight: leg.dashed ? 4.5 : 5.5,
+            dashArray: leg.dashed ? '8, 8' : null,
+            opacity: 0.95,
+          }).addTo(state.lfRouteLayer);
+        }
+        if (Array.isArray(state.routeMarkers)) {
+          for (const rm of state.routeMarkers) {
+            L.circleMarker([rm.lat, rm.lng], {
+              radius: 7,
+              color: '#ffffff',
+              weight: 2.5,
+              fillColor: rm.color || '#7c3aed',
+              fillOpacity: 1,
+            }).bindTooltip(rm.label, { direction: 'top', offset: [0, -6] }).addTo(state.lfRouteLayer);
+          }
+        }
+      } else if (Array.isArray(state.routePts) && state.routePts.length >= 2) {
         L.polyline(state.routePts, { color: state.routeColor || '#0f3d2e', weight: 5.5, opacity: 0.95 }).addTo(state.lfRouteLayer);
       }
 
@@ -1008,18 +1053,74 @@
   }
 
   /* ================= 4. Bottom Sheet & In-App Routing ================= */
+  function findNearestStop(lat, lng) {
+    if (!global.MG_TRANSPORT || !Array.isArray(global.MG_TRANSPORT.TRANSPORT_ROUTES)) return null;
+    let best = null;
+    let bestDist = Infinity;
+    for (const r of global.MG_TRANSPORT.TRANSPORT_ROUTES) {
+      if (!Array.isArray(r.stops)) continue;
+      for (const st of r.stops) {
+        if (typeof st.lat !== 'number' || typeof st.lng !== 'number') continue;
+        const d = haversineKm(lat, lng, st.lat, st.lng);
+        if (d < bestDist) {
+          bestDist = d;
+          best = st;
+        }
+      }
+    }
+    return best;
+  }
+
+  function isWalkAllowed(origin, it) {
+    if (!origin || !it) return false;
+    const distKm = haversineKm(origin.lat, origin.lng, it.lat, it.lng);
+    if (distKm <= 1.5) return true;
+    const slug = String(it.slug || it.uid || '').toLowerCase();
+    const nameAr = String(it.name_ar || '');
+    const nameEn = String(it.name_en || '').toLowerCase();
+    const isQuba = slug.includes('quba') || nameAr.includes('قباء') || nameEn.includes('quba')
+      || slug.includes('jumuah') || nameAr.includes('الجمعة') || nameEn.includes('jumuah')
+      || haversineKm(it.lat, it.lng, 24.4394, 39.6175) <= 0.9;
+    const isUhud = slug.includes('uhud') || nameAr.includes('أحد') || nameEn.includes('uhud')
+      || haversineKm(it.lat, it.lng, 24.5015, 39.6125) <= 1.2;
+    return isQuba || isUhud || isHaramToQubaRoute(origin, it) || isHaramToUhudRoute(origin, it);
+  }
+
+  function isHaramToQubaRoute(origin, it) {
+    if (!origin || !it) return false;
+    const nearHaram = haversineKm(origin.lat, origin.lng, 24.4672, 39.6112) <= 0.9;
+    const nearQuba = haversineKm(it.lat, it.lng, 24.4394, 39.6175) <= 0.9;
+    const revHaram = haversineKm(it.lat, it.lng, 24.4672, 39.6112) <= 0.9;
+    const revQuba = haversineKm(origin.lat, origin.lng, 24.4394, 39.6175) <= 0.9;
+    return (nearHaram && nearQuba) || (revHaram && revQuba);
+  }
+
+  function isHaramToUhudRoute(origin, it) {
+    if (!origin || !it) return false;
+    const nearHaram = haversineKm(origin.lat, origin.lng, 24.4672, 39.6112) <= 0.9;
+    const nearUhud = haversineKm(it.lat, it.lng, 24.5015, 39.6125) <= 1.2;
+    const revHaram = haversineKm(it.lat, it.lng, 24.4672, 39.6112) <= 0.9;
+    const revUhud = haversineKm(origin.lat, origin.lng, 24.5015, 39.6125) <= 1.2;
+    return (nearHaram && nearUhud) || (revHaram && revUhud);
+  }
+
   function selectMapItem(it, zoomTo) {
     state.selectedItem = it;
     state.routePts = null;
+    state.routeLegs = null;
+    state.routeMarkers = null;
     state.routeMeta = null;
+    state.routeMode = null;
     if (zoomTo !== false) {
       flyToCoords(it.lat, it.lng, it.layer === 'subsites' ? 16.5 : 15.2);
     }
     renderMarkersAndLayers();
     renderBottomSheet(it);
+    const origin = state.userPos || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] };
+    plotSelectedRoute(isWalkAllowed(origin, it) ? 'foot' : 'transit');
   }
 
-  function renderBottomSheet(it) {
+  function renderBottomSheet(it, compact) {
     const sheet = document.getElementById('taibahMapSheet');
     if (!sheet) return;
     if (!it) {
@@ -1033,8 +1134,32 @@
     const refOrigin = state.userPos || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1], label_ar: 'المسجد النبوي', label_en: 'Al-Haram' };
     const distKm = haversineKm(refOrigin.lat, refOrigin.lng, it.lat, it.lng);
     const distLabel = distKm < 1 ? `${Math.round(distKm * 1000)} ${isAr ? 'م' : 'm'}` : `${distKm.toFixed(1)} ${t('kmUnit')}`;
+    const hasRoute = Array.isArray(state.routePts) && state.routePts.length >= 2;
+    const walkOk = isWalkAllowed(refOrigin, it);
 
     sheet.classList.add('is-open');
+    if (compact || hasRoute) {
+      const m = state.routeMode || (walkOk ? 'foot' : 'transit');
+      sheet.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+            <span style="width:28px;height:28px;border-radius:8px;background:${esc(it.color)};color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${esc(it.icon)}</span>
+            <div style="min-width:0">
+              <div style="font-size:13.5px;font-weight:800;color:#09271d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div>
+              <div id="tmapSheetRouteStatus" style="font-size:11.5px;color:#0f3d2e;font-weight:700">${state.routeMeta ? esc(state.routeMeta) : esc(distLabel)}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+            ${walkOk ? `<button type="button" class="btn ${m === 'foot' ? 'btn-green' : 'btn-soft'}" style="padding:5px 9px;font-size:11.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('foot')">🚶 ${isAr ? 'مشياً' : 'Walk'}</button>` : ''}
+            <button type="button" class="btn ${m === 'driving' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 9px;font-size:11.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('driving')">🚗 ${isAr ? 'سيارة' : 'Car'}</button>
+            <button type="button" class="btn ${m === 'transit' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 9px;font-size:11.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('transit')">🚌 ${isAr ? 'نقل عام' : 'Bus'}</button>
+            <button type="button" class="btn btn-soft" style="padding:5px 9px;font-size:11.5px;color:#991b1b;border-color:#fecaca" onclick="MG_CUSTOM_MAP.clearRoute()">✕ ${isAr ? 'مسح المسار' : 'Clear route'}</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     sheet.innerHTML = `
       <div class="tmap-sheet-head">
         <div style="display:flex;align-items:center;gap:10px;min-width:0">
@@ -1053,7 +1178,7 @@
         ${state.routeMeta ? esc(state.routeMeta) : ''}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button type="button" class="btn btn-green" style="padding:7px 11px;font-size:12.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('foot')">🚶 ${isAr ? 'مشياً' : 'Walk'}</button>
+        ${walkOk ? `<button type="button" class="btn btn-green" style="padding:7px 11px;font-size:12.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('foot')">🚶 ${isAr ? 'مشياً' : 'Walk'}</button>` : ''}
         <button type="button" class="btn btn-primary" style="padding:7px 11px;font-size:12.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('driving')">🚗 ${isAr ? 'بالسيارة' : 'Car'}</button>
         <button type="button" class="btn btn-soft" style="padding:7px 11px;font-size:12.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('transit')">🚌 ${isAr ? 'حافلة' : 'Bus'}</button>
         ${it.routeHash ? `<a class="btn btn-gold" style="padding:7px 12px;font-size:12.5px" href="${esc(it.routeHash)}">📖 ${t('detailsBtn')}</a>` : ''}
@@ -1063,48 +1188,222 @@
     `;
   }
 
+  const routeGeomCache = new Map();
+  let transitSnappingStarted = false;
+
+  async function snapTransitRoutesToStreets() {
+    if (transitSnappingStarted) return;
+    if (!global.MG_TRANSPORT || !Array.isArray(global.MG_TRANSPORT.TRANSPORT_ROUTES)) return;
+    transitSnappingStarted = true;
+    const tasks = global.MG_TRANSPORT.TRANSPORT_ROUTES.map(async (r) => {
+      if (Array.isArray(r.geometry) && r.geometry.length >= 2) return false;
+      if (!Array.isArray(r.stops) || r.stops.length < 2) return false;
+      const prof = r.id === 'walk-quba' ? 'foot' : 'driving';
+      const pts = r.stops.map((s) => [s.lat, s.lng]);
+      const snapped = await fetchOsrmRoute(prof, pts);
+      if (snapped && Array.isArray(snapped.points) && snapped.points.length >= 2) {
+        r.geometry = snapped.points;
+        return true;
+      }
+      return false;
+    });
+    const results = await Promise.all(tasks);
+    if (results.some(Boolean)) renderMarkersAndLayers();
+  }
+
+  async function fetchOsrmRoute(profile, latLngList) {
+    if (!Array.isArray(latLngList) || latLngList.length < 2) return null;
+    const prof = profile === 'foot' ? 'foot' : 'driving';
+    const coordStr = latLngList
+      .map(([lat, lng]) => `${Number(lng).toFixed(5)},${Number(lat).toFixed(5)}`)
+      .join(';');
+    const cacheKey = `${prof}:${coordStr}`;
+    if (routeGeomCache.has(cacheKey)) return routeGeomCache.get(cacheKey);
+    const lsKey = `mg_route_v2_${cacheKey}`;
+    try {
+      const cachedRaw = localStorage.getItem(lsKey);
+      if (cachedRaw) {
+        const parsed = JSON.parse(cachedRaw);
+        if (parsed && parsed.ok && Array.isArray(parsed.points) && parsed.points.length >= 2) {
+          routeGeomCache.set(cacheKey, parsed);
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    try {
+      const baseUrl = prof === 'foot'
+        ? 'https://routing.openstreetmap.de/routed-foot/route/v1/foot'
+        : 'https://router.project-osrm.org/route/v1/driving';
+      const url = `${baseUrl}/${coordStr}?overview=full&geometries=geojson`;
+      const r = await fetch(url);
+      if (!r.ok) return null;
+      const data = await r.json().catch(() => null);
+      const route = data && Array.isArray(data.routes) ? data.routes[0] : null;
+      const coords = route && route.geometry && Array.isArray(route.geometry.coordinates)
+        ? route.geometry.coordinates
+        : null;
+      if (!coords || coords.length < 2) return null;
+      const res = {
+        ok: true,
+        points: coords.map(([lng, lat]) => [lat, lng]),
+        distance_m: Math.round(Number(route.distance) || 0),
+        duration_s: Math.round(Number(route.duration) || 0),
+      };
+      routeGeomCache.set(cacheKey, res);
+      try { localStorage.setItem(lsKey, JSON.stringify(res)); } catch (_) {}
+      return res;
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function plotSelectedRoute(mode) {
     const it = state.selectedItem;
     if (!it) return;
     const isAr = isArLang();
     const origin = state.userPos || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] };
 
+    state.routeLegs = null;
+    state.routeMarkers = null;
     if (mode === 'transit' && global.MG_TRANSPORT && global.MG_TRANSPORT.planPublicTransitRoute) {
       const plan = global.MG_TRANSPORT.planPublicTransitRoute(origin.lat, origin.lng, it.lat, it.lng);
       if (plan && plan.legs && plan.legs.length > 0 && !plan.transitTooFar) {
-        const pts = [[origin.lat, origin.lng]];
+        const firstStop = plan.legs[0].fromStop || (plan.legs[0].stops && plan.legs[0].stops[0]);
+        const lastLeg = plan.legs[plan.legs.length - 1];
+        const lastStop = lastLeg.toStop || (lastLeg.stops && lastLeg.stops[lastLeg.stops.length - 1]);
+        const busPts = [];
         for (const leg of plan.legs) {
-          for (const st of (leg.stops || [])) pts.push([st.lat, st.lng]);
+          for (const st of (leg.stops || [])) busPts.push([st.lat, st.lng]);
         }
-        pts.push([it.lat, it.lng]);
-        state.routePts = pts;
-        state.routeColor = '#7c3aed';
+        const walk1Raw = firstStop ? [[origin.lat, origin.lng], [firstStop.lat, firstStop.lng]] : [];
+        const walk2Raw = lastStop ? [[lastStop.lat, lastStop.lng], [it.lat, it.lng]] : [];
+        const [w1, busSnapped, w2] = await Promise.all([
+          walk1Raw.length >= 2 ? fetchOsrmRoute('foot', walk1Raw) : Promise.resolve(null),
+          busPts.length >= 2 ? fetchOsrmRoute('driving', busPts) : Promise.resolve(null),
+          walk2Raw.length >= 2 ? fetchOsrmRoute('foot', walk2Raw) : Promise.resolve(null),
+        ]);
+        const leg1Pts = (w1 && w1.points) ? w1.points : walk1Raw;
+        const leg2Pts = (busSnapped && busSnapped.points) ? busSnapped.points : busPts;
+        const leg3Pts = (w2 && w2.points) ? w2.points : walk2Raw;
+        const busColor = (plan.legs[0].route && plan.legs[0].route.color) || '#7c3aed';
+        const legs = [];
+        if (leg1Pts.length >= 2) legs.push({ pts: leg1Pts, color: '#1b7a4a', dashed: true });
+        if (leg2Pts.length >= 2) legs.push({ pts: leg2Pts, color: busColor, dashed: false });
+        if (leg3Pts.length >= 2) legs.push({ pts: leg3Pts, color: '#1b7a4a', dashed: true });
+        state.routeLegs = legs;
+        state.routePts = [...leg1Pts, ...leg2Pts, ...leg3Pts];
+        state.routeColor = busColor;
+        const markers = [];
+        if (firstStop) {
+          const lineCode = (plan.legs[0].route && plan.legs[0].route.code) ? `[${plan.legs[0].route.code}] ` : '';
+          markers.push({
+            lat: firstStop.lat,
+            lng: firstStop.lng,
+            color: busColor,
+            label: (isAr ? `🚌 ${lineCode}محطة الركوب: ` : `🚌 ${lineCode}Board: `) + (isAr ? (firstStop.name_ar || '') : (firstStop.name_en || '')),
+          });
+        }
+        if (lastStop && (!firstStop || lastStop.lat !== firstStop.lat || lastStop.lng !== firstStop.lng)) {
+          markers.push({
+            lat: lastStop.lat,
+            lng: lastStop.lng,
+            color: busColor,
+            label: (isAr ? '🏁 محطة النزول: ' : '🏁 Alight: ') + (isAr ? (lastStop.name_ar || '') : (lastStop.name_en || '')),
+          });
+        }
+        state.routeMarkers = markers;
         const legCodes = plan.legs.map((l) => l.route.code).join(' ← ');
+        const firstRouteName = (plan.legs[0].route && (isAr ? plan.legs[0].route.name_ar : plan.legs[0].route.name_en)) || '';
+        const boardName = firstStop ? (isAr ? (firstStop.name_ar || '') : (firstStop.name_en || '')) : '';
+        const alightName = lastStop ? (isAr ? (lastStop.name_ar || '') : (lastStop.name_en || '')) : '';
+        const stopsTxt = (boardName && alightName) ? ` (${boardName} ← ${alightName})` : '';
         state.routeMeta = isAr
-          ? `🚌 حافلة ${legCodes} · ~${plan.totalTimeMins} د · ${plan.estimatedFareSar} ريال`
-          : `🚌 Bus ${legCodes} · ~${plan.totalTimeMins} min · ${plan.estimatedFareSar} SAR`;
+          ? `🟢 مشي للمحطة · 🚌 خط ${legCodes}${firstRouteName ? ' - ' + firstRouteName : ''}${stopsTxt} · ~${plan.totalTimeMins} د · ${plan.estimatedFareSar} ريال`
+          : `🟢 Walk · 🚌 Line ${legCodes}${firstRouteName ? ' - ' + firstRouteName : ''}${stopsTxt} · ~${plan.totalTimeMins} min · ${plan.estimatedFareSar} SAR`;
       } else {
-        state.routePts = [[origin.lat, origin.lng], [it.lat, it.lng]];
+        state.routePts = null;
+        state.routeLegs = null;
+        state.routeMarkers = null;
         state.routeColor = '#0369a1';
         state.routeMeta = isAr
-          ? '🚗 أقرب محطة بعيدة (>2 كم) — يُنصح بالسيارة مباشرة'
-          : '🚗 Nearest bus stop >2 km — Car recommended';
+          ? '⚠️ لا توجد محطة قريبة مباشرة — يُنصح بالسيارة أو المشي إلى أقرب نقطة'
+          : '⚠️ No direct nearby bus stop — Car or walking to nearest stop recommended';
       }
     } else {
       const prof = mode === 'foot' ? 'foot' : 'driving';
-      const coords = `${origin.lng.toFixed(6)},${origin.lat.toFixed(6)};${it.lng.toFixed(6)},${it.lat.toFixed(6)}`;
       let pts = [[origin.lat, origin.lng], [it.lat, it.lng]];
       let distM = Math.round(haversineKm(origin.lat, origin.lng, it.lat, it.lng) * 1000 * (prof === 'foot' ? 1.22 : 1.28));
       let durS = Math.round((distM / 1000 / (prof === 'foot' ? 4.5 : 38)) * 3600);
-      try {
-        const r = await fetch(`/api/route-geometry?profile=${prof}&coords=${encodeURIComponent(coords)}`);
-        const d = await r.json().catch(() => null);
-        if (r.ok && d && d.ok && Array.isArray(d.points) && d.points.length >= 2) {
+      if (prof === 'foot' && isHaramToQubaRoute(origin, it)) {
+        const rev = haversineKm(origin.lat, origin.lng, 24.4394, 39.6175) < haversineKm(origin.lat, origin.lng, 24.4672, 39.6112);
+        pts = (rev ? [...QUBA_WALKWAY_LINE].reverse() : QUBA_WALKWAY_LINE).map(([lng, lat]) => [lat, lng]);
+        let totalKm = 0;
+        for (let i = 1; i < pts.length; i += 1) {
+          totalKm += haversineKm(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
+        }
+        distM = Math.round(totalKm * 1000);
+        durS = Math.round((totalKm / 4.5) * 3600);
+      } else if (prof === 'foot' && isHaramToUhudRoute(origin, it)) {
+        const rev = haversineKm(origin.lat, origin.lng, 24.5015, 39.6125) < haversineKm(origin.lat, origin.lng, 24.4672, 39.6112);
+        const forwardPts = rev ? [[it.lat, it.lng], [origin.lat, origin.lng]] : [[origin.lat, origin.lng], [it.lat, it.lng]];
+        const d = await fetchOsrmRoute('foot', forwardPts);
+        if (d && Array.isArray(d.points) && d.points.length >= 2) {
+          pts = rev ? d.points.slice().reverse() : d.points;
+          distM = d.distance_m;
+          durS = d.duration_s;
+        }
+      } else if (prof === 'driving') {
+        const pickup = findNearestStop(origin.lat, origin.lng);
+        const dropoff = findNearestStop(it.lat, it.lng);
+        if (pickup && dropoff && (pickup.lat !== dropoff.lat || pickup.lng !== dropoff.lng)) {
+          const w1Raw = [[origin.lat, origin.lng], [pickup.lat, pickup.lng]];
+          const carRaw = [[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]];
+          const w2Raw = [[dropoff.lat, dropoff.lng], [it.lat, it.lng]];
+          const [w1, carSnapped, w2] = await Promise.all([
+            fetchOsrmRoute('foot', w1Raw),
+            fetchOsrmRoute('driving', carRaw),
+            fetchOsrmRoute('foot', w2Raw),
+          ]);
+          const leg1Pts = (w1 && w1.points) ? w1.points : w1Raw;
+          const leg2Pts = (carSnapped && carSnapped.points) ? carSnapped.points : carRaw;
+          const leg3Pts = (w2 && w2.points) ? w2.points : w2Raw;
+          state.routeLegs = [
+            { pts: leg1Pts, color: '#1b7a4a', dashed: true },
+            { pts: leg2Pts, color: '#0369a1', dashed: false },
+            { pts: leg3Pts, color: '#1b7a4a', dashed: true },
+          ];
+          pts = [...leg1Pts, ...leg2Pts, ...leg3Pts];
+          distM = (w1 ? w1.distance_m : 0) + (carSnapped ? carSnapped.distance_m : distM) + (w2 ? w2.distance_m : 0);
+          durS = (w1 ? w1.duration_s : 0) + (carSnapped ? carSnapped.duration_s : durS) + (w2 ? w2.duration_s : 0);
+          const pName = isAr ? (pickup.name_ar || '') : (pickup.name_en || '');
+          const dName = isAr ? (dropoff.name_ar || '') : (dropoff.name_en || '');
+          state.routeMarkers = [
+            { lat: pickup.lat, lng: pickup.lng, color: '#0369a1', label: (isAr ? '🚗 نقطة ركوب السيارة: ' : '🚗 Pickup: ') + pName },
+            { lat: dropoff.lat, lng: dropoff.lng, color: '#0369a1', label: (isAr ? '🏁 نقطة النزول: ' : '🏁 Drop-off: ') + dName },
+          ];
+          state.routeColor = '#0369a1';
+          const distTxt = distM >= 1000 ? `${(distM / 1000).toFixed(1)} ${t('kmUnit')}` : `${distM} ${isAr ? 'م' : 'm'}`;
+          const minTxt = Math.max(1, Math.round(durS / 60));
+          const stopsTxt = (pName && dName) ? ` (${pName} ← ${dName})` : '';
+          state.routeMeta = isAr
+            ? `🟢 مشي للركوب · 🚗 سيارة${stopsTxt} · ${distTxt} · ~${minTxt} د`
+            : `🟢 Walk · 🚗 Car${stopsTxt} · ${distTxt} · ~${minTxt} min`;
+        } else {
+          const d = await fetchOsrmRoute('driving', pts);
+          if (d && Array.isArray(d.points) && d.points.length >= 2) {
+            pts = d.points;
+            distM = d.distance_m;
+            durS = d.duration_s;
+          }
+        }
+      } else {
+        const d = await fetchOsrmRoute(prof, pts);
+        if (d && Array.isArray(d.points) && d.points.length >= 2) {
           pts = d.points;
           distM = d.distance_m;
           durS = d.duration_s;
         }
-      } catch (_) {}
+      }
       state.routePts = pts;
       state.routeColor = prof === 'foot' ? '#15803d' : '#0369a1';
       const distTxt = distM >= 1000 ? `${(distM / 1000).toFixed(1)} ${t('kmUnit')}` : `${distM} ${isAr ? 'م' : 'm'}`;
@@ -1112,12 +1411,9 @@
       state.routeMeta = `${prof === 'foot' ? '🚶' : '🚗'} ${distTxt} · ~${minTxt} ${isAr ? 'دقيقة داخل التطبيق' : 'min in-app route'}`;
     }
 
+    state.routeMode = mode;
     renderMarkersAndLayers();
-    const statusEl = document.getElementById('tmapSheetRouteStatus');
-    if (statusEl) {
-      statusEl.style.display = 'block';
-      statusEl.textContent = state.routeMeta;
-    }
+    renderBottomSheet(it, true);
     fitBoundsToPoints(state.routePts);
   }
 
@@ -1305,7 +1601,7 @@
     if (params.get('theme') && PRESETS.some((p) => p.id === params.get('theme'))) {
       state.preset = params.get('theme');
     } else {
-      state.preset = 'all';
+      state.preset = 'seerah';
     }
     const focusSlug = params.get('focus') || '';
     document.body.classList.toggle('tmap-embed-mode', state.embed);
@@ -1385,6 +1681,8 @@
     state.embed = false;
     state.selectedItem = null;
     state.routePts = null;
+    state.routeLegs = null;
+    state.routeMarkers = null;
     state.routeMeta = null;
     document.body.classList.remove('tmap-embed-mode');
     if (state.gpsWatchId != null && navigator.geolocation) {
@@ -1480,9 +1778,21 @@
       if (it) selectMapItem(it, true);
     },
     closeSheet() {
+      if (Array.isArray(state.routePts) && state.routePts.length >= 2 && state.selectedItem) {
+        renderBottomSheet(state.selectedItem, true);
+        return;
+      }
+      state.selectedItem = null;
+      renderBottomSheet(null);
+      renderMarkersAndLayers();
+    },
+    clearRoute() {
       state.selectedItem = null;
       state.routePts = null;
+      state.routeLegs = null;
+      state.routeMarkers = null;
       state.routeMeta = null;
+      state.routeMode = null;
       renderBottomSheet(null);
       renderMarkersAndLayers();
     },

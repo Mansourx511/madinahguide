@@ -166,12 +166,38 @@ async function fetchStreetGeometry(profile, latLngList) {
   if (window.__mgRoadGeomCache.has(cacheKey)) {
     return window.__mgRoadGeomCache.get(cacheKey);
   }
+  const lsKey = `mg_route_v2_${cacheKey}`;
   try {
-    const r = await fetch(`/api/route-geometry?profile=${encodeURIComponent(normProfile)}&coords=${encodeURIComponent(coordStr)}`);
+    const cachedRaw = localStorage.getItem(lsKey);
+    if (cachedRaw) {
+      const parsed = JSON.parse(cachedRaw);
+      if (parsed && parsed.ok && Array.isArray(parsed.points) && parsed.points.length >= 2) {
+        window.__mgRoadGeomCache.set(cacheKey, parsed);
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  try {
+    const baseUrl = normProfile === 'foot'
+      ? 'https://routing.openstreetmap.de/routed-foot/route/v1/foot'
+      : 'https://router.project-osrm.org/route/v1/driving';
+    const url = `${baseUrl}/${coordStr}?overview=full&geometries=geojson`;
+    const r = await fetch(url);
     if (!r.ok) return null;
-    const d = await r.json();
-    if (!d || !d.ok || !Array.isArray(d.points) || d.points.length < 2) return null;
+    const data = await r.json();
+    const route = data && Array.isArray(data.routes) ? data.routes[0] : null;
+    const coords = route && route.geometry && Array.isArray(route.geometry.coordinates)
+      ? route.geometry.coordinates
+      : null;
+    if (!coords || coords.length < 2) return null;
+    const d = {
+      ok: true,
+      points: coords.map(([lng, lat]) => [lat, lng]),
+      distance_m: Math.round(Number(route.distance) || 0),
+      duration_s: Math.round(Number(route.duration) || 0),
+    };
     window.__mgRoadGeomCache.set(cacheKey, d);
+    try { localStorage.setItem(lsKey, JSON.stringify(d)); } catch (_) {}
     return d;
   } catch (_) {
     return null;
