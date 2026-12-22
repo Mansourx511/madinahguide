@@ -257,7 +257,7 @@ function centerHomeMapOnVisitor(interactive = false) {
   };
 
   if (!interactive && window.__mgVisitorOrigin && window.__mgVisitorOrigin.source === 'gps' && !window.__mgVisitorOrigin.outsideMadinah) {
-    applyMarker(window.__mgVisitorOrigin.lat, window.__mgVisitorOrigin.lng, isAr ? 'موقعك الحالي' : 'Your Location');
+    applyMarker(window.__mgVisitorOrigin.lat, window.__mgVisitorOrigin.lng, (window.MG_I18N && MG_I18N.t) ? MG_I18N.t('mtYourLocation') : (isAr ? 'موقعك الحالي' : 'Your Location'));
     return;
   }
   if (!navigator.geolocation) {
@@ -278,7 +278,7 @@ function centerHomeMapOnVisitor(interactive = false) {
         label_en: inMadinah ? 'Your Current Location (GPS)' : 'Your Location (Outside Madinah)',
       };
       if (inMadinah) {
-        applyMarker(lat, lng, isAr ? 'موقعك الحالي' : 'Your Location');
+        applyMarker(lat, lng, (window.MG_I18N && MG_I18N.t) ? MG_I18N.t('mtYourLocation') : (isAr ? 'موقعك الحالي' : 'Your Location'));
       } else {
         applyMarker(ORIGIN_PRESETS.nabawi.lat, ORIGIN_PRESETS.nabawi.lng, isAr ? 'المسجد النبوي الشريف (الحرم) — موقع افتراضي' : 'Al-Masjid an-Nabawi (Al-Haram) — Default');
       }
@@ -360,7 +360,7 @@ function requestVisitorGpsForPlaceRoute(silent = false) {
     return;
   }
   if (!silent && statusEl) {
-    statusEl.textContent = isAr ? '📍 جاري تحديد موقعك الحالي (GPS)...' : '📍 Detecting your live GPS location...';
+    statusEl.textContent = `📍 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('mtDetectingGps') : (isAr ? 'جاري تحديد موقعك الحالي (GPS)...' : 'Detecting your live GPS location...')}`;
   }
   const geoPromise = (window.MG_NATIVE && window.MG_NATIVE.getCurrentPositionNative)
     ? window.MG_NATIVE.getCurrentPositionNative({ timeout: 8000, maximumAge: 120000 })
@@ -459,7 +459,7 @@ function renderPlaceRouteOnMap(place, origin) {
     iconAnchor: [11, 11],
   });
   const originMarker = L.marker([oLat, oLng], { icon: originIcon, zIndexOffset: 950 }).addTo(placeRouteLayer);
-  originMarker.bindPopup(`<b>📍 ${esc(isAr ? 'نقطة البداية' : 'Start Point')}</b><br/>${esc(originName)}`);
+  originMarker.bindPopup(`<b>📍 ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('mtStartPoint') : (isAr ? 'نقطة البداية' : 'Start Point'))}</b><br/>${esc(originName)}`);
 
   // 2. Destination Marker
   const destIcon = L.divIcon({
@@ -521,7 +521,7 @@ function renderPlaceRouteOnMap(place, origin) {
       if (isHaramToQubaWalk) {
         const jadehIcon = L.divIcon({
           className: 'custom-pin',
-          html: `<div style="background:#c9a227;color:#09271d;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap">🚶 ${esc(isAr ? 'جادة قباء للمشاة' : 'Quba Walkway')}</div>`,
+          html: `<div style="background:#c9a227;color:#09271d;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap">🚶 ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('mtQubaWalkway') : (isAr ? 'جادة قباء للمشاة' : 'Quba Walkway'))}</div>`,
           iconSize: [96, 22],
           iconAnchor: [48, 11],
         });

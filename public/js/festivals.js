@@ -452,7 +452,7 @@ async function renderFestivalDetailPage(id) {
   const app = document.getElementById('app');
   const isAr = currentLang === 'ar';
   if (!id) { navigateTo('#/festivals'); return; }
-  app.innerHTML = `<div class="container" style="padding:32px 0;text-align:center;color:#6b7280">${isAr ? 'جاري تحميل تفاصيل الفعالية...' : 'Loading event details...'}</div>`;
+  app.innerHTML = `<div class="container" style="padding:32px 0;text-align:center;color:#6b7280">${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('loadingEventDetails') : (isAr ? 'جاري تحميل تفاصيل الفعالية...' : 'Loading event details...')}</div>`;
 
   try {
     const res = await fetch(`/api/festivals/${id}`);

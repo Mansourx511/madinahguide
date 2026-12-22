@@ -379,7 +379,7 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px">
           <div style="flex:1;min-width:250px">
             <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.5);color:#fde68a;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:800;margin-bottom:8px">
-              🗺️ ${esc(isAr ? 'الخريطة الداخلية الرسمية للحرمين (3D) · دليل الخدمات' : 'Official Haramain 3D Indoor Map & Services')}
+              🗺️ ${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('imams3dMapTitle') : (isAr ? 'الخريطة الداخلية الرسمية للحرمين (3D) · دليل الخدمات' : 'Official Haramain 3D Indoor Map & Services'))}
             </div>
             <h3 style="margin:0 0 6px;color:#fff;font-size:20px">${esc(isAr ? 'دليل أبواب ومصليات وخدمات المسجد النبوي الشريف' : 'Al-Masjid an-Nabawi Gates, Prayer Zones & Services Guide')}</h3>
             <p style="margin:0;color:#d1fae5;font-size:13.5px;line-height:1.7">
@@ -390,7 +390,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn btn-gold mg-online-video-only" onclick="MG_IMAMS.toggleHaramainMapFrame('haramain3dMapSlot')">
-              🗺️ ${esc(isAr ? 'فتح الخريطة التفاعلية 3D هنا' : 'Open 3D Indoor Map Here')}
+              🗺️ ${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('imamsOpen3dMapBtn') : (isAr ? 'فتح الخريطة التفاعلية 3D هنا' : 'Open 3D Indoor Map Here'))}
             </button>
             <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="tel:1966">📞 ${esc(isAr ? 'العناية بالضيوف 1966' : 'Guest Care 1966')}</a>
             <a class="btn btn-outline mg-online-video-only" style="color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="${esc(mapUrl)}" target="_blank" rel="noopener">↗ ${esc(isAr ? 'بملء الشاشة' : 'Full Screen')}</a>

@@ -236,12 +236,12 @@ async function renderPlaceDetail(slug) {
           </div>
           <div id="placeMiniMap"></div>
           <div class="transit-map-legend">
-            <span><i style="background:#2563eb"></i> ${esc(isAr ? 'موقعك (البداية)' : 'Your Location (Start)')}</span>
-            <span><i style="background:#0f3d2e"></i> ${esc(isAr ? 'الوجهة' : 'Destination')}</span>
-            <span><i style="border-top:3px dashed #2563eb;background:transparent;height:0;width:16px;border-radius:0"></i> ${esc(isAr ? 'مشي للمحطة' : 'Walk to stop')}</span>
-            <span><i style="background:#0f766e;height:4px;width:16px;border-radius:2px"></i> ${esc(isAr ? 'مسار النقل العام' : 'Public Bus Route')}</span>
-            <span><i style="background:#d97706"></i> ${esc(isAr ? 'محطة تغيير الباص' : 'Bus Transfer')}</span>
-            ${(window.MG_SUBSITES && window.MG_SUBSITES.getSubsitesForPlace(p).length) ? `<span><i style="background:#7c3aed"></i> ${esc(isAr ? 'معالم داخلية / مجاورة (مشي)' : 'Walkable Sub-sites')}</span>` : ''}
+            <span><i style="background:#2563eb"></i> ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('pdYourLocation') : (isAr ? 'موقعك (البداية)' : 'Your Location (Start)'))}</span>
+            <span><i style="background:#0f3d2e"></i> ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('pdDestination') : (isAr ? 'الوجهة' : 'Destination'))}</span>
+            <span><i style="border-top:3px dashed #2563eb;background:transparent;height:0;width:16px;border-radius:0"></i> ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('pdWalkToStop') : (isAr ? 'مشي للمحطة' : 'Walk to stop'))}</span>
+            <span><i style="background:#0f766e;height:4px;width:16px;border-radius:2px"></i> ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('pdPublicBusRoute') : (isAr ? 'مسار النقل العام' : 'Public Bus Route'))}</span>
+            <span><i style="background:#d97706"></i> ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('pdBusTransfer') : (isAr ? 'محطة تغيير الباص' : 'Bus Transfer'))}</span>
+            ${(window.MG_SUBSITES && window.MG_SUBSITES.getSubsitesForPlace(p).length) ? `<span><i style="background:#7c3aed"></i> ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('pdWalkableSubsites') : (isAr ? 'معالم داخلية / مجاورة (مشي)' : 'Walkable Sub-sites'))}</span>` : ''}
             <span style="margin-inline-start:auto;color:#6b7280">💡 ${esc(isAr ? 'انقر على أي نقطة في الخريطة لتغيير موقع الانطلاق' : 'Click anywhere on the map to move your start point')}</span>
           </div>
           <div id="placeTransitGuide" style="margin-top:12px"></div>
@@ -310,12 +310,12 @@ async function renderPlaceDetail(slug) {
                 <b data-no-translate="1">${esc(r.reviewer_name || (isAr ? 'زائر' : 'Visitor'))}</b>
                 <span style="color:#f59e0b">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
                 <span data-no-translate="1" style="font-size:11px;padding:2px 7px;border-radius:999px;background:#f3f4f6;color:#374151;font-weight:700">${esc(lMeta.label)}</span>
-                ${r._sameLang ? `<span style="font-size:11px;padding:2px 7px;border-radius:999px;background:#d1fae5;color:#065f46;font-weight:800">🌐 ${isAr ? 'بلغتك' : 'Your Language'}</span>` : ''}
+                ${r._sameLang ? `<span style="font-size:11px;padding:2px 7px;border-radius:999px;background:#d1fae5;color:#065f46;font-weight:800">🌐 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('pdYourLanguage') : (isAr ? 'بلغتك' : 'Your Language')}</span>` : ''}
               </div>
               <div style="font-size:12px;color:#6b7280">${esc(String(r.created_at || '').slice(0, 10))} · <button class="btn-soft" style="border:none;cursor:pointer;color:#b91c1c;font-size:12px" onclick="reportReview(${r.id})">${isAr ? 'إبلاغ' : 'Report'}</button></div>
             </div>
             <p data-no-translate="1" dir="${rDir}" lang="${esc(r._lang)}" style="margin:7px 0 4px;line-height:1.75;text-align:${rDir === 'rtl' ? 'right' : 'left'}">${esc(r.comment)}</p>
-            ${r.reply_text ? `<div style="background:var(--green-soft);padding:8px 12px;border-radius:8px;font-size:13px"><b>${isAr ? 'رد إدارة الموقع:' : 'Management Reply:'}</b> <span>${esc(r.reply_text)}</span></div>` : ''}
+            ${r.reply_text ? `<div style="background:var(--green-soft);padding:8px 12px;border-radius:8px;font-size:13px"><b>${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('pdManagementReply') : (isAr ? 'رد إدارة الموقع:' : 'Management Reply:')}</b> <span>${esc(r.reply_text)}</span></div>` : ''}
           </div>`;
         }).join('') || `<p style="color:#6b7280">${isAr ? 'لا توجد تعليقات معتمدة بعد. كن أول من يشارك تجربته!' : 'No approved reviews yet. Be the first to share your experience!'}</p>`}
       </div>

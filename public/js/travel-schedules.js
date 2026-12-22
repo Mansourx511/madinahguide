@@ -165,8 +165,8 @@
   function renderTrainHighlightCard(tr, leg, isAr) {
     const isDep = leg === 'DEPARTURE';
     const title = isDep
-      ? (isAr ? '🚆 أقرب قطار مغادر من المدينة' : '🚆 Next Departure from Madinah')
-      : (isAr ? '🚉 أقرب قطار واصل إلى المدينة' : '🚉 Next Arrival to Madinah');
+      ? `🚆 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('trvNextDepTrain') : (isAr ? 'أقرب قطار مغادر من المدينة' : 'Next Departure from Madinah')}`
+      : `🚉 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('trvNextArrTrain') : (isAr ? 'أقرب قطار واصل إلى المدينة' : 'Next Arrival to Madinah')}`;
     const accent = isDep ? '#92400e' : '#0f3d2e';
     const bg = isDep ? '#fffbeb' : '#f8fafc';
     const border = isDep ? '#fde68a' : '#cbd5e1';
