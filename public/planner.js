@@ -259,7 +259,7 @@
       trips: [
         {
           id: 'trip-1',
-          name: 'رحلتي إلى المدينة المنورة',
+          name: (global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDefaultTripName') : 'رحلتي إلى المدينة المنورة',
           days: { 1: [], 2: [], 3: [] },
         },
       ],
@@ -357,7 +357,7 @@
     const params = new URLSearchParams(qs || '');
     const initialTab = params.get('tab') || 'builder';
 
-    app.innerHTML = `<div class="container" style="padding:28px 16px"><div class="card">${isAr ? 'جاري تجهيز مخطط رحلتك إلى المدينة المنورة...' : 'Loading Madinah Trip Planner...'}</div></div>`;
+    app.innerHTML = `<div class="container" style="padding:28px 16px"><div class="card">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerLoading') : (isAr ? 'جاري تجهيز مخطط رحلتك إلى المدينة المنورة...' : 'Loading Madinah Trip Planner...')}</div></div>`;
 
     const [places] = await Promise.all([
       ensurePlannerPlaces(),
@@ -391,7 +391,7 @@
               <div style="display:inline-block;background:rgba(201,162,39,0.2);color:#fde68a;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:6px">
                 ${isAr ? 'مفتوح للجميع دون تسجيل دخول' : 'No Login Required · Saved Locally'}
               </div>
-              <h1 style="margin:0 0 4px;color:#fff;font-size:24px">🗓️ ${isAr ? 'ابنِ مسارك ومخطط رحلتك في المدينة المنورة' : 'Madinah Trip Planner & Itineraries'}</h1>
+              <h1 style="margin:0 0 4px;color:#fff;font-size:24px">🗓️ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPageTitle') : (isAr ? 'ابنِ مسارك ومخطط رحلتك في المدينة المنورة' : 'Madinah Trip Planner & Itineraries')}</h1>
               <p style="margin:0;color:#d1fae5;font-size:13.5px">
                 ${isAr ? 'رتّب زيارتك يوماً بيوم، اختر من المسارات المقترحة أو أضف من الخريطة مباشرة، واعرض مسارك داخل التطبيق أو احفظه في التقويم.' : 'Build your day-by-day Madinah itinerary from curated trails or map pins, view routes in-app, or save to Calendar.'}
               </p>
@@ -406,7 +406,7 @@
         <div class="card" style="background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%);border:1.5px solid #c9a227;margin-bottom:16px">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
             <div>
-              <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner'}</h2>
+              <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiTitle') : (isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner')}</h2>
               <div style="font-size:12.5px;color:#4b5563">${isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).'}</div>
             </div>
           </div>
@@ -437,7 +437,7 @@
             <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
               placeholder="${esc(isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...')}" />
             <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
-              ✨ ${isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan'}
+              ✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerGenerateBtn') : (isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan')}
             </button>
           </div>
           <div id="aiPlannerSummary" style="margin-top:10px;display:${global.__mgLastAiSummary ? 'block' : 'none'};background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.65">
@@ -449,8 +449,8 @@
           <div class="planner-panel card" style="margin:0">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
               <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <button type="button" class="chip ${initialTab !== 'suggested' ? 'active' : ''}" id="tabBuilderBtn" onclick="MG_PLANNER.switchPlannerTab('builder')">📝 ${isAr ? 'مسار رحلتي' : 'My Itinerary'}</button>
-                <button type="button" class="chip ${initialTab === 'suggested' ? 'active' : ''}" id="tabSuggestedBtn" onclick="MG_PLANNER.switchPlannerTab('suggested')">✨ ${isAr ? 'مسارات مقترحة' : 'Suggested Routes'} (${suggested.length})</button>
+                <button type="button" class="chip ${initialTab !== 'suggested' ? 'active' : ''}" id="tabBuilderBtn" onclick="MG_PLANNER.switchPlannerTab('builder')">📝 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerMyItinerary') : (isAr ? 'مسار رحلتي' : 'My Itinerary')}</button>
+                <button type="button" class="chip ${initialTab === 'suggested' ? 'active' : ''}" id="tabSuggestedBtn" onclick="MG_PLANNER.switchPlannerTab('suggested')">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerSuggestedRoutes') : (isAr ? 'مسارات مقترحة' : 'Suggested Routes')} (${suggested.length})</button>
               </div>
               <select class="input" style="width:auto;min-width:170px;padding:6px 10px;font-size:13px" onchange="MG_PLANNER.selectTrip(this.value)">
                 ${st.trips.map(tr => `<option value="${esc(tr.id)}" ${tr.id === trip.id ? 'selected' : ''}>${esc(tr.name)}</option>`).join('')}
@@ -481,7 +481,7 @@
                   <div style="font-size:28px;margin-bottom:6px">🧭</div>
                   <div style="font-weight:800;color:#0f3d2e;margin-bottom:4px">${isAr ? `لا توجد محطات في اليوم ${activeDay} بعد` : `No stops in Day ${activeDay} yet`}</div>
                   <div style="font-size:13px;margin-bottom:12px">${isAr ? 'اضغط على أي معلم في الخريطة أو اختر من القائمة أعلاه أو استورد مساراً جاهزاً.' : 'Tap any pin on the map, pick from the dropdown above, or load a suggested route.'}</div>
-                  <button type="button" class="btn btn-gold" onclick="MG_PLANNER.switchPlannerTab('suggested')">✨ ${isAr ? 'استعراض المسارات المقترحة' : 'Browse Suggested Routes'}</button>
+                  <button type="button" class="btn btn-gold" onclick="MG_PLANNER.switchPlannerTab('suggested')">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerBrowseSuggested') : (isAr ? 'استعراض المسارات المقترحة' : 'Browse Suggested Routes')}</button>
                 </div>
               ` : `
                 <div class="planner-stops-list">
@@ -684,7 +684,7 @@
         <div class="card" style="background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%);border:1.5px solid #c9a227;margin-bottom:16px">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
             <div>
-              <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner'}</h2>
+              <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiTitle') : (isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner')}</h2>
               <div style="font-size:12.5px;color:#4b5563">${isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).'}</div>
             </div>
           </div>
@@ -715,7 +715,7 @@
             <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
               placeholder="${esc(isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...')}" />
             <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
-              ✨ ${isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan'}
+              ✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerGenerateBtn') : (isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan')}
             </button>
           </div>
           <div id="aiPlannerSummary" style="margin-top:10px;display:${global.__mgLastAiSummary ? 'block' : 'none'};background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.65">
@@ -1088,7 +1088,7 @@
         const b2 = document.getElementById('aiGenerateBtn');
         if (b2) {
           b2.disabled = false;
-          b2.textContent = isAr ? '✨ توليد خطة ذكية الآن' : '✨ Generate Smart Plan';
+          b2.textContent = '✨ ' + ((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerGenerateBtn') : (isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan'));
         }
       }
     },
