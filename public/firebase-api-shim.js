@@ -1092,7 +1092,9 @@
       start_hour: best.hour,
       end_hour: String((Number(best.hour.slice(0, 2)) + 2) % 24).padStart(2, '0') + ':00',
       avg_temp: best.temp, avg_score: best.score,
-      label: lang === 'ar' ? ('من ' + best.hour + ' لمدة ساعتين (~' + best.temp + '°م)') : ('From ' + best.hour + ' for 2h (~' + best.temp + '°C)'),
+      label: (typeof window !== 'undefined' && window.MG_I18N && window.MG_I18N.t)
+        ? (window.MG_I18N.t('weatherFrom', lang) + ' ' + best.hour + ' ' + window.MG_I18N.t('weatherFor2h', lang) + ' (~' + best.temp + '°C)')
+        : (lang === 'ar' ? ('من ' + best.hour + ' لمدة ساعتين (~' + best.temp + '°م)') : ('From ' + best.hour + ' for 2h (~' + best.temp + '°C)')),
     } : null;
 
     return jsonResponse({

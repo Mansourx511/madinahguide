@@ -658,14 +658,14 @@
             <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px">
               <div style="font-weight:800;color:#fde68a;margin-bottom:4px">💳 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trFaresTitle') : (isAr ? 'التعرفة وطرق الدفع الذكي' : 'Fares & Smart Payment')}</div>
               <div style="color:#ecfdf5;line-height:1.6">
-                ${isAr ? '<b>3.45 ريال</b> لكافة المسارات (بما فيها مسار 300) · <b>11.50 ريال</b> لمسار المطار 400 فقط · الدفع عبر التطبيق أو بطاقة الحافلات أو <b>Apple Pay / البطاقة البنكية</b>.' : '<b>3.45 SAR</b> on all routes (incl. Route 300) · <b>11.50 SAR</b> on Airport Route 400 only · Pay via App, Bus Card, or <b>Apple Pay / Bank Card</b>.'}
+                ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trFaresDesc') : (isAr ? '<b>3.45 ريال</b> لكافة المسارات (بما فيها مسار 300) · <b>11.50 ريال</b> لمسار المطار 400 فقط · الدفع عبر التطبيق أو بطاقة الحافلات أو <b>Apple Pay / البطاقة البنكية</b>.' : '<b>3.45 SAR</b> on all routes (incl. Route 300) · <b>11.50 SAR</b> on Airport Route 400 only · Pay via App, Bus Card, or <b>Apple Pay / Bank Card</b>.')}
               </div>
             </div>
             <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px">
               <div style="font-weight:800;color:#fde68a;margin-bottom:4px">📞 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trCustomerSupport') : (isAr ? 'خدمة المستفيدين الرسمية' : 'Official Customer Support')}</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
                 <a class="btn btn-soft" style="padding:5px 10px;font-size:12px;text-decoration:none" href="tel:${esc(supportPhone)}">📞 ${esc(supportPhone)}</a>
-                <a class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="mailto:madinahbus@mda.gov.sa">✉️ ${isAr ? 'مراسلة' : 'Email'}</a>
+                <a class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="mailto:madinahbus@mda.gov.sa">✉️ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trEmailBtn') : (isAr ? 'مراسلة' : 'Email')}</a>
               </div>
             </div>
           </div>
@@ -726,9 +726,9 @@
         <div class="planner-split-grid">
           <div class="planner-panel card" style="margin:0">
             <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
-              <input class="input" id="transportSearchInput" value="${esc(transportState.q)}" placeholder="${isAr ? 'ابحث عن رقم مسار أو محطة (مثل: المطار، قباء، 400)...' : 'Search route or stop (e.g. Airport, Quba, 400)...'}" oninput="MG_TRANSPORT_UI.setQuery(this.value)" />
+              <input class="input" id="transportSearchInput" value="${esc(transportState.q)}" placeholder="${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trSearchPlaceholder') : (isAr ? 'ابحث عن رقم مسار أو محطة (مثل: المطار، قباء، 400)...' : 'Search route or stop (e.g. Airport, Quba, 400)...')}" oninput="MG_TRANSPORT_UI.setQuery(this.value)" />
               <select class="input" style="width:auto" onchange="MG_TRANSPORT_UI.setDir(this.value)">
-                <option value="both" ${transportState.dir === 'both' ? 'selected' : ''}>${isAr ? 'الذهاب والعودة' : 'Both Ways'}</option>
+                <option value="both" ${transportState.dir === 'both' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trDirBoth') : (isAr ? 'الذهاب والعودة' : 'Both Ways')}</option>
                 <option value="forward" ${transportState.dir === 'forward' ? 'selected' : ''}>${isAr ? 'اتجاه الذهاب ←' : 'Outbound →'}</option>
                 <option value="reverse" ${transportState.dir === 'reverse' ? 'selected' : ''}>${isAr ? 'اتجاه العودة →' : 'Return ←'}</option>
               </select>
@@ -762,7 +762,7 @@
                       </div>
                       ${r.official_url ? `<div style="margin-top:8px"><a class="btn btn-soft" style="font-size:12px;padding:5px 10px" href="${esc(r.official_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${isAr ? 'الموقع الرسمي والتذاكر ↗' : 'Official Portal ↗'}</a></div>` : ''}
                     ` : `
-                      <div style="font-size:12px;color:#6b7280">${r.stops_official || orderedStops.length} ${isAr ? 'محطة توقف رسمية — اضغط لعرض المحطات على الخريطة' : 'official stops — click to view on map'}</div>
+                      <div style="font-size:12px;color:#6b7280">${r.stops_official || orderedStops.length} ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trOfficialStopsClick') : (isAr ? 'محطة توقف رسمية — اضغط لعرض المحطات على الخريطة' : 'official stops — click to view on map')}</div>
                     `}
                   </div>
                 `;
