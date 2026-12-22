@@ -62,7 +62,7 @@ async function renderVisitorPlacesPage() {
                 ${vp.working_hours ? `<div>🕒 ${esc(vp.working_hours)}</div>` : ''}
                 ${vp.pricing_info ? `<div>💵 ${esc(vp.pricing_info)}</div>` : ''}
                 ${vp.phone ? `<div>📞 ${esc(vp.phone)}</div>` : ''}
-                ${vp.google_maps_url ? `<button type="button" class="btn btn-soft" style="margin-top:4px;text-align:center" data-map-title="${esc(vp.place_name || '')}" data-map-subtitle="${esc(vp.district || '')}" data-map-url="${esc(vp.google_maps_url || '')}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)">🗺️ ${isAr ? 'عرض على الخريطة داخل التطبيق' : 'View on In-App Map'}</button>` : ''}
+                ${vp.google_maps_url ? `<button type="button" class="btn btn-soft" style="margin-top:4px;text-align:center" data-map-title="${esc(vp.place_name || '')}" data-map-subtitle="${esc(vp.district || '')}" data-map-url="${esc(vp.google_maps_url || '')}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)">🗺️ ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorViewOnMapBtn') : (isAr ? 'عرض على الخريطة داخل التطبيق' : 'View on In-App Map')}</button>` : ''}
               </div>
             </article>
           `).join('')}
