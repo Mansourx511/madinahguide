@@ -2465,3 +2465,25 @@ img.fijaj-watermark {
 
 /* Fix alignment issues */
 .brand-badge, .btn, .cat-svg-badge, .place-fav-float, .carousel-btn, .ios-tab, .ios-tab-ico, .ios-tab-badge, .ios-install-banner-close, .ios-sheet-step-ico, .mg-subsite-num, .mg-subsite-pin, .transit-step-dot, .planner-stop-num, .ig-ann-icon, .modal-backdrop { justify-content: center !important; }
+
+@keyframes fijajBannerLogoPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.35));
+  }
+  50% {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.7));
+  }
+}
+
+.fijaj-banner-logo-pulse {
+  animation: fijajBannerLogoPulse 2.8s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fijaj-banner-logo-pulse {
+    animation: none;
+  }
+}

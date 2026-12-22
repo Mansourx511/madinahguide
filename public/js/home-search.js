@@ -237,7 +237,7 @@ async function renderHome(isBackgroundRefresh = false) {
       <section class="card" style="margin:26px 0 14px;background:linear-gradient(135deg,#09271d 0%,#0f3d2e 65%,#164e3b 100%);color:#fff;border:1.5px solid #c9a227;padding:22px 24px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px">
           <div role="button" tabindex="0" onclick="openAboutModal('identity')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAboutModal('identity');}" title="${esc(t('identityCardTitle'))}" style="width:108px;height:108px;border-radius:20px;background:transparent !important;border:none !important;padding:0;flex-shrink:0;box-shadow:none !important;cursor:pointer;display:flex;justify-content:center;align-items:center;margin:0 auto">
-            <img src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:14px" loading="lazy" />
+            <img class="fijaj-banner-logo-pulse" src="/images/fijaj_3d_logo_transparent4.png" alt="فِجَاج — إلى طيبة، من كلِّ فجٍّ عميق" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:14px" loading="lazy" />
           </div>
           <div style="flex:1;min-width:250px">
             <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.2);border:1px solid rgba(245,223,152,0.55);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:8px">
