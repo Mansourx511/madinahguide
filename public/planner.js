@@ -389,16 +389,16 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
             <div>
               <div style="display:inline-block;background:rgba(201,162,39,0.2);color:#fde68a;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:6px">
-                ${isAr ? 'مفتوح للجميع دون تسجيل دخول' : 'No Login Required · Saved Locally'}
+                ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerNoLoginBadge') : (isAr ? 'مفتوح للجميع دون تسجيل دخول' : 'No Login Required · Saved Locally')}
               </div>
               <h1 style="margin:0 0 4px;color:#fff;font-size:24px">🗓️ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPageTitle') : (isAr ? 'ابنِ مسارك ومخطط رحلتك في المدينة المنورة' : 'Madinah Trip Planner & Itineraries')}</h1>
               <p style="margin:0;color:#d1fae5;font-size:13.5px">
-                ${isAr ? 'رتّب زيارتك يوماً بيوم، اختر من المسارات المقترحة أو أضف من الخريطة مباشرة، واعرض مسارك داخل التطبيق أو احفظه في التقويم.' : 'Build your day-by-day Madinah itinerary from curated trails or map pins, view routes in-app, or save to Calendar.'}
+                ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPageSubtitle') : (isAr ? 'رتّب زيارتك يوماً بيوم، اختر من المسارات المقترحة أو أضف من الخريطة مباشرة، واعرض مسارك داخل التطبيق أو احفظه في التقويم.' : 'Build your day-by-day Madinah itinerary from curated trails or map pins, view routes in-app, or save to Calendar.')}
               </p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <a class="btn btn-gold" href="#/transport">🚌 ${isAr ? 'خارطة النقل وحافلات المدينة' : 'Madinah Transit Map'}</a>
-              <button type="button" class="btn btn-outline" onclick="MG_PLANNER.createNewTrip()">➕ ${isAr ? 'رحلة جديدة' : 'New Trip'}</button>
+              <a class="btn btn-gold" href="#/transport">🚌 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerTransitMapBtn') : (isAr ? 'خارطة النقل وحافلات المدينة' : 'Madinah Transit Map')}</a>
+              <button type="button" class="btn btn-outline" onclick="MG_PLANNER.createNewTrip()">➕ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerNewTripBtn') : (isAr ? 'رحلة جديدة' : 'New Trip')}</button>
             </div>
           </div>
         </div>
@@ -412,25 +412,25 @@
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
             <select id="aiDaysSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Days">
-              <option value="1">${isAr ? 'يوم واحد (1)' : '1 Day'}</option>
-              <option value="2" selected>${isAr ? 'يومان (2)' : '2 Days'}</option>
-              <option value="3">${isAr ? '3 أيام' : '3 Days'}</option>
+              <option value="1">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay1') : (isAr ? 'يوم واحد (1)' : '1 Day')}</option>
+              <option value="2" selected>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay2') : (isAr ? 'يومان (2)' : '2 Days')}</option>
+              <option value="3">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay3') : (isAr ? '3 أيام' : '3 Days')}</option>
             </select>
             <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Focus">
               <option value="balanced">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptBalanced') : (isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)')}</option>
-              <option value="seerah">${isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques'}</option>
-              <option value="heritage">${isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage'}</option>
-              <option value="family">${isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets'}</option>
+              <option value="seerah">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptSeerah') : (isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques')}</option>
+              <option value="heritage">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptHeritage') : (isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage')}</option>
+              <option value="family">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptFamily') : (isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets')}</option>
             </select>
             <select id="aiModeSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Transport">
-              <option value="walk">${isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus'}</option>
-              <option value="bus">${isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus'}</option>
-              <option value="car">${isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)'}</option>
+              <option value="walk">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeWalk') : (isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus')}</option>
+              <option value="bus">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeBus') : (isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus')}</option>
+              <option value="car">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeCar') : (isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)')}</option>
             </select>
             <select id="aiPaceSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Pace">
-              <option value="3">${isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)'}</option>
-              <option value="4" selected>${isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)'}</option>
-              <option value="5">${isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)'}</option>
+              <option value="3">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceRelaxed') : (isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)')}</option>
+              <option value="4" selected>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceBalanced') : (isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)')}</option>
+              <option value="5">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPacePacked') : (isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)')}</option>
             </select>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -461,7 +461,7 @@
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
                 ${[1, 2, 3].map(d => {
                   const cnt = (trip.days[d] || []).length;
-                  return `<button type="button" class="chip ${activeDay === d ? 'active' : ''}" onclick="MG_PLANNER.selectDay(${d})">${isAr ? `اليوم ${d}` : `Day ${d}`} (${cnt})</button>`;
+                  return `<button type="button" class="chip ${activeDay === d ? 'active' : ''}" onclick="MG_PLANNER.selectDay(${d})">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDayLabel') : (isAr ? 'اليوم' : 'Day')} ${d} (${cnt})</button>`;
                 }).join('')}
                 <span style="font-size:12px;color:#4b5563;margin-inline-start:auto">
                   📏 ${totalKm.toFixed(1)} ${isAr ? 'كم' : 'km'} · ⏱️ ~${estHours} ${isAr ? 'ساعة' : 'hrs'}
@@ -470,17 +470,17 @@
 
               <div style="display:flex;gap:6px;margin-bottom:12px">
                 <select class="input" id="plannerQuickAddSel" style="font-size:13px">
-                  <option value="">${isAr ? 'اختر مكاناً لإضافته إلى هذا اليوم...' : 'Choose a place to add to this day...'}</option>
+                  <option value="">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerChoosePlaceOpt') : (isAr ? 'اختر مكاناً لإضافته إلى هذا اليوم...' : 'Choose a place to add to this day...')}</option>
                   ${places.map(p => `<option value="${esc(p.slug)}">${esc(isAr ? p.name_ar : (p.name_en || p.name_ar))} — ${esc(p.area || '')}</option>`).join('')}
                 </select>
-                <button type="button" class="btn btn-green" onclick="MG_PLANNER.addSelectedQuickPlace()">+ ${isAr ? 'أضف' : 'Add'}</button>
+                <button type="button" class="btn btn-green" onclick="MG_PLANNER.addSelectedQuickPlace()">+ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAddBtn') : (isAr ? 'أضف' : 'Add')}</button>
               </div>
 
               ${dayItems.length === 0 ? `
                 <div style="background:#fcfaf5;border:1px dashed #c9a227;border-radius:14px;padding:22px;text-align:center;color:#4b5563">
                   <div style="font-size:28px;margin-bottom:6px">🧭</div>
-                  <div style="font-weight:800;color:#0f3d2e;margin-bottom:4px">${isAr ? `لا توجد محطات في اليوم ${activeDay} بعد` : `No stops in Day ${activeDay} yet`}</div>
-                  <div style="font-size:13px;margin-bottom:12px">${isAr ? 'اضغط على أي معلم في الخريطة أو اختر من القائمة أعلاه أو استورد مساراً جاهزاً.' : 'Tap any pin on the map, pick from the dropdown above, or load a suggested route.'}</div>
+                  <div style="font-weight:800;color:#0f3d2e;margin-bottom:4px">${(global.MG_I18N && global.MG_I18N.t) ? `${global.MG_I18N.t('plannerNoStopsYet')} (${activeDay})` : (isAr ? `لا توجد محطات في اليوم ${activeDay} بعد` : `No stops in Day ${activeDay} yet`)}</div>
+                  <div style="font-size:13px;margin-bottom:12px">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerEmptyDayHint') : (isAr ? 'اضغط على أي معلم في الخريطة أو اختر من القائمة أعلاه أو استورد مساراً جاهزاً.' : 'Tap any pin on the map, pick from the dropdown above, or load a suggested route.')}</div>
                   <button type="button" class="btn btn-gold" onclick="MG_PLANNER.switchPlannerTab('suggested')">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerBrowseSuggested') : (isAr ? 'استعراض المسارات المقترحة' : 'Browse Suggested Routes')}</button>
                 </div>
               ` : `
@@ -690,25 +690,25 @@
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
             <select id="aiDaysSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Days">
-              <option value="1">${isAr ? 'يوم واحد (1)' : '1 Day'}</option>
-              <option value="2" selected>${isAr ? 'يومان (2)' : '2 Days'}</option>
-              <option value="3">${isAr ? '3 أيام' : '3 Days'}</option>
+              <option value="1">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay1') : (isAr ? 'يوم واحد (1)' : '1 Day')}</option>
+              <option value="2" selected>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay2') : (isAr ? 'يومان (2)' : '2 Days')}</option>
+              <option value="3">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay3') : (isAr ? '3 أيام' : '3 Days')}</option>
             </select>
             <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Focus">
               <option value="balanced">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptBalanced') : (isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)')}</option>
-              <option value="seerah">${isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques'}</option>
-              <option value="heritage">${isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage'}</option>
-              <option value="family">${isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets'}</option>
+              <option value="seerah">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptSeerah') : (isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques')}</option>
+              <option value="heritage">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptHeritage') : (isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage')}</option>
+              <option value="family">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptFamily') : (isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets')}</option>
             </select>
             <select id="aiModeSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Transport">
-              <option value="walk">${isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus'}</option>
-              <option value="bus">${isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus'}</option>
-              <option value="car">${isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)'}</option>
+              <option value="walk">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeWalk') : (isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus')}</option>
+              <option value="bus">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeBus') : (isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus')}</option>
+              <option value="car">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeCar') : (isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)')}</option>
             </select>
             <select id="aiPaceSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Pace">
-              <option value="3">${isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)'}</option>
-              <option value="4" selected>${isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)'}</option>
-              <option value="5">${isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)'}</option>
+              <option value="3">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceRelaxed') : (isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)')}</option>
+              <option value="4" selected>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceBalanced') : (isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)')}</option>
+              <option value="5">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPacePacked') : (isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)')}</option>
             </select>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
