@@ -1,5 +1,5 @@
 /* Madinah Guide Independent Offline-First PWA Service Worker (v46 Unified Prayer Times + Nabawi Imams & Muezzins) */
-const CACHE_VERSION = 'fijaj-pwa-v131';
+const CACHE_VERSION = 'fijaj-pwa-v132';
 const MAP_CACHE = 'mg-offline-map-v25';
 const CORE_ASSETS = [
   '/',

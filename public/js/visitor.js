@@ -27,7 +27,7 @@ async function renderVisitorPlacesPage() {
 
       <div class="card" style="background:linear-gradient(135deg,#0f3d2e 0%,#16543f 100%);color:#fff;border:1px solid #d4af37;margin-bottom:20px">
         <div style="display:inline-block;background:rgba(212,175,55,0.22);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:8px">
-          ${isAr ? 'قسم مستقل لمشاركات المجتمع' : 'Independent Community Section'}
+          ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorCommunityBadge') : (isAr ? 'قسم مستقل لمشاركات المجتمع' : 'Independent Community Section')}
         </div>
         <h1 style="margin:0 0 6px;color:#fff;font-size:24px">👀 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorPlacesTitle') : (isAr ? 'المواقع التي أضافها الزوار' : 'Visitor-Submitted Places')}</h1>
         <p style="margin:0;color:#e5e7eb;font-size:14px;line-height:1.7">
