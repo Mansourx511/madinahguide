@@ -407,7 +407,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
             <div>
               <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiTitle') : (isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner')}</h2>
-              <div style="font-size:12.5px;color:#4b5563">${isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).'}</div>
+              <div style="font-size:12.5px;color:#4b5563">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiSubtitle') : (isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).')}</div>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
@@ -417,7 +417,7 @@
               <option value="3">${isAr ? '3 أيام' : '3 Days'}</option>
             </select>
             <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Focus">
-              <option value="balanced">${isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)'}</option>
+              <option value="balanced">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptBalanced') : (isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)')}</option>
               <option value="seerah">${isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques'}</option>
               <option value="heritage">${isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage'}</option>
               <option value="family">${isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets'}</option>
@@ -435,7 +435,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
-              placeholder="${esc(isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...')}" />
+              placeholder="${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerExtraPlaceholder') : (isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...'))}" />
             <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
               ✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerGenerateBtn') : (isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan')}
             </button>
@@ -631,38 +631,38 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
             <div style="flex:1;min-width:260px">
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-                <span style="background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.5);color:#fde68a;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">🚌 ${isAr ? '16 مساراً رئيسياً' : '16 Main Routes'}</span>
-                <span style="background:rgba(16,185,129,0.2);border:1px solid rgba(110,231,183,0.45);color:#d1fae5;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">📍 ${isAr ? '476 محطة توقف' : '476 Bus Stops'}</span>
-                <span style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">🚍 ${isAr ? '150 حافلة حديثة' : '150 Modern Buses'}</span>
+                <span style="background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.5);color:#fde68a;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">🚌 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trBadgeRoutes') : (isAr ? '16 مساراً رئيسياً' : '16 Main Routes')}</span>
+                <span style="background:rgba(16,185,129,0.2);border:1px solid rgba(110,231,183,0.45);color:#d1fae5;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">📍 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trBadgeStops') : (isAr ? '476 محطة توقف' : '476 Bus Stops')}</span>
+                <span style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">🚍 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trBadgeBuses') : (isAr ? '150 حافلة حديثة' : '150 Modern Buses')}</span>
               </div>
-              <h1 style="margin:0 0 5px;color:#fff;font-size:24px">🚌 ${isAr ? 'خارطة النقل وحافلات المدينة المنورة' : 'Madinah Transport & Bus Network Map'}</h1>
+              <h1 style="margin:0 0 5px;color:#fff;font-size:24px">🚌 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trHeroTitle') : (isAr ? 'خارطة النقل وحافلات المدينة المنورة' : 'Madinah Transport & Bus Network Map')}</h1>
               <p style="margin:0;color:#d1fae5;font-size:13.5px;line-height:1.65">
-                ${isAr ? 'شبكة حافلات المدينة الرسمية الكاملة (16 مساراً) بإحداثيات هيئة تطوير منطقة المدينة المنورة، مع قطار الحرمين والباص السياحي وجادة قباء.' : 'Complete official Madinah Bus network (16 routes) with MDA verified stop coordinates, Haramain Rail, Sightseeing Bus & Quba Walkway.'}
+                ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trHeroDesc') : (isAr ? 'شبكة حافلات المدينة الرسمية الكاملة (16 مساراً) بإحداثيات هيئة تطوير منطقة المدينة المنورة، مع قطار الحرمين والباص السياحي وجادة قباء.' : 'Complete official Madinah Bus network (16 routes) with MDA verified stop coordinates, Haramain Rail, Sightseeing Bus & Quba Walkway.')}
               </p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn btn-gold" onclick="MG_TRANSPORT_UI.findNearestStop()">📍 ${isAr ? 'أقرب محطة لموقعي' : 'Nearest Stop'}</button>
-              <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.45)" href="${esc(pdfMapUrl)}" target="_blank" rel="noopener">📄 ${isAr ? 'خريطة الشبكة PDF ↗' : 'Official Map PDF ↗'}</a>
-              <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.45)" href="https://madinahbus.mda.gov.sa/" target="_blank" rel="noopener">🌐 ${isAr ? 'بوابة حافلات المدينة ↗' : 'Madinah Bus Portal ↗'}</a>
+              <button type="button" class="btn btn-gold" onclick="MG_TRANSPORT_UI.findNearestStop()">📍 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trNearestStop') : (isAr ? 'أقرب محطة لموقعي' : 'Nearest Stop')}</button>
+              <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.45)" href="${esc(pdfMapUrl)}" target="_blank" rel="noopener">📄 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trOfficialPdf') : (isAr ? 'خريطة الشبكة PDF' : 'Official Map PDF')} ↗</a>
+              <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.45)" href="https://madinahbus.mda.gov.sa/" target="_blank" rel="noopener">🌐 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trBusPortal') : (isAr ? 'بوابة حافلات المدينة' : 'Madinah Bus Portal')} ↗</a>
             </div>
           </div>
 
           <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.18);display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;font-size:12.5px">
             <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px">
-              <div style="font-weight:800;color:#fde68a;margin-bottom:4px">📱 ${isAr ? 'حمّل تطبيق حافلات المدينة الرسمي' : 'Download Official Madinah Bus App'}</div>
+              <div style="font-weight:800;color:#fde68a;margin-bottom:4px">📱 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trDownloadApp') : (isAr ? 'حمّل تطبيق حافلات المدينة الرسمي' : 'Download Official Madinah Bus App')}</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
                 <a class="btn btn-gold" style="padding:5px 10px;font-size:12px;text-decoration:none" href="${esc(iosUrl)}" target="_blank" rel="noopener">🍎 App Store ↗</a>
                 <a class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:#fff;border-color:rgba(255,255,255,.5);text-decoration:none" href="${esc(androidUrl)}" target="_blank" rel="noopener">🤖 Google Play ↗</a>
               </div>
             </div>
             <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px">
-              <div style="font-weight:800;color:#fde68a;margin-bottom:4px">💳 ${isAr ? 'التعرفة وطرق الدفع الذكي' : 'Fares & Smart Payment'}</div>
+              <div style="font-weight:800;color:#fde68a;margin-bottom:4px">💳 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trFaresTitle') : (isAr ? 'التعرفة وطرق الدفع الذكي' : 'Fares & Smart Payment')}</div>
               <div style="color:#ecfdf5;line-height:1.6">
                 ${isAr ? '<b>3.45 ريال</b> لكافة المسارات (بما فيها مسار 300) · <b>11.50 ريال</b> لمسار المطار 400 فقط · الدفع عبر التطبيق أو بطاقة الحافلات أو <b>Apple Pay / البطاقة البنكية</b>.' : '<b>3.45 SAR</b> on all routes (incl. Route 300) · <b>11.50 SAR</b> on Airport Route 400 only · Pay via App, Bus Card, or <b>Apple Pay / Bank Card</b>.'}
               </div>
             </div>
             <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px">
-              <div style="font-weight:800;color:#fde68a;margin-bottom:4px">📞 ${isAr ? 'خدمة المستفيدين الرسمية' : 'Official Customer Support'}</div>
+              <div style="font-weight:800;color:#fde68a;margin-bottom:4px">📞 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trCustomerSupport') : (isAr ? 'خدمة المستفيدين الرسمية' : 'Official Customer Support')}</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
                 <a class="btn btn-soft" style="padding:5px 10px;font-size:12px;text-decoration:none" href="tel:${esc(supportPhone)}">📞 ${esc(supportPhone)}</a>
                 <a class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="mailto:madinahbus@mda.gov.sa">✉️ ${isAr ? 'مراسلة' : 'Email'}</a>
@@ -685,7 +685,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
             <div>
               <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiTitle') : (isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner')}</h2>
-              <div style="font-size:12.5px;color:#4b5563">${isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).'}</div>
+              <div style="font-size:12.5px;color:#4b5563">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiSubtitle') : (isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).')}</div>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
@@ -695,7 +695,7 @@
               <option value="3">${isAr ? '3 أيام' : '3 Days'}</option>
             </select>
             <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Focus">
-              <option value="balanced">${isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)'}</option>
+              <option value="balanced">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptBalanced') : (isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)')}</option>
               <option value="seerah">${isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques'}</option>
               <option value="heritage">${isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage'}</option>
               <option value="family">${isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets'}</option>
@@ -713,7 +713,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
-              placeholder="${esc(isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...')}" />
+              placeholder="${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerExtraPlaceholder') : (isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...'))}" />
             <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
               ✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerGenerateBtn') : (isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan')}
             </button>
