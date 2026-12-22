@@ -29,11 +29,11 @@ async function renderVisitorPlacesPage() {
         <div style="display:inline-block;background:rgba(212,175,55,0.22);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:8px">
           ${isAr ? 'قسم مستقل لمشاركات المجتمع' : 'Independent Community Section'}
         </div>
-        <h1 style="margin:0 0 6px;color:#fff;font-size:24px">👀 ${isAr ? 'المواقع التي أضافها الزوار' : 'Visitor-Submitted Places'}</h1>
+        <h1 style="margin:0 0 6px;color:#fff;font-size:24px">👀 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorPlacesTitle') : (isAr ? 'المواقع التي أضافها الزوار' : 'Visitor-Submitted Places')}</h1>
         <p style="margin:0;color:#e5e7eb;font-size:14px;line-height:1.7">
-          ${isAr
+          ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorPlacesDesc') : (isAr
             ? 'تعرض هذه الصفحة المستقلة المواقع التي أضافها الزوار وراجعها المدير admin-1 واعتمد نشرها فقط، دون دمجها مع التصنيفات الرئيسية للموقع.'
-            : 'This independent page displays only visitor-submitted places reviewed and approved by admin-1.'}
+            : 'This independent page displays only visitor-submitted places reviewed and approved by admin-1.')}
         </p>
       </div>
 
@@ -50,9 +50,9 @@ async function renderVisitorPlacesPage() {
             <article class="card" style="margin:0;border:1px solid #e5dbc7;display:flex;flex-direction:column;gap:8px;justify-content:space-between">
               <div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-                  <span class="badge badge-green">✅ ${isAr ? 'مواقع أضافها الزوار' : 'Visitor Place'}</span>
+                  <span class="badge badge-green">✅ ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorPlaceBadge') : (isAr ? 'مواقع أضافها الزوار' : 'Visitor Place')}</span>
                   ${vp.district ? `<span class="badge badge-soft">📍 ${esc(vp.district)}</span>` : ''}
-                  ${vp.suggested_category_text ? `<span class="badge badge-gold">${isAr ? 'اقتراح الزائر: ' : 'Suggested: '}${esc(vp.suggested_category_text)}</span>` : ''}
+                  ${vp.suggested_category_text ? `<span class="badge badge-gold">${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorSuggestedPrefix') : (isAr ? 'اقتراح الزائر: ' : 'Suggested: ')}${esc(vp.suggested_category_text)}</span>` : ''}
                 </div>
                 <h3 style="margin:0 0 6px;font-size:17px;color:#0f3d2e">${esc(vp.place_name)}</h3>
                 ${vp.description ? `<p style="margin:0 0 6px;font-size:13.5px;color:#374151;line-height:1.6">${esc(vp.description)}</p>` : ''}
