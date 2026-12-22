@@ -509,14 +509,14 @@
     return `
       <div class="essentials-prayer-head">
         <div class="essentials-title-block">
-          <div class="essentials-title">🕌 ${esc(isAr ? 'مواقيت الصلاة وأئمة ومؤذنو المسجد النبوي الشريف' : 'Madinah Prayer Times & Prophet’s Mosque Imams')}</div>
+          <div class="essentials-title">🕌 ${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('imamsSectionTitle') : (isAr ? 'مواقيت الصلاة وأئمة ومؤذنو المسجد النبوي الشريف' : 'Madinah Prayer Times & Prophet’s Mosque Imams'))}</div>
           <div class="essentials-sub-meta">
             <span>📅 ${esc(dayName)} · ${esc(dateStr)}${hijriTxt ? ` · <b>${esc(hijriTxt)}</b>` : ''}</span>
-            <span class="essentials-source-pill">✓ ${esc(isAr ? 'رئاسة الشؤون الدينية' : 'Religious Affairs Presidency')}</span>
+            <span class="essentials-source-pill">✓ ${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('religiousAffairsSource') : (isAr ? 'رئاسة الشؤون الدينية' : 'Religious Affairs Presidency'))}</span>
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <a class="essentials-more-link" href="/imams">${esc(isAr ? 'الجدول الكامل + الخريطة 3D ←' : 'Full Schedule & 3D Map →')}</a>
+          <a class="essentials-more-link" href="/imams">${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('fullSchedule3dMap') : (isAr ? 'الجدول الكامل + الخريطة 3D ←' : 'Full Schedule & 3D Map →'))}</a>
         </div>
       </div>
 
@@ -533,7 +533,7 @@
         ${times.map(p => {
           const isFriDhuhr = dow === 5 && p.key === 'dhuhr';
           const pName = isFriDhuhr
-            ? (isAr ? 'صلاة الجمعة' : 'Jumuah')
+            ? ((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('prayerJumuah') : (isAr ? 'صلاة الجمعة' : 'Jumuah'))
             : (isAr ? p.ar : p.en);
           const prh = byKey[p.key] || null;
           const displayTime = (prh && (isAr ? prh.time_ar : prh.time_en)) || p.time;

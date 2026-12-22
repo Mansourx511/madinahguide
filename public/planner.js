@@ -150,7 +150,7 @@
             <div>
               <div class="weather-temp-val">${escFn(cur.temperature_c)}°C <span class="weather-cond-label">${escFn(cur.condition || '')}</span></div>
               <div class="weather-meta-line">
-                ${escFn(isAr ? `المحسوسة ${cur.apparent_c}° · رطوبة ${cur.humidity}% · رياح ${cur.wind_kmh} كم/س` : `Feels ${cur.apparent_c}° · Humidity ${cur.humidity}% · Wind ${cur.wind_kmh} km/h`)}
+                ${escFn(`${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('weatherFeels') : (isAr ? 'المحسوسة' : 'Feels')} ${cur.apparent_c}° · ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('weatherHumidity') : (isAr ? 'رطوبة' : 'Humidity')} ${cur.humidity}% · ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('weatherWind') : (isAr ? 'رياح' : 'Wind')} ${cur.wind_kmh} ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('weatherKmh') : (isAr ? 'كم/س' : 'km/h')}`)}
               </div>
             </div>
           </div>
@@ -163,7 +163,7 @@
         </div>
         ${bestLabel ? `
           <div class="weather-best-window">
-            🕒 <b>${escFn(isAr ? 'أنسب وقت للمشي اليوم:' : 'Best time to walk today:')}</b> ${escFn(bestLabel)}
+            🕒 <b>${escFn((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('weatherBestWalk') : (isAr ? 'أنسب وقت للمشي اليوم:' : 'Best time to walk today:'))}</b> ${escFn(bestLabel)}
           </div>
         ` : ''}
         ${slots.length ? `

@@ -416,38 +416,38 @@ async function renderCategoryOrSearch(catSlug, queryString) {
   app.innerHTML = `
     <div class="container" style="padding-top:20px">
       <div class="card">
-        <h2 style="margin:0 0 10px">${activeCat ? `${esc(activeCat.icon)} ${esc(currentLang === 'ar' ? activeCat.name_ar : activeCat.name_en)}` : t('explore')}</h2>
+        <h2 style="margin:0 0 10px">${activeCat ? `${esc(activeCat.icon)} ${esc(MG_I18N.translateCategoryName(activeCat.slug, activeCat.name_ar, activeCat.name_en, currentLang))}` : t('explore')}</h2>
         ${activeCat && activeCat.subcategories?.length ? `
           <div class="chip-row">
-            <button class="chip ${!params.get('subcategory') ? 'active' : ''}" onclick="updateSearchParam('subcategory','')">الكل</button>
-            ${activeCat.subcategories.map(s => `<button class="chip ${params.get('subcategory')===s.slug?'active':''}" onclick="updateSearchParam('subcategory','${esc(s.slug)}')">${esc(currentLang === 'ar' ? s.name_ar : s.name_en)}</button>`).join('')}
+            <button class="chip ${!params.get('subcategory') ? 'active' : ''}" onclick="updateSearchParam('subcategory','')">${t('pillar_all')}</button>
+            ${activeCat.subcategories.map(s => `<button class="chip ${params.get('subcategory')===s.slug?'active':''}" onclick="updateSearchParam('subcategory','${esc(s.slug)}')">${esc(MG_I18N.translateCategoryName(s.slug, s.name_ar, s.name_en, currentLang))}</button>`).join('')}
           </div>
         ` : ''}
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px">
           <input class="input" id="fQ" placeholder="${t('searchPlaceholder')}" value="${esc(params.get('q') || '')}" />
-          <input class="input" id="fArea" placeholder="الحي / المنطقة (مثل المنطقة المركزية، قباء، سلطانة)" value="${esc(params.get('area') || '')}" />
+          <input class="input" id="fArea" placeholder="${t('filterAreaPlaceholder')}" value="${esc(params.get('area') || '')}" />
           <select class="input" id="fPrice">
-            <option value="">كل الأسعار</option>
-            <option value="free" ${params.get('price_level')==='free'?'selected':''}>مجاني</option>
-            <option value="low" ${params.get('price_level')==='low'?'selected':''}>اقتصادي</option>
-            <option value="medium" ${params.get('price_level')==='medium'?'selected':''}>متوسط</option>
-            <option value="high" ${params.get('price_level')==='high'?'selected':''}>مرتفع</option>
+            <option value="">${t('allPrices')}</option>
+            <option value="free" ${params.get('price_level')==='free'?'selected':''}>${t('priceFree')}</option>
+            <option value="low" ${params.get('price_level')==='low'?'selected':''}>${t('priceLow')}</option>
+            <option value="medium" ${params.get('price_level')==='medium'?'selected':''}>${t('priceMedium')}</option>
+            <option value="high" ${params.get('price_level')==='high'?'selected':''}>${t('priceHigh')}</option>
           </select>
           <select class="input" id="fSort">
-            <option value="featured" ${params.get('sort')==='featured'?'selected':''}>الأكثر تميزًا</option>
-            <option value="most_visited" ${params.get('sort')==='most_visited'?'selected':''}>الأكثر زيارة</option>
-            <option value="newest" ${params.get('sort')==='newest'?'selected':''}>الأحدث إضافة</option>
-            <option value="nearest" ${params.get('sort')==='nearest'?'selected':''}>الأقرب</option>
+            <option value="featured" ${params.get('sort')==='featured'?'selected':''}>${t('sortFeatured')}</option>
+            <option value="most_visited" ${params.get('sort')==='most_visited'?'selected':''}>${t('sortMostVisited')}</option>
+            <option value="newest" ${params.get('sort')==='newest'?'selected':''}>${t('sortNewest')}</option>
+            <option value="nearest" ${params.get('sort')==='nearest'?'selected':''}>${t('sortNearest')}</option>
           </select>
         </div>
         <div class="chip-row" style="margin-top:10px">
-          <label class="chip"><input type="checkbox" id="fFamily" ${params.get('family_friendly')==='1'?'checked':''}/> مناسب للعائلات</label>
+          <label class="chip"><input type="checkbox" id="fFamily" ${params.get('family_friendly')==='1'?'checked':''}/> ${t('familyFriendly')}</label>
           <label class="chip"><input type="checkbox" id="fOpen" ${params.get('open_now')==='1'?'checked':''}/> ${t('openNow')}</label>
           <button type="button" class="btn btn-soft" onclick="applyNearbySearch()">📍 ${t('nearMe')}</button>
-          <button type="button" class="btn btn-green" onclick="applyFilters('${esc(catSlug || '')}')">تطبيق الفلترة</button>
+          <button type="button" class="btn btn-green" onclick="applyFilters('${esc(catSlug || '')}')">${t('applyFiltersBtn')}</button>
         </div>
       </div>
-      <div class="places-grid">${places.map(renderPlaceCard).join('') || '<div class="card">لا توجد نتائج مطابقة للبحث.</div>'}</div>
+      <div class="places-grid">${places.map(renderPlaceCard).join('') || `<div class="card">${t('noMatchingResults')}</div>`}</div>
     </div>
   `;
 }
@@ -473,7 +473,7 @@ function applyFilters(catSlug) {
 }
 
 function applyNearbySearch() {
-  if (!navigator.geolocation) return alert('المتصفح لا يدعم تحديد الموقع');
+  if (!navigator.geolocation) return alert(t('geoNotSupported'));
   navigator.geolocation.getCurrentPosition(pos => {
     const cur = typeof getAppRoute === 'function' ? getAppRoute() : (location.hash || '#/search');
     const p = new URLSearchParams(cur.split('?')[1] || '');
@@ -481,5 +481,5 @@ function applyNearbySearch() {
     p.set('lng', pos.coords.longitude.toFixed(5));
     p.set('sort', 'nearest');
     navigateTo((cur.split('?')[0] || '#/search') + '?' + p.toString());
-  }, () => alert('تعذر الحصول على الموقع الجغرافي'));
+  }, () => alert(t('geoUnavailable')));
 }

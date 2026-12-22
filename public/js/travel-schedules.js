@@ -121,8 +121,8 @@
   function renderFlightHighlightCard(f, leg, isAr) {
     const isDep = leg === 'DEPARTURE';
     const title = isDep
-      ? (isAr ? '🛫 أقرب رحلة مغادرة' : '🛫 Next Departure')
-      : (isAr ? '🛬 أقرب رحلة واصلة' : '🛬 Next Arrival');
+      ? `🛫 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('nextDeparture') : (isAr ? 'أقرب رحلة مغادرة' : 'Next Departure')}`
+      : `🛬 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('nextArrival') : (isAr ? 'أقرب رحلة واصلة' : 'Next Arrival')}`;
     const accent = isDep ? '#0f3d2e' : '#0f766e';
     const bg = isDep ? '#f0fdf4' : '#f0fdfa';
     const border = isDep ? '#bbf7d0' : '#99f6e4';
@@ -236,21 +236,21 @@
       <div class="card" style="margin:0;border:1.5px solid #d4af37;background:#fff;padding:16px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
           <div>
-            <h2 class="section-title" style="margin:0;font-size:19px">✈️🚄 ${isAr ? 'رحلات مطار المدينة وقطار الحرمين السريع' : 'Madinah Airport & Haramain Railway Live'}</h2>
+            <h2 class="section-title" style="margin:0;font-size:19px">✈️🚄 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelLiveTitle') : (isAr ? 'رحلات مطار المدينة وقطار الحرمين السريع' : 'Madinah Airport & Haramain Railway Live')}</h2>
             <div style="font-size:12px;color:#64748b;margin-top:3px">
               ${flightsSync ? `<span>✈️ ${escHtml(flightsSync)}</span>` : ''}
               ${flightsSync && hhrSync ? ' · ' : ''}
               ${hhrSync ? `<span>🚄 ${escHtml(hhrSync)}</span>` : ''}
             </div>
           </div>
-          <button type="button" class="btn btn-green" onclick="navigateTo('#/travel')">${isAr ? 'عرض جدول المطار والقطار ←' : 'View Full Airport & Train Schedules →'}</button>
+          <button type="button" class="btn btn-green" onclick="navigateTo('#/travel')">${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('viewFullTravelSchedules') : (isAr ? 'عرض جدول المطار والقطار' : 'View Full Airport & Train Schedules')} ${isAr ? '←' : '→'}</button>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
           <div style="border:1px solid #d1fae5;border-radius:14px;padding:12px;background:#fcfefd">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <strong style="color:#0f3d2e;font-size:14.5px">✈️ ${isAr ? 'مطار الأمير محمد بن عبدالعزيز (MED)' : 'Madinah Airport (MED)'}</strong>
-              <span style="font-size:11.5px;color:#0f766e;font-weight:700">${flights.length} ${isAr ? 'رحلة' : 'flights'}</span>
+              <strong style="color:#0f3d2e;font-size:14.5px">✈️ ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('madinahAirportTitle') : (isAr ? 'مطار الأمير محمد بن عبدالعزيز (MED)' : 'Madinah Airport (MED)')}</strong>
+              <span style="font-size:11.5px;color:#0f766e;font-weight:700">${flights.length} ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelFlights') : (isAr ? 'رحلة' : 'flights')}</span>
             </div>
             <div style="display:grid;gap:8px">
               ${renderFlightHighlightCard(nextDepFlight, 'DEPARTURE', isAr)}
@@ -260,8 +260,8 @@
 
           <div style="border:1px solid #fde68a;border-radius:14px;padding:12px;background:#fffdf7">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <strong style="color:#92400e;font-size:14.5px">🚄 ${isAr ? 'قطار الحرمين — محطة المدينة' : 'Haramain Railway — Madinah'}</strong>
-              <span style="font-size:11.5px;color:#b45309;font-weight:700">${hDep.length + hArr.length} ${isAr ? 'رحلة' : 'trips'}</span>
+              <strong style="color:#92400e;font-size:14.5px">🚄 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('haramainRailwayTitle') : (isAr ? 'قطار الحرمين — محطة المدينة' : 'Haramain Railway — Madinah')}</strong>
+              <span style="font-size:11.5px;color:#b45309;font-weight:700">${hDep.length + hArr.length} ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelTrips') : (isAr ? 'رحلة' : 'trips')}</span>
             </div>
             <div style="display:grid;gap:8px">
               ${renderTrainHighlightCard(nextDepTrain, 'DEPARTURE', isAr)}
@@ -277,7 +277,7 @@
     const app = document.getElementById('app');
     if (!app) return;
     const isAr = isArLang();
-    app.innerHTML = `<div class="container" style="padding:36px 0;text-align:center"><div class="card">${isAr ? 'جاري تحميل جدول المطار وقطار الحرمين...' : 'Loading Madinah Airport & Haramain Railway schedules...'}</div></div>`;
+    app.innerHTML = `<div class="container" style="padding:36px 0;text-align:center"><div class="card">${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelLoading') : (isAr ? 'جاري تحميل جدول المطار وقطار الحرمين...' : 'Loading Madinah Airport & Haramain Railway schedules...')}</div></div>`;
 
     const [fData, hData] = await Promise.all([getFlightsData(), getHhrData()]);
     if (!app.isConnected) return;
@@ -311,7 +311,7 @@
         </div>
 
         <div class="card" style="background:linear-gradient(135deg,#0f3d2e 0%,#16543f 65%,#78350f 100%);color:#fff;margin-bottom:16px;padding:18px 20px">
-          <h1 style="margin:0 0 6px;font-size:21px;color:#fff">✈️🚄 ${isAr ? 'جدول رحلات مطار المدينة المنورة وقطار الحرمين السريع' : 'Madinah Airport Flights & Haramain Railway Timetable'}</h1>
+          <h1 style="margin:0 0 6px;font-size:21px;color:#fff">✈️🚄 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelPageTitle') : (isAr ? 'جدول رحلات مطار المدينة المنورة وقطار الحرمين السريع' : 'Madinah Airport Flights & Haramain Railway Timetable')}</h1>
           <div style="font-size:13px;color:#e2e8f0;display:flex;gap:14px;flex-wrap:wrap">
             <span>✈️ ${allFlights.length} ${isAr ? 'رحلة طيران' : 'Flights'} ${flightsSync ? `(${escHtml(flightsSync)})` : ''}</span>
             <span>🚄 ${departures.length + arrivals.length} ${isAr ? 'رحلة قطار' : 'Train Trips'} ${hhrSync ? `(${escHtml(hhrSync)})` : ''}</span>
@@ -342,7 +342,7 @@
 
       host.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-          <h2 style="margin:0;font-size:17.5px;color:#0f3d2e">✈️ ${isAr ? 'جدول رحلات مطار المدينة (MED)' : 'Madinah Airport Flights (MED)'}</h2>
+          <h2 style="margin:0;font-size:17.5px;color:#0f3d2e">✈️ ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelAirportSectionTitle') : (isAr ? 'جدول رحلات مطار المدينة (MED)' : 'Madinah Airport Flights (MED)')}</h2>
           <span class="badge badge-green">${filtered.length} ${isAr ? 'رحلة' : 'flights'}</span>
         </div>
 
@@ -435,7 +435,7 @@
 
       host.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-          <h2 style="margin:0;font-size:17.5px;color:#92400e">🚄 ${isAr ? 'جدول قطار الحرمين السريع' : 'Haramain Railway Timetable'}</h2>
+          <h2 style="margin:0;font-size:17.5px;color:#92400e">🚄 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelHaramainSectionTitle') : (isAr ? 'جدول قطار الحرمين السريع' : 'Haramain Railway Timetable')}</h2>
           <span class="badge" style="background:#fef3c7;color:#92400e">${filtered.length} ${isAr ? 'رحلة' : 'trips'}</span>
         </div>
 

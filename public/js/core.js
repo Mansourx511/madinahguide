@@ -492,3 +492,7 @@ function renderPlaceCard(p) {
     </div>
   </div>`;
 }
+
+if (typeof applyDocumentLanguageState === 'function') {
+  applyDocumentLanguageState();
+}

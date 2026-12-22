@@ -1406,9 +1406,11 @@
       }
       state.routePts = pts;
       state.routeColor = prof === 'foot' ? '#15803d' : '#0369a1';
-      const distTxt = distM >= 1000 ? `${(distM / 1000).toFixed(1)} ${t('kmUnit')}` : `${distM} ${isAr ? 'م' : 'm'}`;
-      const minTxt = Math.max(1, Math.round(durS / 60));
-      state.routeMeta = `${prof === 'foot' ? '🚶' : '🚗'} ${distTxt} · ~${minTxt} ${isAr ? 'دقيقة داخل التطبيق' : 'min in-app route'}`;
+      if (!state.routeLegs) {
+        const distTxt = distM >= 1000 ? `${(distM / 1000).toFixed(1)} ${t('kmUnit')}` : `${distM} ${isAr ? 'م' : 'm'}`;
+        const minTxt = Math.max(1, Math.round(durS / 60));
+        state.routeMeta = `${prof === 'foot' ? '🚶' : '🚗'} ${distTxt} · ~${minTxt} ${isAr ? 'دقيقة داخل التطبيق' : 'min in-app route'}`;
+      }
     }
 
     state.routeMode = mode;
