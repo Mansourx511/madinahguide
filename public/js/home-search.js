@@ -413,6 +413,15 @@ async function renderCategoryOrSearch(catSlug, queryString) {
   const places = res.places || [];
   const activeCat = categoriesCache.find(c => c.slug === (params.get('category') || ''));
 
+  if (catSlug) {
+    const canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.setAttribute('href', `https://subul-sa.web.app/category/${encodeURIComponent(catSlug)}`);
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && activeCat) {
+      const catLabel = MG_I18N.translateCategoryName(activeCat.slug, activeCat.name_ar, activeCat.name_en, currentLang);
+      metaDesc.setAttribute('content', `${catLabel} — ${t('brandTitle')}`);
+    }
+  }
   app.innerHTML = `
     <div class="container" style="padding-top:20px">
       <div class="card">
