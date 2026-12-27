@@ -62,6 +62,7 @@
       });
       const dStr = d.toLocaleDateString(isAr ? 'ar-SA' : 'en-US', {
         timeZone: 'Asia/Riyadh',
+        year: 'numeric',
         month: 'short',
         day: 'numeric',
       });
@@ -85,11 +86,12 @@
       ? (isAr ? `منذ ${Math.floor(ageHours / 24)} يوم` : `${Math.floor(ageHours / 24)}d ago`)
       : (ageHours >= 1 ? (isAr ? `منذ ${Math.floor(ageHours)} ساعة` : `${Math.floor(ageHours)}h ago`) : (isAr ? 'محدّث للتو' : 'just now'));
     const syncFormatted = formatSyncBadge(isoStr, isAr);
+    const stampSuffix = syncFormatted ? (isAr ? ` — ${syncFormatted}` : ` — ${syncFormatted}`) : '';
     const text = isStale
       ? (dateExpired
-          ? (isAr ? `بيانات قديمة (جدول ${serviceDateStr} · ${ageTxt})` : `Outdated (${serviceDateStr} · ${ageTxt})`)
-          : (isAr ? `معلومات متأخرة (آخر تحديث: ${ageTxt})` : `Delayed (${ageTxt})`))
-      : (isAr ? `محدّث وموثّق (${ageTxt})` : `Verified & fresh (${ageTxt})`);
+          ? (isAr ? `بيانات قديمة (جدول ${serviceDateStr} · آخر تحديث: ${syncFormatted || ageTxt})` : `Outdated (${serviceDateStr} · ${syncFormatted || ageTxt})`)
+          : (isAr ? `معلومات متأخرة (آخر تحديث: ${syncFormatted || ageTxt})` : `Delayed (updated: ${syncFormatted || ageTxt})`))
+      : (isAr ? `آخر تحديث: ${syncFormatted} (${ageTxt})` : `Updated: ${syncFormatted} (${ageTxt})`);
     return { isStale, severity, ageHours, dateExpired, text, syncFormatted };
   }
 
@@ -257,14 +259,14 @@
     const nextDepFlight = findNearestFlight(flights, 'DEPARTURE');
     const nextArrFlight = findNearestFlight(flights, 'ARRIVAL');
     const flightsSync = formatSyncBadge(fData && fData.synced_at, isAr);
-    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 6, '', isAr);
+    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 3, '', isAr);
 
     const hDep = (hData && Array.isArray(hData.departures)) ? hData.departures : [];
     const hArr = (hData && Array.isArray(hData.arrivals)) ? hData.arrivals : [];
     const nextDepTrain = findNearestTrain(hDep);
     const nextArrTrain = findNearestTrain(hArr);
     const hhrSync = formatSyncBadge(hData && hData.synced_at, isAr);
-    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 24, hData && hData.serviceDate, isAr);
+    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 3, hData && hData.serviceDate, isAr);
 
     host.innerHTML = `
       <div class="card" style="margin:0;border:1.5px solid #d4af37;background:#fff;padding:16px">
@@ -326,14 +328,14 @@
     const nextDepFlight = findNearestFlight(allFlights, 'DEPARTURE');
     const nextArrFlight = findNearestFlight(allFlights, 'ARRIVAL');
     const flightsSync = formatSyncBadge(fData && fData.synced_at, isAr);
-    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 6, '', isAr);
+    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 3, '', isAr);
 
     const departures = (hData && Array.isArray(hData.departures)) ? hData.departures : [];
     const arrivals = (hData && Array.isArray(hData.arrivals)) ? hData.arrivals : [];
     const nextDepTrain = findNearestTrain(departures);
     const nextArrTrain = findNearestTrain(arrivals);
     const hhrSync = formatSyncBadge(hData && hData.synced_at, isAr);
-    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 24, hData && hData.serviceDate, isAr);
+    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 3, hData && hData.serviceDate, isAr);
     const stations = (hData && hData.stations) || {
       1: { ar: 'مكة المكرمة', en: 'Makkah' },
       2: { ar: 'جدة - السليمانية', en: 'Jeddah Al-Sulaymaniyah' },

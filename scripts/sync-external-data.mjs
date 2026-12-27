@@ -387,12 +387,15 @@ async function syncHaramainTimetable() {
 async function main() {
   console.log(`[FIJAJ Sync] Started at ${new Date().toISOString()} (KSA date: ${getKsaDateStr(0)})`);
 
-  const [imams, haramain, flights, hhr] = await Promise.all([
+  const [imams, haramain] = await Promise.all([
     syncNabawiImams(),
     checkHaramainPlatform(),
-    syncMadinahFlights(),
-    syncHaramainTimetable(),
   ]);
+
+  // Travel schedules (airport & train) are synced by scripts/sync-travel-schedules.mjs every 2h;
+  // here we only read & report their real freshness without overwriting them.
+  const flightsFile = readJsonSafe(path.join(STATIC_API, 'madinah-flights.json'));
+  const hhrFile = readJsonSafe(path.join(STATIC_API, 'haramain-timetable.json'));
 
   const healthReport = {
     checked_at: new Date().toISOString(),
@@ -400,15 +403,24 @@ async function main() {
     sources: {
       nabawi_imams: imams,
       haramain_platform: haramain,
-      madinah_flights: flights,
-      haramain_timetable: hhr,
+      madinah_flights: {
+        managed_by: 'sync-travel-schedules.yml',
+        synced_at: flightsFile?.synced_at || null,
+        total: flightsFile?.total || 0,
+      },
+      haramain_timetable: {
+        managed_by: 'sync-travel-schedules.yml',
+        serviceDate: hhrFile?.serviceDate || null,
+        synced_at: hhrFile?.synced_at || null,
+        departures: hhrFile?.departures_count || 0,
+        arrivals: hhrFile?.arrivals_count || 0,
+      },
     },
   };
 
   writeJson(path.join(STATIC_API, 'sources-health.json'), healthReport, true);
   console.log(JSON.stringify(healthReport, null, 2));
 
-  // Do not fail workflow if Tibah/SAR block automated HTTP fetches, as long as report is saved
   if (!imams.ok) {
     console.warn('[FIJAJ Sync] WARNING: PRH Imams API returned 0 fresh days.');
   }

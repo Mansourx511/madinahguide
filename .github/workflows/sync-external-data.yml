@@ -2,8 +2,8 @@ name: Sync FIJAJ External Data (Haramain, Imams, Airport & Train)
 
 on:
   schedule:
-    # Run every 6 hours to keep Imams, Friday schedule, freshness log, and travel checks up to date
-    - cron: '0 */6 * * *'
+    # Run every hour at :15 (staggered to avoid colliding with sync-travel-schedules.yml at :00)
+    - cron: '15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -39,6 +39,6 @@ jobs:
           fi
           git config user.name "fijaj-sync-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/static-api/nabawi-imams.json public/static-api/madinah-flights.json public/static-api/haramain-timetable.json public/static-api/sources-health.json
+          git add public/static-api/nabawi-imams.json public/static-api/sources-health.json
           git commit -m "chore(data): sync Haramain, Imams & travel freshness [skip ci]"
           git push origin main

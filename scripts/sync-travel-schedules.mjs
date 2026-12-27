@@ -144,18 +144,13 @@ const HHR_STATIONS = {
 };
 
 function fetchTextWithCurl(url) {
-  return execFileSync('curl.exe', ['-sS', '-L', '--max-time', '25', '-A', 'Mozilla/5.0', url], {
+  return execFileSync('curl.exe', ['-sS', '-L', '--max-time', '45', '--retry', '1', '-A', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', url], {
     encoding: 'utf8',
     maxBuffer: 10 * 1024 * 1024,
   });
 }
 
 async function fetchHhrHtml(fromId, toId, ddMMyyyy) {
-  const params = new URLSearchParams({
-    p_p_id: 'HhrFlatTimetables',
-    p_p_lifecycle: '0',
-    _HhrFlatTimetables_javax_portlet_action: 'sendTicketData',
-  });
   const url =
     `https://sar.hhr.sa/ar/timetable?p_p_id=HhrFlatTimetables&p_p_lifecycle=0` +
     `&_HhrFlatTimetables_javax.portlet.action=sendTicketData` +
@@ -166,16 +161,23 @@ async function fetchHhrHtml(fromId, toId, ddMMyyyy) {
     `&_HhrFlatTimetables_idFromStation=${fromId}` +
     `&_HhrFlatTimetables_datePattern=dd%2FMM%2Fyyyy`;
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } });
     if (res.ok) return await res.text();
   } catch (_) {}
+  if (process.platform === 'win32') {
+    return fetchTextWithCurl(url);
+  }
   try {
-    return execFileSync('curl', ['-sS', '-L', '--max-time', '25', '-A', 'Mozilla/5.0', url], {
+    // OpenSSL 3 on Linux runners rejects SAR's legacy DH/sigalg unless SECLEVEL=0 is set on curl
+    return execFileSync('curl', ['-sS', '-L', '--max-time', '45', '--retry', '1', '--ciphers', 'DEFAULT:@SECLEVEL=0', '-A', 'Mozilla/5.0 (X11; Linux x86_64)', url], {
       encoding: 'utf8',
       maxBuffer: 10 * 1024 * 1024,
     });
   } catch (_) {
-    return fetchTextWithCurl(url);
+    return execFileSync('curl', ['-sS', '-L', '--max-time', '45', '--retry', '1', '-A', 'Mozilla/5.0 (X11; Linux x86_64)', url], {
+      encoding: 'utf8',
+      maxBuffer: 10 * 1024 * 1024,
+    });
   }
 }
 
@@ -189,8 +191,8 @@ function parseHhrRows(html, fromId, toId) {
   const trips = [];
   for (const tr of trMatches) {
     const text = decodeHtmlEntities(tr.replace(/<[^>]+>/g, ' '));
-    // Example: "10/12/2026 19:30 10/12/2026 21:55 2 س 25 د 2 توقف ..."
-    const m = text.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})\s+(\d+\s*س\s*\d*\s*د?|\d+\s*س|\d+\s*د)\s+(\d+)\s*(توقف|مباشر)/);
+    // Example: "10/12/2026 19:30 10/12/2026 21:55 2 س 25 د 2 توقف ..." or "... مباشر"
+    const m = text.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})\s+(\d+\s*س\s*\d*\s*د?|\d+\s*س|\d+\s*د)\s+(?:(\d+)\s*توقف|مباشر)/);
     if (!m) continue;
     const [, depDateRaw, depTime, arrDateRaw, arrTime, durArRaw, stopsStr] = m;
     const [dd, mm, yyyy] = depDateRaw.split('/');
@@ -238,7 +240,12 @@ async function syncHaramainTimetable() {
   for (const st of otherStations) {
     try {
       const htmlDep = await fetchHhrHtml(5, st, nowParts.ddMMyyyy);
-      departures.push(...parseHhrRows(htmlDep, 5, st));
+      const parsedDep = parseHhrRows(htmlDep, 5, st);
+      if (!parsedDep.length) {
+        const snippet = decodeHtmlEntities(String(htmlDep || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')).slice(0, 180);
+        console.warn(`HHR dep 5->${st}: 0 rows (bytes=${String(htmlDep || '').length}) sample="${snippet}"`);
+      }
+      departures.push(...parsedDep);
     } catch (e) {
       console.warn(`HHR dep 5->${st} failed:`, e.message);
     }

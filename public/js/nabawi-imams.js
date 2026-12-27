@@ -416,14 +416,22 @@
     if (Number.isNaN(ts)) return '';
     const ageH = Math.max(0, (Date.now() - ts) / 3600000);
     const isStale = ageH > maxAgeHours;
+    let stamp = '';
+    try {
+      const dtObj = new Date(ts);
+      const dStr = dtObj.toLocaleDateString(isAr ? 'ar-SA' : 'en-US', { timeZone: 'Asia/Riyadh', year: 'numeric', month: 'short', day: 'numeric' });
+      const tStr = dtObj.toLocaleTimeString(isAr ? 'ar-SA' : 'en-US', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' });
+      stamp = `${dStr} · ${tStr}`;
+    } catch (_) {}
     const ageTxt = ageH >= 24
       ? (isAr ? `منذ ${Math.floor(ageH / 24)} يوم` : `${Math.floor(ageH / 24)}d ago`)
       : (ageH >= 1 ? (isAr ? `منذ ${Math.floor(ageH)} ساعة` : `${Math.floor(ageH)}h ago`) : (isAr ? 'الآن' : 'just now'));
     const pfx = labelPrefix ? `${labelPrefix}: ` : '';
+    const stampTxt = stamp ? `${stamp} (${ageTxt})` : ageTxt;
     if (isStale) {
-      return `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(220,38,38,0.22);border:1px solid rgba(252,165,165,0.65);color:#fecaca;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800">⚠️ ${esc(pfx)}${esc(isAr ? `معلومات متأخرة (${ageTxt})` : `Outdated (${ageTxt})`)}</span>`;
+      return `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(220,38,38,0.22);border:1px solid rgba(252,165,165,0.65);color:#fecaca;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800">⚠️ ${esc(pfx)}${esc(isAr ? `معلومات متأخرة — ${stampTxt}` : `Outdated — ${stampTxt}`)}</span>`;
     }
-    return `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,0.22);border:1px solid rgba(110,231,183,0.5);color:#d1fae5;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800">✅ ${esc(pfx)}${esc(isAr ? `محدّث (${ageTxt})` : `Fresh (${ageTxt})`)}</span>`;
+    return `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,0.22);border:1px solid rgba(110,231,183,0.5);color:#d1fae5;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800">✅ ${esc(pfx)}${esc(isAr ? stampTxt : stampTxt)}</span>`;
   }
   const HARAMAIN_SUPPORTED_LANGS = [
     { code: 'ar', label: 'العربية' },
