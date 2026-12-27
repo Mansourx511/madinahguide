@@ -47,7 +47,7 @@ window.loadScriptOnce = loadScriptOnce;
 
 function ensureLazyFeature(name) {
   if (name === 'transport') {
-    return window.MG_TRANSPORT ? Promise.resolve(true) : loadScriptOnce('/transport-data.js?v=32');
+    return window.MG_TRANSPORT ? Promise.resolve(true) : loadScriptOnce('/transport-data.js?v=38');
   }
   if (name === 'subsites') {
     return (window.MG_SUBSITES && !window.MG_SUBSITES.__lazyStub)
@@ -56,7 +56,7 @@ function ensureLazyFeature(name) {
   }
   if (name === 'customMap') {
     return Promise.all([ensureLazyFeature('transport'), ensureLazyFeature('subsites')])
-      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=41')));
+      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=45')));
   }
   if (name === 'health') {
     return typeof window.renderHealthPage === 'function'

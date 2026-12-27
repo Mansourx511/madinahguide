@@ -2253,14 +2253,16 @@ body.tmap-embed-mode #mgOfflineStatusBar {
 .tmap-sheet {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: 12px;
   transform: translate(-50%, 130%);
-  width: min(95%, 580px);
+  width: min(94%, 680px);
+  max-height: 44%;
+  overflow-y: auto;
   z-index: 480;
   background: #ffffff;
   border: 1.5px solid rgba(201, 162, 39, 0.55);
-  border-radius: 18px;
-  padding: 14px 16px;
+  border-radius: 16px;
+  padding: 11px 14px;
   box-shadow: 0 16px 40px rgba(9, 39, 29, 0.28);
   transition: transform 0.24s ease;
 }

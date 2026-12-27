@@ -584,7 +584,7 @@
           items.push({
             uid: `transit:${st.id}`,
             layer: 'transit',
-            icon: r.mode === 'rail' ? '🚄' : (r.mode === 'walk' ? '🚶' : '🚌'),
+            icon: r.mode === 'rail' ? '🚄' : (r.mode === 'walk' ? '🚶' : (r.mode === 'sightseeing' ? '🚍' : '🚌')),
             color: r.color || '#0369a1',
             cat_label: isAr ? `نقل عام · مسار ${r.code}` : `Transit · Route ${r.code}`,
             name_ar: st.name_ar || st.name_en || '',
@@ -1173,42 +1173,56 @@
     const csOpt = state.activePlan && state.activePlan.sightseeingOption && state.activePlan.sightseeingOption.isMuchCloser
       ? state.activePlan.sightseeingOption
       : null;
-    const closerBus = state.activePlan && state.activePlan.closerBusStopHint
-      ? state.activePlan.closerBusStopHint
+    const altClosest = (state.activePlan && state.activePlan.closestStopPlan && state.activePlan.closestStopPlan.transfersCount <= 1)
+      ? state.activePlan.closestStopPlan
       : null;
+    const altRouteCode = altClosest && altClosest.alightingStop && altClosest.alightingStop.route ? altClosest.alightingStop.route.code : '';
+    const altStopName = altClosest && altClosest.alightingStop && altClosest.alightingStop.stop ? (isAr ? altClosest.alightingStop.stop.name_ar : altClosest.alightingStop.stop.name_en) : '';
+    const fastRouteCode = state.activePlan && state.activePlan.alightingStop && state.activePlan.alightingStop.route ? state.activePlan.alightingStop.route.code : '';
+    const fastIsDirect = !state.activePlan || !state.activePlan.transfersCount;
 
     sheet.classList.add('is-open');
     if (compact || hasRoute) {
       const m = state.routeMode || (walkOk ? 'foot' : 'transit');
       const hintLines = [];
-      if (m === 'transit' && csOpt) {
+      if ((m === 'transit' || m === 'transit-fast') && altClosest) {
+        const activeIsClosest = m === 'transit';
+        const trNoteAr = altClosest.transfersCount > 0 ? ' (مع تبديل الباص)' : '';
+        const trNoteEn = altClosest.transfersCount > 0 ? ' (with transfer)' : '';
+        const fastLabelAr = fastIsDirect ? 'المباشر' : 'الأسرع';
+        const fastLabelEn = fastIsDirect ? 'direct' : 'fastest';
+        hintLines.push(isAr
+          ? (activeIsClosest
+            ? `✅ المسار المحدد يُنزلك عند أقرب محطة للمعلم: «${altStopName}» (خط ${altRouteCode})${trNoteAr}. يمكنك التبديل لخط ${fastRouteCode} ${fastLabelAr}.`
+            : `💡 يتوفر مسار يُنزلك عند «${altStopName}» (خط ${altRouteCode})${trNoteAr}.`)
+          : (activeIsClosest
+            ? `✅ Routed to the closest official stop: "${altStopName}" (Route ${altRouteCode})${trNoteEn}. You can switch to ${fastLabelEn} Route ${fastRouteCode}.`
+            : `💡 Route available to "${altStopName}" (Route ${altRouteCode})${trNoteEn}.`));
+      }
+      if ((m === 'transit' || m === 'transit-fast') && csOpt) {
         hintLines.push(isAr
           ? `💡 الباص السياحي (${csOpt.route.code}) ينزلك أقرب عند «${csOpt.toStop.name_ar}» (${csOpt.walkEndMeters} م فقط)`
           : `💡 Sightseeing (${csOpt.route.code}) drops closer at "${csOpt.toStop.name_en}" (${csOpt.walkEndMeters} m)`);
       }
-      if (m === 'transit' && closerBus) {
-        hintLines.push(isAr
-          ? `ℹ️ أقرب محطة حافلات للمعلم: مسار ${closerBus.route.code} — «${closerBus.stop.name_ar}» (${closerBus.walkMeters} م)`
-          : `ℹ️ Closest bus stop: Route ${closerBus.route.code} — "${closerBus.stop.name_en}" (${closerBus.walkMeters} m)`);
-      }
       sheet.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
-            <span style="width:28px;height:28px;border-radius:8px;background:${esc(it.color)};color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${esc(it.icon)}</span>
-            <div style="min-width:0">
-              <div style="font-size:13.5px;font-weight:800;color:#09271d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div>
-              <div id="tmapSheetRouteStatus" style="font-size:11.5px;color:#0f3d2e;font-weight:700">${state.routeMeta ? esc(state.routeMeta) : esc(distLabel)}</div>
+        <div style="display:flex;flex-direction:column;gap:7px;width:100%">
+          <div style="display:flex;align-items:flex-start;gap:9px;width:100%">
+            <span style="width:28px;height:28px;border-radius:8px;background:${esc(it.color)};color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px">${esc(it.icon)}</span>
+            <div style="min-width:0;flex:1">
+              <div style="font-size:13.5px;font-weight:800;color:#09271d;line-height:1.3">${esc(title)}</div>
+              <div id="tmapSheetRouteStatus" style="font-size:12px;color:#0f3d2e;font-weight:700;line-height:1.45;white-space:normal;margin-top:2px">${state.routeMeta ? esc(state.routeMeta) : esc(distLabel)}</div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
-            ${walkOk ? `<button type="button" class="btn ${m === 'foot' ? 'btn-green' : 'btn-soft'}" style="padding:5px 9px;font-size:11.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('foot')">🚶 ${isAr ? 'مشياً' : 'Walk'}</button>` : ''}
-            <button type="button" class="btn ${m === 'driving' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 9px;font-size:11.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('driving')">🚗 ${isAr ? 'سيارة' : 'Car'}</button>
-            <button type="button" class="btn ${m === 'transit' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 9px;font-size:11.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('transit')">🚌 ${isAr ? 'نقل عام' : 'Bus'}</button>
-            ${csOpt ? `<button type="button" class="btn ${m === 'sightseeing' ? 'btn-green' : 'btn-gold'}" style="padding:5px 9px;font-size:11.5px" onclick="MG_CUSTOM_MAP.plotSelectedRoute('sightseeing')">🚍 ${isAr ? `السياحي (${csOpt.walkEndMeters} م)` : `CS-G (${csOpt.walkEndMeters} m)`}</button>` : ''}
-            <button type="button" class="btn btn-soft" style="padding:5px 9px;font-size:11.5px;color:#991b1b;border-color:#fecaca" onclick="MG_CUSTOM_MAP.clearRoute()">✕ ${isAr ? 'مسح المسار' : 'Clear route'}</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%">
+            ${walkOk ? `<button type="button" class="btn ${m === 'foot' ? 'btn-green' : 'btn-soft'}" style="padding:5px 10px;font-size:11.5px;white-space:nowrap" onclick="MG_CUSTOM_MAP.plotSelectedRoute('foot')">🚶 ${isAr ? 'مشياً' : 'Walk'}</button>` : ''}
+            <button type="button" class="btn ${m === 'driving' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 10px;font-size:11.5px;white-space:nowrap" onclick="MG_CUSTOM_MAP.plotSelectedRoute('driving')">🚗 ${isAr ? 'سيارة' : 'Car'}</button>
+            <button type="button" class="btn ${m === 'transit' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 10px;font-size:11.5px;white-space:nowrap" onclick="MG_CUSTOM_MAP.plotSelectedRoute('transit')">🚌 ${esc(altClosest ? (isAr ? `نقل عام (${altRouteCode})` : `Bus (${altRouteCode})`) : (isAr ? 'نقل عام' : 'Bus'))}</button>
+            ${altClosest ? `<button type="button" class="btn ${m === 'transit-fast' ? 'btn-primary' : 'btn-soft'}" style="padding:5px 10px;font-size:11.5px;white-space:nowrap" onclick="MG_CUSTOM_MAP.plotSelectedRoute('transit-fast')">⚡ ${esc(isAr ? `${fastIsDirect ? 'مباشر' : 'الأسرع'} (${fastRouteCode})` : `${fastIsDirect ? 'Direct' : 'Fastest'} (${fastRouteCode})`)}</button>` : ''}
+            ${csOpt ? `<button type="button" class="btn ${m === 'sightseeing' ? 'btn-green' : 'btn-gold'}" style="padding:5px 10px;font-size:11.5px;white-space:nowrap" onclick="MG_CUSTOM_MAP.plotSelectedRoute('sightseeing')">🚍 ${isAr ? `السياحي (${csOpt.walkEndMeters} م)` : `CS-G (${csOpt.walkEndMeters} m)`}</button>` : ''}
+            <button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:11.5px;white-space:nowrap;color:#991b1b;border-color:#fecaca" onclick="MG_CUSTOM_MAP.clearRoute()">✕ ${isAr ? 'مسح المسار' : 'Clear route'}</button>
           </div>
+          ${hintLines.length ? `<div style="padding:6px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:11.5px;color:#065f46;line-height:1.45">${hintLines.map(h => `<div>${esc(h)}</div>`).join('')}</div>` : ''}
         </div>
-        ${hintLines.length ? `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:11.5px;color:#065f46;line-height:1.5">${hintLines.map(h => `<div>${esc(h)}</div>`).join('')}</div>` : ''}
       `;
       return;
     }
@@ -1351,9 +1365,13 @@
           ? `🚍 الباص السياحي (CS-G) · ${csOpt.fromStop.name_ar} ← ${csOpt.toStop.name_ar} · مشي النهاية ${endM} م · تذكرة 24 ساعة ~80 ريال`
           : `🚍 City Sightseeing (CS-G) · ${csOpt.fromStop.name_en} → ${csOpt.toStop.name_en} · final walk ${endM} m · 24h pass ~80 SAR`;
       }
-    } else if (mode === 'transit' && global.MG_TRANSPORT && global.MG_TRANSPORT.planPublicTransitRoute) {
-      const plan = global.MG_TRANSPORT.planPublicTransitRoute(origin.lat, origin.lng, it.lat, it.lng);
-      state.activePlan = plan;
+    } else if ((mode === 'transit' || mode === 'transit-fast') && global.MG_TRANSPORT && global.MG_TRANSPORT.planPublicTransitRoute) {
+      const basePlan = state.activePlan || global.MG_TRANSPORT.planPublicTransitRoute(origin.lat, origin.lng, it.lat, it.lng);
+      state.activePlan = basePlan;
+      // Default 'transit' automatically picks the transfer route reaching the closest official stop (e.g. 150 → 230 to Masjid al-Qiblatain!)
+      const plan = (mode === 'transit' && basePlan && basePlan.closestStopPlan && basePlan.closestStopPlan.transfersCount <= 1)
+        ? basePlan.closestStopPlan
+        : basePlan;
       if (plan && plan.legs && plan.legs.length > 0 && !plan.transitTooFar) {
         const firstStop = plan.legs[0].fromStop || (plan.legs[0].stops && plan.legs[0].stops[0]);
         const lastLeg = plan.legs[plan.legs.length - 1];
@@ -1442,11 +1460,15 @@
         const alightName = lastStop ? (isAr ? (lastStop.name_ar || '') : (lastStop.name_en || '')) : '';
         const endDistM = (w2 && w2.distance_m) ? w2.distance_m : (plan.alightingStop ? plan.alightingStop.walkMeters : 0);
         const endWalkTxt = endDistM >= 1000 ? `${(endDistM / 1000).toFixed(1)} ${t('kmUnit')}` : `${endDistM} ${isAr ? 'م' : 'm'}`;
+        const trNamesAr = (plan.transfers || []).map((tr) => tr.fromStop && tr.fromStop.name_ar).filter(Boolean).join('، ');
+        const trNamesEn = (plan.transfers || []).map((tr) => tr.fromStop && tr.fromStop.name_en).filter(Boolean).join(', ');
+        const trMetaAr = trNamesAr ? ` · تبديل: ${trNamesAr}` : '';
+        const trMetaEn = trNamesEn ? ` · Transfer: ${trNamesEn}` : '';
         const stopsTxt = (boardName && alightName) ? ` (${boardName} ← ${alightName} · مشي النهاية ${endWalkTxt})` : '';
         const stopsTxtEn = (boardName && alightName) ? ` (${boardName} → ${alightName} · final walk ${endWalkTxt})` : '';
         state.routeMeta = isAr
-          ? `🚌 خط ${legCodes}${stopsTxt} · ~${plan.totalTimeMins} د · ${plan.estimatedFareSar} ريال`
-          : `🚌 Line ${legCodes}${stopsTxtEn} · ~${plan.totalTimeMins} min · ${plan.estimatedFareSar} SAR`;
+          ? `🚌 خط ${legCodes}${trMetaAr}${stopsTxt} · ~${plan.totalTimeMins} د · ${plan.estimatedFareSar} ريال`
+          : `🚌 Line ${legCodes}${trMetaEn}${stopsTxtEn} · ~${plan.totalTimeMins} min · ${plan.estimatedFareSar} SAR`;
       } else {
         state.routePts = null;
         state.routeLegs = null;

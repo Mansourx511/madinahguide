@@ -839,16 +839,18 @@
           // In overview mode (all 16 routes), show clean deduplicated terminals & major hubs to avoid 460+ overlapping DOM markers
           if (!activeRoute) {
             const isTerminal = idx === 0 || idx === pts.length - 1;
-            if (!isTerminal && !s.interchange) return;
-            const tooClose = placedHubPins.some(p => Math.abs(p[0] - s.lat) < 0.0022 && Math.abs(p[1] - s.lng) < 0.0022);
-            if (tooClose) return;
+            if (!isTerminal && !s.interchange && !s.landmark) return;
+            if (!s.landmark) {
+              const tooClose = placedHubPins.some(p => Math.abs(p[0] - s.lat) < 0.0022 && Math.abs(p[1] - s.lng) < 0.0022);
+              if (tooClose) return;
+            }
             placedHubPins.push([s.lat, s.lng]);
           }
           const stopLabel = esc(isAr ? s.name_ar : s.name_en);
-          const hubTitle = s.interchange ? (isAr ? `نقطة تبديل رئيسية: ${stopLabel}` : `Interchange hub: ${stopLabel}`) : stopLabel;
+          const hubTitle = s.interchange ? (isAr ? `نقطة تبديل رئيسية: ${stopLabel}` : `Interchange hub: ${stopLabel}`) : (s.landmark ? (isAr ? `محطة معلم رئيسي: ${stopLabel}` : `Landmark stop: ${stopLabel}`) : stopLabel);
           const icon = L.divIcon({
             className: 'custom-pin',
-            html: `<div role="button" aria-label="${hubTitle}" title="${hubTitle}" style="background:${s.interchange ? '#c9a227' : r.color};color:${s.interchange ? '#09271d' : '#fff'};width:${activeRoute ? 26 : (s.interchange ? 24 : 20)}px;height:${activeRoute ? 26 : (s.interchange ? 24 : 20)}px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:10.5px;box-shadow:0 2px 6px rgba(0,0,0,.35)">${activeRoute ? idx + 1 : (s.interchange ? '⇄' : '•')}</div>`,
+            html: `<div role="button" aria-label="${hubTitle}" title="${hubTitle}" style="background:${s.interchange ? '#c9a227' : r.color};color:${s.interchange ? '#09271d' : '#fff'};width:${activeRoute ? 26 : (s.interchange || s.landmark ? 24 : 20)}px;height:${activeRoute ? 26 : (s.interchange || s.landmark ? 24 : 20)}px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:${r.mode === 'sightseeing' && s.landmark && !activeRoute ? 12 : 10.5}px;box-shadow:0 2px 6px rgba(0,0,0,.35)">${activeRoute ? idx + 1 : (s.interchange ? '⇄' : (r.mode === 'sightseeing' ? '🚍' : (s.landmark ? '●' : '•')))}</div>`,
             iconSize: [26, 26],
             iconAnchor: [13, 13],
           });

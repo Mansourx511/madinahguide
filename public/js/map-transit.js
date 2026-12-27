@@ -150,6 +150,7 @@ const ORIGIN_PRESETS = {
 let activePlaceForRoute = null;
 let activePlaceOrigin = null;
 let activePlaceTravelMode = 'auto'; // 'auto' | 'walk' | 'car' | 'transit'
+let activePlaceTransitChoice = 'closest'; // 'closest' | 'fastest'
 let placeRouteLayer = null;
 let homeVisitorMarker = null;
 let placeRouteRenderSeq = 0;
@@ -237,6 +238,13 @@ function setPlaceTravelMode(mode) {
   renderPlaceRouteOnMap(activePlaceForRoute, activePlaceOrigin);
 }
 
+function setPlaceTransitChoice(choice) {
+  if (!activePlaceForRoute || !activePlaceOrigin) return;
+  activePlaceTransitChoice = choice === 'fastest' ? 'fastest' : 'closest';
+  activePlaceTravelMode = 'transit';
+  renderPlaceRouteOnMap(activePlaceForRoute, activePlaceOrigin);
+}
+
 function centerHomeMapOnVisitor(interactive = false) {
   if (!homeMap || typeof L === 'undefined') return;
   const isAr = currentLang === 'ar';
@@ -296,6 +304,7 @@ function initPlaceTransitMap(place) {
   if (!el) return;
   activePlaceForRoute = place;
   activePlaceTravelMode = 'auto';
+  activePlaceTransitChoice = 'closest';
 
   if (placeMap) { placeMap.remove(); placeMap = null; }
   placeRouteLayer = null;
@@ -323,6 +332,7 @@ function initPlaceTransitMap(place) {
       label_en: 'Selected Map Point',
     };
     activePlaceTravelMode = 'auto';
+    activePlaceTransitChoice = 'closest';
     window.__mgVisitorOrigin = manualOrigin;
     renderPlaceRouteOnMap(activePlaceForRoute, manualOrigin);
   });
@@ -346,6 +356,7 @@ function setPlaceRouteOriginPreset(presetKey) {
   if (!preset || !activePlaceForRoute) return;
   const origin = { ...preset, source: 'preset', outsideMadinah: false };
   activePlaceTravelMode = 'auto';
+  activePlaceTransitChoice = 'closest';
   window.__mgVisitorOrigin = origin;
   renderPlaceRouteOnMap(activePlaceForRoute, origin);
 }
@@ -384,6 +395,7 @@ function requestVisitorGpsForPlaceRoute(silent = false) {
       };
       if (inMadinah) {
         activePlaceTravelMode = 'auto';
+        activePlaceTransitChoice = 'closest';
         window.__mgVisitorOrigin = gpsOrigin;
         renderPlaceRouteOnMap(activePlaceForRoute, gpsOrigin);
       } else {
@@ -418,9 +430,21 @@ function renderPlaceRouteOnMap(place, origin) {
   const destName = isAr ? (place.name_ar || place.name_en) : (place.name_en || place.name_ar);
   const originName = isAr ? (origin.label_ar || 'المسجد النبوي الشريف (الحرم)') : (origin.label_en || 'Al-Masjid an-Nabawi (Al-Haram)');
 
-  const plan = (T && T.planPublicTransitRoute)
+  const basePlan = (T && T.planPublicTransitRoute)
     ? T.planPublicTransitRoute(oLat, oLng, destLat, destLng)
     : null;
+  const hasClosestAlt = Boolean(basePlan && basePlan.closestStopPlan && basePlan.closestStopPlan.transfersCount <= 1);
+  const useClosestAlt = hasClosestAlt && activePlaceTransitChoice !== 'fastest';
+  const plan = useClosestAlt
+    ? {
+        ...basePlan,
+        ...basePlan.closestStopPlan,
+        closestStopPlan: basePlan.closestStopPlan,
+        fastestPlan: basePlan,
+        usingClosestAlt: true,
+        closerBusStopHint: null,
+      }
+    : (basePlan ? { ...basePlan, usingClosestAlt: false, fastestPlan: basePlan } : null);
 
   const effectiveMode = activePlaceTravelMode === 'walk'
     ? 'walk'
@@ -1034,6 +1058,20 @@ function renderPlaceTransitGuideCard(place, origin, plan, effectiveMode = 'trans
         </div>
       ` : ''}
 
+      ${plan.closestStopPlan && plan.closestStopPlan.transfersCount <= 1 ? `
+        <div style="background:#f0fdf4;border:1.5px solid #0284c7;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div style="font-size:12.5px;color:#0c4a6e;line-height:1.55">
+            ${plan.usingClosestAlt
+              ? `<b>🎯 ${esc(isAr ? `مسار النزول عند أقرب محطة للمعلم (خط ${plan.legs.map(l => l.route.code).join(' ← ')})` : `Closest-stop route (${plan.legs.map(l => l.route.code).join(' → ')})`)}</b><br/>${esc(isAr ? `يوصلك مباشرة إلى محطة «${alightStopName}» (${formatWalkDist(alightInfo ? alightInfo.walkMeters : 0, true)})${plan.transfersCount > 0 ? ' عبر تبديل الباص' : ''}.` : `Drops you at "${alightStopName}" (${formatWalkDist(alightInfo ? alightInfo.walkMeters : 0, false)})${plan.transfersCount > 0 ? ' via transfer' : ''}.`)}`
+              : `<b>💡 ${esc(isAr ? `يوجد مسار ${plan.closestStopPlan.transfersCount > 0 ? 'بتبديل ' : ''}ينزلك أقرب عند «${plan.closestStopPlan.alightingStop.stop.name_ar}» (خط ${plan.closestStopPlan.alightingStop.route.code})` : `${plan.closestStopPlan.transfersCount > 0 ? 'Transfer route' : 'Route'} drops closer at "${plan.closestStopPlan.alightingStop.stop.name_en}" (Route ${plan.closestStopPlan.alightingStop.route.code})`)}</b>`}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn ${plan.usingClosestAlt ? 'btn-green' : 'btn-soft'}" style="padding:5px 10px;font-size:12px" onclick="setPlaceTransitChoice('closest')">🎯 ${esc(isAr ? `أقرب نزول (${plan.closestStopPlan.alightingStop.route.code})` : `Closest (${plan.closestStopPlan.alightingStop.route.code})`)}</button>
+            <button type="button" class="btn ${!plan.usingClosestAlt ? 'btn-green' : 'btn-soft'}" style="padding:5px 10px;font-size:12px" onclick="setPlaceTransitChoice('fastest')">⚡ ${esc(isAr ? `${plan.fastestPlan && !plan.fastestPlan.transfersCount ? 'الأسرع مباشر' : 'الأسرع'} (${plan.fastestPlan && plan.fastestPlan.alightingStop ? plan.fastestPlan.alightingStop.route.code : ''})` : `${plan.fastestPlan && !plan.fastestPlan.transfersCount ? 'Fastest direct' : 'Fastest'} (${plan.fastestPlan && plan.fastestPlan.alightingStop ? plan.fastestPlan.alightingStop.route.code : ''})`)}</button>
+          </div>
+        </div>
+      ` : ''}
+
       ${plan.sightseeingOption && plan.sightseeingOption.isMuchCloser ? `
         <div style="background:#ecfdf5;border:1.5px solid #16a34a;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <div style="font-size:12.5px;color:#065f46;line-height:1.55">
@@ -1046,7 +1084,7 @@ function renderPlaceTransitGuideCard(place, origin, plan, effectiveMode = 'trans
         </div>
       ` : ''}
 
-      ${plan.closerBusStopHint ? `
+      ${plan.closerBusStopHint && !(plan.closestStopPlan && plan.closestStopPlan.transfersCount <= 1) ? `
         <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#1e3a8a;line-height:1.5">
           ℹ️ ${esc(isAr
             ? `تنبيه للمسارات: توجد محطة حافلات أخرى أقرب مباشرة للمعلم هي «${plan.closerBusStopHint.stop.name_ar}» على مسار ${plan.closerBusStopHint.route.code} (${formatWalkDist(plan.closerBusStopHint.walkMeters, true)})، إلا أن المسار المختار أعلاه أسرع من نقطة انطلاقك لأنه مباشر دون تبديلات طويلة.`

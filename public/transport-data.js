@@ -4148,7 +4148,8 @@
         "name_en": "Masjid al-Qiblatain",
         "lat": 24.483928,
         "lng": 39.579867,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "s-khandaq",
@@ -4172,7 +4173,8 @@
         "name_en": "Hejaz Railway Station (Al-Anbariyah)",
         "lat": 24.46193,
         "lng": 39.60097,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       }
     ]
   },
@@ -4539,77 +4541,7 @@
     };
   }
 
-  function planPublicTransitRoute(originLat, originLng, destLat, destLng) {
-    const oLat = Number(originLat);
-    const oLng = Number(originLng);
-    const dLat = Number(destLat);
-    const dLng = Number(destLng);
-    if (!Number.isFinite(oLat) || !Number.isFinite(oLng) || !Number.isFinite(dLat) || !Number.isFinite(dLng)) {
-      return null;
-    }
-
-    const WALK_DETOUR_FACTOR = 1.35;
-    const { busRoutes, nodes, nodeIndex, baseAdj } = getStaticBusGraph();
-    const directDistKm = Number(haversineKm(oLat, oLng, dLat, dLng).toFixed(2));
-    const directWalkMins = Math.max(1, Math.round(((directDistKm * WALK_DETOUR_FACTOR) / 4.5) * 60));
-    const nearestOriginStop = findNearestBusStop(oLat, oLng, busRoutes);
-    const nearestDestStop = findNearestBusStop(dLat, dLng, busRoutes);
-
-    const startEdges = [];
-    const endEdgeMap = new Map();
-    for (const key of nodes) {
-      const { stop } = nodeIndex.get(key);
-      const wStartKm = haversineKm(oLat, oLng, stop.lat, stop.lng);
-      startEdges.push({ to: key, cost: ((wStartKm * WALK_DETOUR_FACTOR) / 4.5) * 60 + 6, meta: { type: 'walk_start', walkKm: wStartKm } });
-      const wEndKm = haversineKm(stop.lat, stop.lng, dLat, dLng);
-      endEdgeMap.set(key, { to: 'END', cost: ((wEndKm * WALK_DETOUR_FACTOR) / 4.5) * 60, meta: { type: 'walk_end', walkKm: wEndKm } });
-    }
-
-    const dist = new Map([['START', 0]]);
-    const prev = new Map();
-    const visited = new Set();
-    const queue = [{ id: 'START', d: 0 }];
-
-    while (queue.length > 0) {
-      let bestIdx = 0;
-      for (let i = 1; i < queue.length; i++) {
-        if (queue[i].d < queue[bestIdx].d) bestIdx = i;
-      }
-      const cur = queue.splice(bestIdx, 1)[0];
-      if (visited.has(cur.id)) continue;
-      visited.add(cur.id);
-      if (cur.id === 'END') break;
-
-      const edges = cur.id === 'START' ? startEdges : (baseAdj.get(cur.id) || []);
-      for (let i = 0; i < edges.length; i++) {
-        const e = edges[i];
-        if (visited.has(e.to)) continue;
-        const nd = cur.d + e.cost;
-        if (nd < (dist.get(e.to) ?? Infinity)) {
-          dist.set(e.to, nd);
-          prev.set(e.to, { from: cur.id, edge: e });
-          queue.push({ id: e.to, d: nd });
-        }
-      }
-      const endE = endEdgeMap.get(cur.id);
-      if (endE && !visited.has('END')) {
-        const nd = cur.d + endE.cost;
-        if (nd < (dist.get('END') ?? Infinity)) {
-          dist.set('END', nd);
-          prev.set('END', { from: cur.id, edge: endE });
-          queue.push({ id: 'END', d: nd });
-        }
-      }
-    }
-
-    const rawSteps = [];
-    let curId = 'END';
-    while (curId !== 'START' && prev.has(curId)) {
-      const step = prev.get(curId);
-      rawSteps.unshift({ from: step.from, to: curId, edge: step.edge });
-      curId = step.from;
-    }
-
+  function buildPlanFromRawSteps(rawSteps, endCost, oLat, oLng, dLat, dLng, directDistKm, directWalkMins, nearestOriginStop, nearestDestStop, nodeIndex, WALK_DETOUR_FACTOR) {
     const legs = [];
     const transfers = [];
     let walkStartKm = nearestOriginStop ? nearestOriginStop.walkKm : 0;
@@ -4662,7 +4594,7 @@
     const totalStops = legs.reduce((acc, l) => acc + l.stopsCount, 0);
     const transfersCount = Math.max(0, legs.length - 1);
     const needsTransfer = transfersCount > 0;
-    const totalTimeMins = Math.max(1, Math.round(dist.get('END') || directWalkMins));
+    const totalTimeMins = Math.max(1, Math.round(endCost || directWalkMins));
 
     const firstLeg = legs[0] || null;
     const lastLeg = legs[legs.length - 1] || null;
@@ -4672,7 +4604,7 @@
       route: firstLeg.route,
       walkKm: Number(walkStartKm.toFixed(2)),
       walkMeters: Math.round(walkStartKm * 1000),
-      walkMins: Math.max(1, Math.round((walkStartKm / 4.5) * 60)),
+      walkMins: Math.max(1, Math.round(((walkStartKm * WALK_DETOUR_FACTOR) / 4.5) * 60)),
     } : nearestOriginStop;
 
     const alightingStop = lastLeg ? {
@@ -4683,13 +4615,215 @@
       walkMins: Math.max(1, Math.round(((walkEndKm * WALK_DETOUR_FACTOR) / 4.5) * 60)),
     } : nearestDestStop;
 
+    let estimatedFareSar = 0;
+    for (const leg of legs) {
+      const isAirportExpress = leg.route.code === '400';
+      estimatedFareSar += isAirportExpress ? 11.5 : 3.45;
+    }
+    estimatedFareSar = Number(estimatedFareSar.toFixed(2));
+
+    return {
+      boardingStop,
+      alightingStop,
+      totalStops,
+      needsTransfer,
+      transfersCount,
+      transfers,
+      legs,
+      totalTimeMins,
+      estimatedFareSar,
+    };
+  }
+
+  function runBusDijkstraToTarget(oLat, oLng, dLat, dLng, targetRouteId, targetStop, graph, WALK_DETOUR_FACTOR) {
+    const { nodes, nodeIndex, baseAdj } = graph;
+    // Do not ask visitors to walk >1.3 km to board a bus when closer boarding stops exist!
+    let minOriginWalkKm = Infinity;
+    for (const key of nodes) {
+      const d = haversineKm(oLat, oLng, nodeIndex.get(key).stop.lat, nodeIndex.get(key).stop.lng);
+      if (d < minOriginWalkKm) minOriginWalkKm = d;
+    }
+    const maxBoardKm = Math.max(1.3, minOriginWalkKm + 0.5);
+    const targetNodeSet = new Set();
+    for (const key of nodes) {
+      const { route, stop } = nodeIndex.get(key);
+      if (route.id === targetRouteId && haversineKm(stop.lat, stop.lng, targetStop.lat, targetStop.lng) <= 0.08) {
+        targetNodeSet.add(key);
+      }
+    }
+    const startEdges = [];
+    for (const key of nodes) {
+      if (targetNodeSet.has(key)) continue;
+      const { stop } = nodeIndex.get(key);
+      const wStartKm = haversineKm(oLat, oLng, stop.lat, stop.lng);
+      if (wStartKm <= maxBoardKm) {
+        const longWalkPenalty = wStartKm > 1.0 ? (wStartKm - 1.0) * 20 : 0;
+        startEdges.push({ to: key, cost: ((wStartKm * WALK_DETOUR_FACTOR) / 4.5) * 60 + 6 + longWalkPenalty, meta: { type: 'walk_start', walkKm: wStartKm } });
+      }
+    }
+    if (!targetNodeSet.size || !startEdges.length) return null;
+
+    const dist = new Map([['START', 0]]);
+    const prev = new Map();
+    const visited = new Set();
+    const queue = [{ id: 'START', d: 0 }];
+
+    while (queue.length > 0) {
+      let bestIdx = 0;
+      for (let i = 1; i < queue.length; i++) {
+        if (queue[i].d < queue[bestIdx].d) bestIdx = i;
+      }
+      const cur = queue.splice(bestIdx, 1)[0];
+      if (visited.has(cur.id)) continue;
+      visited.add(cur.id);
+      if (cur.id === 'END') break;
+
+      const edges = cur.id === 'START' ? startEdges : (baseAdj.get(cur.id) || []);
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        if (visited.has(e.to)) continue;
+        // Never allow a walking transfer to drop straight onto the target stop without riding targetRouteId
+        // (e.g. mb-150-7 Sultana A -> mb-230-3 Masjid al-Qiblatain A is 445.7m <= 450m transfer radius!)
+        if (e.meta && e.meta.type === 'transfer' && targetNodeSet.has(e.to)) continue;
+        const nd = cur.d + e.cost;
+        if (nd < (dist.get(e.to) ?? Infinity)) {
+          dist.set(e.to, nd);
+          prev.set(e.to, { from: cur.id, edge: e });
+          queue.push({ id: e.to, d: nd });
+        }
+      }
+      // Only allow alighting at targetStop if we actually rode a bus edge on targetRouteId
+      const pInfo = prev.get(cur.id);
+      if (targetNodeSet.has(cur.id) && pInfo && pInfo.edge && pInfo.edge.meta && pInfo.edge.meta.type === 'bus' && !visited.has('END')) {
+        const { stop } = nodeIndex.get(cur.id);
+        const wEndKm = haversineKm(stop.lat, stop.lng, dLat, dLng);
+        const endCost = ((wEndKm * WALK_DETOUR_FACTOR) / 4.5) * 60;
+        const nd = cur.d + endCost;
+        if (nd < (dist.get('END') ?? Infinity)) {
+          dist.set('END', nd);
+          prev.set('END', { from: cur.id, edge: { to: 'END', cost: endCost, meta: { type: 'walk_end', walkKm: wEndKm } } });
+          queue.push({ id: 'END', d: nd });
+        }
+      }
+    }
+
+    if (!prev.has('END')) return null;
+    const rawSteps = [];
+    let curId = 'END';
+    while (curId !== 'START' && prev.has(curId)) {
+      const step = prev.get(curId);
+      rawSteps.unshift({ from: step.from, to: curId, edge: step.edge });
+      curId = step.from;
+    }
+    const directDistKm = Number(haversineKm(oLat, oLng, dLat, dLng).toFixed(2));
+    const directWalkMins = Math.max(1, Math.round(((directDistKm * WALK_DETOUR_FACTOR) / 4.5) * 60));
+    const built = buildPlanFromRawSteps(rawSteps, dist.get('END'), oLat, oLng, dLat, dLng, directDistKm, directWalkMins, null, null, nodeIndex, WALK_DETOUR_FACTOR);
+    if (!built.legs.length || built.legs[built.legs.length - 1].route.id !== targetRouteId) return null;
+    return built;
+  }
+
+  function planPublicTransitRoute(originLat, originLng, destLat, destLng) {
+    const oLat = Number(originLat);
+    const oLng = Number(originLng);
+    const dLat = Number(destLat);
+    const dLng = Number(destLng);
+    if (!Number.isFinite(oLat) || !Number.isFinite(oLng) || !Number.isFinite(dLat) || !Number.isFinite(dLng)) {
+      return null;
+    }
+
+    const WALK_DETOUR_FACTOR = 1.35;
+    const graph = getStaticBusGraph();
+    const { busRoutes, nodes, nodeIndex, baseAdj } = graph;
+    const directDistKm = Number(haversineKm(oLat, oLng, dLat, dLng).toFixed(2));
+    const directWalkMins = Math.max(1, Math.round(((directDistKm * WALK_DETOUR_FACTOR) / 4.5) * 60));
+    const nearestOriginStop = findNearestBusStop(oLat, oLng, busRoutes);
+    const nearestDestStop = findNearestBusStop(dLat, dLng, busRoutes);
+
+    const startEdges = [];
+    const endEdgeMap = new Map();
+    for (const key of nodes) {
+      const { stop } = nodeIndex.get(key);
+      const wStartKm = haversineKm(oLat, oLng, stop.lat, stop.lng);
+      const longStartPenalty = wStartKm > 1.2 ? (wStartKm - 1.2) * 25 : 0;
+      startEdges.push({ to: key, cost: ((wStartKm * WALK_DETOUR_FACTOR) / 4.5) * 60 + 6 + longStartPenalty, meta: { type: 'walk_start', walkKm: wStartKm } });
+      const wEndKm = haversineKm(stop.lat, stop.lng, dLat, dLng);
+      endEdgeMap.set(key, { to: 'END', cost: ((wEndKm * WALK_DETOUR_FACTOR) / 4.5) * 60, meta: { type: 'walk_end', walkKm: wEndKm } });
+    }
+
+    const dist = new Map([['START', 0]]);
+    const prev = new Map();
+    const visited = new Set();
+    const queue = [{ id: 'START', d: 0 }];
+
+    while (queue.length > 0) {
+      let bestIdx = 0;
+      for (let i = 1; i < queue.length; i++) {
+        if (queue[i].d < queue[bestIdx].d) bestIdx = i;
+      }
+      const cur = queue.splice(bestIdx, 1)[0];
+      if (visited.has(cur.id)) continue;
+      visited.add(cur.id);
+      if (cur.id === 'END') break;
+
+      const edges = cur.id === 'START' ? startEdges : (baseAdj.get(cur.id) || []);
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        if (visited.has(e.to)) continue;
+        const nd = cur.d + e.cost;
+        if (nd < (dist.get(e.to) ?? Infinity)) {
+          dist.set(e.to, nd);
+          prev.set(e.to, { from: cur.id, edge: e });
+          queue.push({ id: e.to, d: nd });
+        }
+      }
+      const endE = endEdgeMap.get(cur.id);
+      const pInfo = prev.get(cur.id);
+      // Only alight onto END after actually riding a genuine bus edge (prevents bogus trailing transfer jumps across all routes!)
+      if (endE && pInfo && pInfo.edge && pInfo.edge.meta && pInfo.edge.meta.type === 'bus' && !visited.has('END')) {
+        const nd = cur.d + endE.cost;
+        if (nd < (dist.get('END') ?? Infinity)) {
+          dist.set('END', nd);
+          prev.set('END', { from: cur.id, edge: endE });
+          queue.push({ id: 'END', d: nd });
+        }
+      }
+    }
+
+    const rawSteps = [];
+    let curId = 'END';
+    while (curId !== 'START' && prev.has(curId)) {
+      const step = prev.get(curId);
+      rawSteps.unshift({ from: step.from, to: curId, edge: step.edge });
+      curId = step.from;
+    }
+
+    const fastest = buildPlanFromRawSteps(rawSteps, dist.get('END'), oLat, oLng, dLat, dLng, directDistKm, directWalkMins, nearestOriginStop, nearestDestStop, nodeIndex, WALK_DETOUR_FACTOR);
+    const { boardingStop, alightingStop, totalStops, needsTransfer, transfersCount, transfers, legs, totalTimeMins } = fastest;
+
+    // In case a closer official MDA bus stop exists on another route (e.g. Route 230 at Masjid al-Qiblatain
+    // via a transfer from Route 150 at Al Aqeeq Valley), also compute the real transfer route ending right at that stop.
     const alightingMeters = alightingStop ? alightingStop.walkMeters : Math.round(directDistKm * 1000);
-    const closerBusStopHint = (nearestDestStop && alightingStop &&
+    const closerBusStopHint = (directDistKm > 1.2 && nearestDestStop && alightingStop &&
       nearestDestStop.stop.id !== alightingStop.stop.id &&
       nearestDestStop.route.id !== alightingStop.route.id &&
       (alightingMeters - nearestDestStop.walkMeters) >= 80)
       ? nearestDestStop
       : null;
+
+    let closestStopPlan = null;
+    if (closerBusStopHint && legs.length > 0 && directDistKm > 1.2) {
+      const builtAlt = runBusDijkstraToTarget(oLat, oLng, dLat, dLng, closerBusStopHint.route.id, closerBusStopHint.stop, graph, WALK_DETOUR_FACTOR);
+      if (builtAlt && builtAlt.legs.length > 0 && builtAlt.transfersCount <= 1) {
+        closestStopPlan = {
+          origin: { lat: oLat, lng: oLng },
+          destination: { lat: dLat, lng: dLng },
+          directDistKm,
+          directWalkMins,
+          ...builtAlt,
+        };
+      }
+    }
+
     const sightseeingOption = findSightseeingOption(oLat, oLng, dLat, dLng, alightingMeters);
 
     const walkRecommended = directDistKm <= 1.2 || (totalStops === 0 && directDistKm <= 2.0) || (directDistKm <= 1.5 && directWalkMins <= totalTimeMins);
@@ -4701,14 +4835,7 @@
     const estDriveMins = Math.max(3, Math.round((estDriveKm / 42) * 60 + 2));
 
     // Official MDA Fares: 11.50 SAR for Airport Express Route 400 ONLY; 3.45 SAR for all other routes (incl. Route 300)
-    let estimatedFareSar = 0;
-    if (!walkRecommended && !carRecommended && legs.length > 0) {
-      for (const leg of legs) {
-        const isAirportExpress = leg.route.code === '400';
-        estimatedFareSar += isAirportExpress ? 11.5 : 3.45;
-      }
-      estimatedFareSar = Number(estimatedFareSar.toFixed(2));
-    }
+    const estimatedFareSar = (!walkRecommended && !carRecommended && legs.length > 0) ? fastest.estimatedFareSar : 0;
 
     return {
       origin: { lat: oLat, lng: oLng },
@@ -4723,6 +4850,7 @@
       nearestOriginStop,
       nearestDestStop,
       closerBusStopHint,
+      closestStopPlan,
       sightseeingOption,
       boardingStop,
       alightingStop,
