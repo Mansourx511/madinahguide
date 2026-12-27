@@ -1,0 +1,54 @@
+name: Deploy FIJAJ to Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'public/**'
+      - 'firebase.json'
+  workflow_dispatch:
+
+concurrency:
+  group: fijaj-firebase-hosting-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Safety check (public/ file count >= 889)
+        run: |
+          COUNT=$(find public -type f | wc -l)
+          echo "PUBLIC_FILES=$COUNT"
+          if [ "$COUNT" -lt 889 ]; then
+            echo "::error::public/ has fewer than 889 files ($COUNT) — aborting deploy!"
+            exit 1
+          fi
+
+      - name: Check Firebase service account secret
+        id: sec
+        env:
+          FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA }}
+        run: |
+          if [ -n "$FB_SA" ]; then
+            echo "has_secret=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secret=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA is missing — add it in GitHub Repo Settings -> Secrets -> Actions to enable automatic live deploys."
+          fi
+
+      - name: Deploy to Firebase Hosting (live)
+        if: steps.sec.outputs.has_secret == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA }}
+          projectId: madinah-guide-sa
+          channelId: live

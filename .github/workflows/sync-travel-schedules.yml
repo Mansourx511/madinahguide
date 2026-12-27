@@ -8,12 +8,19 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: fijaj-sync-travel-schedules
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -24,13 +31,44 @@ jobs:
         run: node scripts/sync-travel-schedules.mjs
 
       - name: Commit and push updated schedules if changed
+        id: commit
         run: |
-          git config user.name "github-actions[bot]"
+          git config user.name "fijaj-sync-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add public/static-api/madinah-flights.json public/static-api/haramain-timetable.json
           if git diff --cached --quiet; then
             echo "No schedule changes detected."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "chore(travel): auto-sync airport flights and Haramain timetable"
-            git push
+            git commit -m "chore(travel): auto-sync airport flights and Haramain timetable [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Safety check & Firebase secret check
+        id: sec
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA }}
+        run: |
+          COUNT=$(find public -type f | wc -l)
+          if [ "$COUNT" -lt 889 ]; then
+            echo "::error::public/ has fewer than 889 files ($COUNT) — aborting deploy!"
+            exit 1
+          fi
+          if [ -n "$FB_SA" ]; then
+            echo "has_secret=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secret=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA not set — travel schedules committed to GitHub only."
+          fi
+
+      - name: Auto-deploy updated travel schedules to Firebase Hosting
+        if: steps.commit.outputs.changed == 'true' && steps.sec.outputs.has_secret == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA }}
+          projectId: madinah-guide-sa
+          channelId: live
