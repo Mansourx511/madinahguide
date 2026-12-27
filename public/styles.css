@@ -106,10 +106,10 @@ a { color: inherit; text-decoration: none; }
 .btn-lang {
   border-radius: 999px;
   font-size: 12.5px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   background: rgba(7, 31, 23, 0.85);
   color: #fff;
-  max-width: 195px;
+  max-width: 245px;
 }
 .btn-lang option {
   background: #09271d;
@@ -144,47 +144,65 @@ a { color: inherit; text-decoration: none; }
 /* Panoramic Luxury Hero — Al-Masjid an-Nabawi, Madinah */
 .hero {
   position: relative !important;
-  min-height: 280px;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   background-color: #0f3d2e;
   background-image:
-    linear-gradient(90deg, rgba(6, 26, 18, 0.12) 0%, rgba(6, 26, 18, 0.55) 65%, rgba(6, 26, 18, 0.72) 100%),
+    linear-gradient(90deg, rgba(6, 26, 18, 0.14) 0%, rgba(6, 26, 18, 0.58) 58%, rgba(6, 26, 18, 0.78) 100%),
     url('/images/hero-bg.jpeg?v=4');
   background-size: cover;
   background-position: left center !important;
   background-repeat: no-repeat;
   color: #fff;
-  padding: 60px 0;
+  padding: 36px 40px 66px;
   border-radius: 18px;
   border: 1.5px solid #c9a227;
   overflow: hidden;
 }
 html[dir="ltr"] .hero {
   position: relative !important;
-  min-height: 280px;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   background-color: #0f3d2e;
   background-image:
-    linear-gradient(90deg, rgba(6, 26, 18, 0.12) 0%, rgba(6, 26, 18, 0.55) 65%, rgba(6, 26, 18, 0.72) 100%),
+    linear-gradient(90deg, rgba(6, 26, 18, 0.14) 0%, rgba(6, 26, 18, 0.58) 58%, rgba(6, 26, 18, 0.78) 100%),
     url('/images/hero-bg.jpeg?v=4');
   background-size: cover;
   background-position: left center !important;
   background-repeat: no-repeat;
   color: #fff;
-  padding: 60px 0;
+  padding: 36px 40px 66px;
 }
 .hero-inner {
-  position: absolute !important;
-  right: 40px !important;
+  position: relative !important;
+  right: auto !important;
   left: auto !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
+  top: auto !important;
+  transform: none !important;
   text-align: right !important;
-  max-width: 500px !important;
+  max-width: 490px !important;
+  width: 100%;
   margin: 0 !important;
   padding: 0 !important;
   z-index: 2 !important;
 }
 html[dir="ltr"] .hero-inner {
   text-align: left !important;
+}
+@media (max-width: 680px) {
+  .hero, html[dir="ltr"] .hero {
+    min-height: 260px;
+    padding: 28px 20px 62px;
+    justify-content: center;
+  }
+  .hero-inner, html[dir="ltr"] .hero-inner {
+    text-align: center !important;
+    max-width: 100% !important;
+  }
 }
 .hero-site-link {
   display: inline-block;
@@ -203,19 +221,20 @@ html[dir="ltr"] .hero-inner {
   background: rgba(212, 175, 55, 0.36);
 }
 .hero h1 {
-  margin: 0 0 12px;
-  font-size: clamp(36px, 5vw, 56px);
+  margin: 0 0 10px;
+  font-size: clamp(23px, 3vw, 36px);
   font-weight: 900;
-  line-height: 1.12;
+  line-height: 1.28;
   color: #fde68a;
   text-shadow: 0 3px 16px rgba(0, 0, 0, 0.68);
 }
 .hero p {
-  margin: 0 0 22px;
-  color: #ffffff;
-  font-size: clamp(16px, 2vw, 19px);
+  margin: 0 0 14px;
+  color: #f8f5ec;
+  font-size: clamp(13.5px, 1.45vw, 15.5px);
   font-weight: 700;
-  max-width: 560px;
+  line-height: 1.65;
+  max-width: 470px;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
 }
 .search-bar {

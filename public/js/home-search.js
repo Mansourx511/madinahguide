@@ -260,8 +260,8 @@ async function renderHome(isBackgroundRefresh = false) {
     <div class="container" style="padding-top:0;padding-bottom:0">
       <section class="hero">
         <div class="hero-inner">
-          <h1 data-i18n="heroHeadline" style="color:#d4af37;text-shadow:0 2px 10px rgba(0,0,0,0.75);margin-bottom:10px;font-size:clamp(26px, 5vw, 46px);font-weight:900;">${esc(t('heroHeadline'))}</h1>
-          <p data-i18n="heroSubtitle" style="color:#f8f5ec;text-shadow:0 2px 8px rgba(0,0,0,0.7);font-size:clamp(15px, 2.6vw, 19px);max-width:520px;line-height:1.5;margin-bottom:10px;">${esc(t('heroSubtitle'))}</p>
+          <h1 data-i18n="heroHeadline" style="color:#d4af37;text-shadow:0 2px 10px rgba(0,0,0,0.75)">${esc(t('heroHeadline'))}</h1>
+          <p data-i18n="heroSubtitle" style="color:#f8f5ec;text-shadow:0 2px 8px rgba(0,0,0,0.7)">${esc(t('heroSubtitle'))}</p>
           <a class="hero-site-link" href="https://subul-sa.web.app/" target="_blank" rel="noopener" data-i18n="heroLinkLabel">${esc(t('heroLinkLabel'))}</a>
         </div>
       </section>

@@ -471,7 +471,8 @@
         "name_en": "بئر عثمان A",
         "lat": 24.487573,
         "lng": 39.577441,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-150-7",
@@ -807,7 +808,8 @@
         "name_en": "بئر عثمان B",
         "lat": 24.487573,
         "lng": 39.577441,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-150-49",
@@ -1223,7 +1225,8 @@
         "name_en": "مسجد السقيا A",
         "lat": 24.46141,
         "lng": 39.60177,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-191-16",
@@ -1239,7 +1242,8 @@
         "name_en": "قصر عروة A",
         "lat": 24.451689,
         "lng": 39.582247,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-191-18",
@@ -1271,7 +1275,8 @@
         "name_en": "قصر عروة B",
         "lat": 24.451689,
         "lng": 39.582247,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-191-22",
@@ -1287,7 +1292,8 @@
         "name_en": "مسجد السقيا B",
         "lat": 24.46141,
         "lng": 39.60177,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-191-24",
@@ -1451,7 +1457,8 @@
         "name_en": "مسجد القبلتين A",
         "lat": 24.484645,
         "lng": 39.581887,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-230-4",
@@ -1579,7 +1586,8 @@
         "name_en": "مسجد القبلتين B",
         "lat": 24.484645,
         "lng": 39.581887,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-230-20",
@@ -2403,7 +2411,8 @@
         "name_en": "بستان الصافية",
         "lat": 24.463362,
         "lng": 39.610536,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-310-9",
@@ -2867,7 +2876,8 @@
         "name_en": "مسجد الجمعة A",
         "lat": 24.446274,
         "lng": 39.617314,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-391-15",
@@ -2907,7 +2917,8 @@
         "name_en": "كهف بني حرام A",
         "lat": 24.473616,
         "lng": 39.590599,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-391-20",
@@ -3067,7 +3078,8 @@
         "name_en": "كهف بني حرام B",
         "lat": 24.473616,
         "lng": 39.590599,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-391-40",
@@ -3107,7 +3119,8 @@
         "name_en": "مسجد الجمعة B",
         "lat": 24.446274,
         "lng": 39.617314,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-391-45",
@@ -3903,7 +3916,8 @@
         "name_en": "حديقة الملك فهد A",
         "lat": 24.416297,
         "lng": 39.604697,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-590-6",
@@ -3939,8 +3953,8 @@
       },
       {
         "id": "mb-590-10",
-        "name_ar": "A طريق قباء",
-        "name_en": "A طريق قباء",
+        "name_ar": "B طريق قباء",
+        "name_en": "B طريق قباء",
         "lat": 24.396056,
         "lng": 39.638296,
         "interchange": true
@@ -4015,7 +4029,8 @@
         "name_en": "حديقة الملك فهد B",
         "lat": 24.416151,
         "lng": 39.604481,
-        "interchange": false
+        "interchange": false,
+        "landmark": true
       },
       {
         "id": "mb-590-20",
@@ -4457,6 +4472,7 @@
     }
 
     // Transfers between different routes within 450m hub radius (with fast bounding-box pre-filter)
+    const WALK_DETOUR_FACTOR = 1.35;
     for (let a = 0; a < nodes.length; a++) {
       const na = nodeIndex.get(nodes[a]);
       for (let b = a + 1; b < nodes.length; b++) {
@@ -4465,7 +4481,7 @@
         if (Math.abs(na.stop.lat - nb.stop.lat) > 0.005 || Math.abs(na.stop.lng - nb.stop.lng) > 0.005) continue;
         const tKm = haversineKm(na.stop.lat, na.stop.lng, nb.stop.lat, nb.stop.lng);
         if (tKm <= 0.45) {
-          const tWalkMins = (tKm / 4.5) * 60;
+          const tWalkMins = ((tKm * WALK_DETOUR_FACTOR) / 4.5) * 60;
           const transferPenalty = 11 + tWalkMins;
           addBaseEdge(nodes[a], nodes[b], transferPenalty, { type: 'transfer', walkKm: tKm });
           addBaseEdge(nodes[b], nodes[a], transferPenalty, { type: 'transfer', walkKm: tKm });
@@ -4477,6 +4493,52 @@
     return staticBusGraph;
   }
 
+  function findSightseeingOption(oLat, oLng, dLat, dLng, busAlightMeters) {
+    const csRoute = TRANSPORT_ROUTES.find(r => r.id === 'sightseeing-green' && Array.isArray(r.stops) && r.stops.length >= 2);
+    if (!csRoute) return null;
+    const stops = csRoute.stops;
+    let fromIdx = -1;
+    let fromDist = Infinity;
+    let toIdx = -1;
+    let toDist = Infinity;
+    for (let i = 0; i < stops.length; i++) {
+      const doKm = haversineKm(oLat, oLng, stops[i].lat, stops[i].lng);
+      if (doKm < fromDist) { fromDist = doKm; fromIdx = i; }
+      const ddKm = haversineKm(dLat, dLng, stops[i].lat, stops[i].lng);
+      if (ddKm < toDist) { toDist = ddKm; toIdx = i; }
+    }
+    if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return null;
+    if (fromDist > 1.3 || toDist > 1.3) return null;
+    // Follow circular loop forward order (Hop-On Hop-Off clockwise loop)
+    const sliceStops = [];
+    let idx = fromIdx;
+    sliceStops.push(stops[idx]);
+    let guard = 0;
+    while (idx !== toIdx && guard < stops.length + 1) {
+      idx = (idx + 1) % stops.length;
+      sliceStops.push(stops[idx]);
+      guard += 1;
+    }
+    const walkStartMeters = Math.round(fromDist * 1000);
+    const walkEndMeters = Math.round(toDist * 1000);
+    const closerByMeters = Number.isFinite(busAlightMeters) ? Math.round(busAlightMeters - walkEndMeters) : 0;
+    return {
+      route: csRoute,
+      fromStop: stops[fromIdx],
+      toStop: stops[toIdx],
+      stops: sliceStops,
+      stopsCount: Math.max(1, sliceStops.length - 1),
+      walkStartKm: Number(fromDist.toFixed(2)),
+      walkStartMeters,
+      walkStartMins: Math.max(1, Math.round(((fromDist * 1.35) / 4.5) * 60)),
+      walkEndKm: Number(toDist.toFixed(2)),
+      walkEndMeters,
+      walkEndMins: Math.max(1, Math.round(((toDist * 1.35) / 4.5) * 60)),
+      closerByMeters,
+      isMuchCloser: closerByMeters >= 120,
+    };
+  }
+
   function planPublicTransitRoute(originLat, originLng, destLat, destLng) {
     const oLat = Number(originLat);
     const oLng = Number(originLng);
@@ -4486,9 +4548,10 @@
       return null;
     }
 
+    const WALK_DETOUR_FACTOR = 1.35;
     const { busRoutes, nodes, nodeIndex, baseAdj } = getStaticBusGraph();
     const directDistKm = Number(haversineKm(oLat, oLng, dLat, dLng).toFixed(2));
-    const directWalkMins = Math.max(1, Math.round((directDistKm / 4.5) * 60));
+    const directWalkMins = Math.max(1, Math.round(((directDistKm * WALK_DETOUR_FACTOR) / 4.5) * 60));
     const nearestOriginStop = findNearestBusStop(oLat, oLng, busRoutes);
     const nearestDestStop = findNearestBusStop(dLat, dLng, busRoutes);
 
@@ -4497,9 +4560,9 @@
     for (const key of nodes) {
       const { stop } = nodeIndex.get(key);
       const wStartKm = haversineKm(oLat, oLng, stop.lat, stop.lng);
-      startEdges.push({ to: key, cost: (wStartKm / 4.5) * 60 + 6, meta: { type: 'walk_start', walkKm: wStartKm } });
+      startEdges.push({ to: key, cost: ((wStartKm * WALK_DETOUR_FACTOR) / 4.5) * 60 + 6, meta: { type: 'walk_start', walkKm: wStartKm } });
       const wEndKm = haversineKm(stop.lat, stop.lng, dLat, dLng);
-      endEdgeMap.set(key, { to: 'END', cost: (wEndKm / 4.5) * 60, meta: { type: 'walk_end', walkKm: wEndKm } });
+      endEdgeMap.set(key, { to: 'END', cost: ((wEndKm * WALK_DETOUR_FACTOR) / 4.5) * 60, meta: { type: 'walk_end', walkKm: wEndKm } });
     }
 
     const dist = new Map([['START', 0]]);
@@ -4617,8 +4680,17 @@
       route: lastLeg.route,
       walkKm: Number(walkEndKm.toFixed(2)),
       walkMeters: Math.round(walkEndKm * 1000),
-      walkMins: Math.max(1, Math.round((walkEndKm / 4.5) * 60)),
+      walkMins: Math.max(1, Math.round(((walkEndKm * WALK_DETOUR_FACTOR) / 4.5) * 60)),
     } : nearestDestStop;
+
+    const alightingMeters = alightingStop ? alightingStop.walkMeters : Math.round(directDistKm * 1000);
+    const closerBusStopHint = (nearestDestStop && alightingStop &&
+      nearestDestStop.stop.id !== alightingStop.stop.id &&
+      nearestDestStop.route.id !== alightingStop.route.id &&
+      (alightingMeters - nearestDestStop.walkMeters) >= 80)
+      ? nearestDestStop
+      : null;
+    const sightseeingOption = findSightseeingOption(oLat, oLng, dLat, dLng, alightingMeters);
 
     const walkRecommended = directDistKm <= 1.2 || (totalStops === 0 && directDistKm <= 2.0) || (directDistKm <= 1.5 && directWalkMins <= totalTimeMins);
     const destStopWalkKm = alightingStop ? Number(alightingStop.walkKm || 0) : directDistKm;
@@ -4649,6 +4721,9 @@
       carRecommended,
       transitTooFar,
       nearestOriginStop,
+      nearestDestStop,
+      closerBusStopHint,
+      sightseeingOption,
       boardingStop,
       alightingStop,
       totalStops,
@@ -4676,6 +4751,7 @@
     SUGGESTED_ITINERARIES,
     haversineKm,
     findNearestBusStop,
+    findSightseeingOption,
     planPublicTransitRoute,
   };
   if (typeof module !== 'undefined' && module.exports) {

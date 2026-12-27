@@ -1160,13 +1160,27 @@ async function openAboutModal(focusSection = '') {
 
   const about = (res && res.about) || {};
   const isAdmin = Boolean(meRes && meRes.ok && meRes.user && meRes.user.role === 'ADMIN');
-  const title = isAr ? (about.title_ar || 'نبذة عن فِجَاج (FIJAJ)') : (about.title_en || 'About FIJAJ');
+  const title = isAr ? 'نبذة عن منصة فِجَاج (FIJAJ)' : 'About FIJAJ';
+  const defaultIntroAr = `فِجَاج (FIJAJ) منصة إرشادية وخدمية مستقلة لضيوف الرحمن وزوّار المدينة المنورة وأهلها، متاحة مجاناً بـ 14 لغة دون الحاجة إلى تسجيل دخول، وتعمل أيضاً دون إنترنت.
+
+فكرتنا: لكل جهة رسمية اختصاصها وموقعها المستقل؛ ودور «فِجَاج» هو الربط الذكي والمنظّم بين أهم المعلومات التي يحتاجها الزائر في رحلته ووضعها في مكان واحد مع ذكر المصدر وتاريخ آخر تحديث ورابط مباشر للتحقق من الجهة المختصة:
+• المسجد النبوي الشريف: مواقيت الأذان والإقامة التقديرية، جدول الأئمة والمؤذنين، تسجيلات خطبة الجمعة حسب اللغة المختارة، روابط الدروس الرسمية وآداب الزيارة.
+• التنقل والوصول: خارطة النقل العام وحافلات المدينة، جدول رحلات مطار الأمير محمد بن عبدالعزيز (MED)، ومواعيد قطار الحرمين السريع (SAR).
+• التخطيط والاستكشاف: مخطط الرحلة الذكي، المساجد التاريخية ومعالم السيرة، الفعاليات والمواسم، المطاعم والفنادق وأسواق التمور، والمرافق الصحية والطوارئ.
+• مصداقية وتحديث مستمر: تُفحص روابط البيانات والفيديوهات تلقائياً، وتُخفى المعلومات القديمة أو الفيديوهات المعطّلة فور اكتشافها مع إظهار تنبيه واضح للمستخدم ورابط المصدر الرسمي.`;
+  const defaultIntroEn = `FIJAJ is an independent, free, 14-language visitor guide for Al-Madinah Al-Munawwarah — no login required, with offline support.
+
+Our Mission: Every official authority serves its own specialty; FIJAJ connects the essential information visitors need in one organized hub, citing every source, last update time, and direct verification link:
+• Prophet's Mosque: Adhan & estimated Iqamah times, Imams & Muezzins roster, recorded Friday Khutbahs by language, official lessons & Ziyarah etiquette links.
+• Getting Around: Madinah public buses network, MED Airport flights, and Haramain High-Speed Rail (SAR) timetable.
+• Plan & Explore: Smart trip planner, historic mosques & Seerah landmarks, events, dining, hotels, dates markets, and healthcare facilities.
+• Reliability & Freshness: Data freshness and embedded videos are checked automatically; outdated entries or broken videos are hidden with clear source alerts.`;
 
   const sections = [
     {
       icon: '🕌',
-      label: isAr ? 'نبذة عن التطبيق' : 'About the App',
-      text: isAr ? about.intro_ar : about.intro_en,
+      label: isAr ? 'نبذة عن المنصة وهدفها' : 'About FIJAJ & Our Mission',
+      text: isAr ? defaultIntroAr : defaultIntroEn,
       bg: '#fcfaf5',
       border: '#eadfc9',
     },

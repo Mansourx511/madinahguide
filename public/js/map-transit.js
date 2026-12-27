@@ -1034,6 +1034,26 @@ function renderPlaceTransitGuideCard(place, origin, plan, effectiveMode = 'trans
         </div>
       ` : ''}
 
+      ${plan.sightseeingOption && plan.sightseeingOption.isMuchCloser ? `
+        <div style="background:#ecfdf5;border:1.5px solid #16a34a;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div style="font-size:12.5px;color:#065f46;line-height:1.55">
+            <b>🚍 ${esc(isAr ? 'خيار أقرب لباب المعلم: الباص السياحي (CS-G)' : 'Closer direct option: City Sightseeing Bus (CS-G)')}</b><br/>
+            ${esc(isAr
+              ? `يركب من «${plan.sightseeingOption.fromStop.name_ar}» وينزلك عند «${plan.sightseeingOption.toStop.name_ar}» على بُعد ${formatWalkDist(plan.sightseeingOption.walkEndMeters, true)} فقط (أقرب بـ ${plan.sightseeingOption.closerByMeters} م من الحافلة العامة) · تذكرة 24 ساعة ~80 ريال.`
+              : `Boards at "${plan.sightseeingOption.fromStop.name_en}" and drops off at "${plan.sightseeingOption.toStop.name_en}" — only ${formatWalkDist(plan.sightseeingOption.walkEndMeters, false)} away (${plan.sightseeingOption.closerByMeters} m closer than public bus) · 24h Pass ~80 SAR.`)}
+          </div>
+          <a class="btn btn-green" style="padding:5px 10px;font-size:12px;white-space:nowrap" href="https://csmadinah.com/" target="_blank" rel="noopener noreferrer">${esc(isAr ? 'التذاكر' : 'Tickets')}</a>
+        </div>
+      ` : ''}
+
+      ${plan.closerBusStopHint ? `
+        <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#1e3a8a;line-height:1.5">
+          ℹ️ ${esc(isAr
+            ? `تنبيه للمسارات: توجد محطة حافلات أخرى أقرب مباشرة للمعلم هي «${plan.closerBusStopHint.stop.name_ar}» على مسار ${plan.closerBusStopHint.route.code} (${formatWalkDist(plan.closerBusStopHint.walkMeters, true)})، إلا أن المسار المختار أعلاه أسرع من نقطة انطلاقك لأنه مباشر دون تبديلات طويلة.`
+            : `Route note: A closer official bus stop exists at "${plan.closerBusStopHint.stop.name_en}" on Route ${plan.closerBusStopHint.route.code} (${formatWalkDist(plan.closerBusStopHint.walkMeters, false)}), though the route above is faster/more direct from your origin.`)}
+        </div>
+      ` : ''}
+
       <div class="transit-kpi-grid">
         <div class="transit-kpi-card">
           <div class="transit-kpi-label">🚌 ${esc(isAr ? 'أقرب محطة ركوب للنقل العام' : 'Nearest Public Transit Stop')}</div>
