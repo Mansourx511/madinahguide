@@ -1,31 +1,67 @@
 {
-  "checked_at": "2026-12-27T16:12:43.418Z",
-  "ksa_date": "2026-12-27",
+  "checked_at": "2026-12-27T21:27:50.823Z",
+  "ksa_date": "2026-12-28",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 16,
-      "synced_at": "2026-12-27T16:12:30.815Z",
+      "synced_at": "2026-12-27T21:27:50.819Z",
       "errors": []
+    },
+    "nabawi_daily": {
+      "ok": true,
+      "nextFriStr": "2027-01-01",
+      "khateebPublished": false,
+      "lessonsFresh": false
     },
     "haramain_platform": {
       "ok": true,
-      "status": 200,
-      "url": "https://haramain.prh.gov.sa/",
-      "checked_at": "2026-12-27T16:12:28.669Z"
+      "checked_at": "2026-12-27T21:27:47.807Z",
+      "pages": {
+        "home": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/"
+        },
+        "azan": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/azan"
+        },
+        "speeches": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/speeches"
+        },
+        "lessons": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
+        },
+        "live": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/live"
+        },
+        "hajj_umrah": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
+        }
+      }
     },
     "madinah_flights": {
-      "ok": false,
-      "reason": "Tibah page returned dynamic/client-rendered HTML with no embedded flight JSON (kept existing snapshot — configure TIBAH_FLIGHTS_API_URL secret if available)",
-      "synced_at": "2026-12-26T18:42:29.434Z",
-      "total": 296
+      "managed_by": "sync-travel-schedules.yml",
+      "synced_at": "2026-12-27T19:26:28.180Z",
+      "total": 279
     },
     "haramain_timetable": {
-      "ok": false,
-      "reason": "SAR request timeout (kept existing snapshot)",
-      "serviceDate": "2026-12-17",
-      "synced_at": "2026-12-16T22:07:21.444Z"
+      "managed_by": "sync-travel-schedules.yml",
+      "serviceDate": "2026-12-27",
+      "synced_at": "2026-12-27T19:29:26.618Z",
+      "departures": 41,
+      "arrivals": 41
     }
   }
 }
