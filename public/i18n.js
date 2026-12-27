@@ -5176,14 +5176,14 @@
 
   let domTrTimer = null;
   function scheduleDomTranslation(lang) {
-    if (!lang || lang === 'ar' || I18N[lang]) return;
+    if (!lang || lang === 'ar') return;
     clearTimeout(domTrTimer);
-    domTrTimer = setTimeout(() => translateDynamicNodes(lang), 80);
+    domTrTimer = setTimeout(() => translateDynamicNodes(lang), 120);
   }
 
   async function translateDynamicNodes(lang) {
     if (!lang || lang === 'ar') return;
-    const onlyArabicForEn = lang === 'en';
+    const onlyArabicForEn = Boolean(I18N[lang]);
     const hasArabicRx = /[\u0600-\u06FF]/;
     const roots = [document.getElementById('app'), document.querySelector('footer'), document.querySelector('.modal-backdrop')].filter(Boolean);
     const textNodes = [];
@@ -5204,6 +5204,9 @@
           const trimmed = String(raw || '').trim();
           if (!trimmed || trimmed.length < 2 || skipRx.test(trimmed)) return NodeFilter.FILTER_REJECT;
           if (onlyArabicForEn && !hasArabicRx.test(trimmed)) return NodeFilter.FILTER_REJECT;
+          if ((lang === 'ur' || lang === 'fa') && !/[\u0629\u0623\u0625\u0622]|صلاة|المسجد|المدينة|تحديث|آخر|الأربعاء|الثلاثاء|الإثنين|الخميس|الجمعة|السبت|الأحد|الفعاليات|التمور/.test(trimmed)) {
+            return NodeFilter.FILTER_REJECT;
+          }
           if (node.__mgTrLang === lang) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         },

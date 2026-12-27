@@ -61,6 +61,38 @@ function saveFestivalAlertCounts(counts) {
   } catch (_) {}
 }
 
+function truncateWords(text, maxLen) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!s || s.length <= maxLen) return s;
+  const cut = s.slice(0, maxLen);
+  const lastSpace = Math.max(cut.lastIndexOf(' '), cut.lastIndexOf('،'), cut.lastIndexOf(','));
+  const clean = lastSpace > Math.floor(maxLen * 0.55) ? cut.slice(0, lastSpace) : cut;
+  return clean.replace(/[\s،,.;:!?]+$/, '') + '…';
+}
+
+function computeLiveFestivalPhase(f) {
+  if (!f) return 'soon';
+  const now = Date.now();
+  const sTs = f.starts_at ? new Date(f.starts_at).getTime() : NaN;
+  const eTs = f.ends_at ? new Date(f.ends_at).getTime() : NaN;
+  if (!Number.isNaN(eTs) && now > eTs) return 'ended';
+  if (!Number.isNaN(sTs) && now >= sTs && (Number.isNaN(eTs) || now <= eTs)) return 'started';
+  if (!Number.isNaN(sTs) && now < sTs) return 'soon';
+  return String(f.festival_phase || 'soon').toLowerCase();
+}
+
+function isFestivalSyncStale(syncedAt) {
+  if (!syncedAt) return true;
+  const ts = new Date(syncedAt).getTime();
+  return Number.isNaN(ts) || (Date.now() - ts) / 3600000 > 36;
+}
+
+function normalizeActiveFestivals(items) {
+  return (Array.isArray(items) ? items : [])
+    .map(f => Object.assign({}, f, { festival_phase: computeLiveFestivalPhase(f) }))
+    .filter(f => f.festival_phase !== 'ended');
+}
+
 function renderFestivalPhaseBadge(phase, isAr) {
   const p = String(phase || 'soon').toLowerCase();
   if (p === 'started') return `<span class="badge badge-green">🟢 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('festivalPhaseStarted') : (isAr ? 'بدأ' : 'Started')}</span>`;
@@ -157,8 +189,10 @@ async function renderHomeFestivalsStrip(containerId) {
   try {
     const d = await getFestivalsData(false);
     if (!host.isConnected) return;
-    const items = (d && d.ok && Array.isArray(d.festivals)) ? d.festivals : [];
-    if (!items.length) { host.innerHTML = ''; return; }
+    const rawItems = (d && d.ok && Array.isArray(d.festivals)) ? d.festivals : [];
+    const items = normalizeActiveFestivals(rawItems);
+    const staleSync = isFestivalSyncStale(d && d.synced_at);
+    if (!items.length && !staleSync) { host.innerHTML = ''; return; }
     cachedActiveFestivals = items;
     if (d.synced_at) {
       cachedFestivalsMeta = {
@@ -168,7 +202,7 @@ async function renderHomeFestivalsStrip(containerId) {
         synced_count: Number(d.synced_count || 0),
       };
     }
-    const ongoingCnt = items.filter(x => String(x.festival_phase || '').toLowerCase() === 'started').length;
+    const ongoingCnt = items.filter(x => x.festival_phase === 'started').length;
     const topItems = items.slice(0, 3);
     const syncTxt = formatSyncedAtLabel(d.synced_at, isAr);
 
@@ -176,10 +210,12 @@ async function renderHomeFestivalsStrip(containerId) {
       <div class="section-head" style="margin-bottom:12px">
         <div>
           <h2 class="section-title" style="margin:0">🎉 ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('eventsTodayTitle') : (isAr ? 'فعاليات المدينة المنورة اليوم' : 'Al-Madinah Events Today'))}</h2>
-          <div style="font-size:12.5px;color:#4b5563;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <span style="color:#0f766e;font-weight:700">🔄 ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('eventsAutoSynced') : (isAr ? 'تحديث يومي تلقائي من روح المدينة' : 'Auto-synced daily from Visit Madinah'))}</span>
+          <div style="font-size:12.5px;color:#374151;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            ${staleSync
+              ? `<span style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:2px 9px;border-radius:999px;font-weight:800">⚠️ ${esc(isAr ? `بيانات متأخرة — آخر مزامنة: ${syncTxt || 'غير معروف'}` : `Outdated — last synced: ${syncTxt || 'unknown'}`)}</span>`
+              : `<span style="color:#065f46;font-weight:700">✓ ${esc(isAr ? 'المصدر: روح المدينة' : 'Source: Visit Madinah')}</span>`}
             ${ongoingCnt > 0 ? `<span class="badge badge-green">🟢 ${ongoingCnt} ${esc((window.MG_I18N && MG_I18N.t) ? MG_I18N.t('eventsOngoingNow') : (isAr ? 'جارية الآن' : 'ongoing now'))}</span>` : ''}
-            ${syncTxt ? `<span style="color:#6b7280">⏱️ ${esc(syncTxt)}</span>` : ''}
+            ${!staleSync && syncTxt ? `<span style="color:#4b5563">⏱️ ${esc(syncTxt)}</span>` : ''}
           </div>
         </div>
         <button type="button" class="btn btn-green" onclick="handleFestivalsBellClick()">${esc(`${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('allEventsBtn') : (isAr ? 'جميع الفعاليات' : 'All Events')} (${items.length}) ${isAr ? '←' : '→'}`)}</button>
@@ -203,7 +239,7 @@ async function renderHomeFestivalsStrip(containerId) {
                 </div>
                 <h3 style="margin:0 0 5px;font-size:16px;color:#0f3d2e">${esc(fTitle)}</h3>
                 <div style="font-size:12.5px;color:#4b5563;margin-bottom:6px">🗓️ ${esc(fSched)}${f.location_name ? ` · 📍 ${esc(f.location_name)}` : ''}</div>
-                ${fDesc ? `<p style="margin:0;font-size:13px;color:#374151;line-height:1.55">${esc(fDesc.slice(0, 105))}${fDesc.length > 105 ? '...' : ''}</p>` : ''}
+                ${fDesc ? `<p style="margin:0;font-size:13px;color:#374151;line-height:1.55">${esc(truncateWords(fDesc, 115))}</p>` : ''}
               </div>
             </div>
             <div style="padding:8px 14px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px">
@@ -337,7 +373,8 @@ async function renderFestivalsPage() {
   let syncMeta = cachedFestivalsMeta;
   try {
     const d = await getFestivalsData(true);
-    items = (d && d.ok && Array.isArray(d.festivals)) ? d.festivals : [];
+    const rawItems = (d && d.ok && Array.isArray(d.festivals)) ? d.festivals : [];
+    items = normalizeActiveFestivals(rawItems);
     cachedActiveFestivals = items;
     if (d && d.ok) {
       syncMeta = {
@@ -362,7 +399,8 @@ async function renderFestivalsPage() {
     return true;
   });
   const syncLabel = formatSyncedAtLabel(syncMeta && syncMeta.synced_at, isAr);
-  const ongoingTotal = items.filter(x => String(x.festival_phase || '').toLowerCase() === 'started').length;
+  const staleSync = isFestivalSyncStale(syncMeta && syncMeta.synced_at);
+  const ongoingTotal = items.filter(x => x.festival_phase === 'started').length;
 
   app.innerHTML = `
     <div class="container" style="padding:24px 0 40px">
@@ -376,15 +414,19 @@ async function renderFestivalsPage() {
           <div style="display:inline-block;background:rgba(212,175,55,0.22);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700">
             ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('madinahEventsCal') : (isAr ? 'تقويم المدينة المنورة التفاعلي' : 'Madinah Events Calendar')}
           </div>
-          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.2);border:1px solid rgba(110,231,183,0.45);color:#d1fae5;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700">
-            🔄 ${esc((window.MG_I18N && MG_I18N.t) ? `${MG_I18N.t('eventsAutoSynced')} (${items.length} · ${ongoingTotal} ${MG_I18N.t('eventsOngoingNow')})` : (isAr ? `محدّث يومياً من روح المدينة (${items.length} فعالية · ${ongoingTotal} جارية الآن)` : `Auto-synced daily from Visit Madinah (${items.length} events · ${ongoingTotal} ongoing)`))}
+          <div style="display:inline-flex;align-items:center;gap:6px;background:${staleSync ? 'rgba(220,38,38,0.26)' : 'rgba(16,185,129,0.2)'};border:1px solid ${staleSync ? 'rgba(252,165,165,0.6)' : 'rgba(110,231,183,0.45)'};color:${staleSync ? '#fecaca' : '#d1fae5'};padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700">
+            ${staleSync
+              ? `⚠️ ${esc(isAr ? `تنبيه قدم البيانات — آخر مزامنة: ${syncLabel || 'غير معروف'}` : `Stale data — last synced: ${syncLabel || 'unknown'}`)}`
+              : `✓ ${esc(isAr ? `المصدر: روح المدينة (${items.length} فعالية نشطة · ${ongoingTotal} جارية الآن)` : `Visit Madinah (${items.length} active · ${ongoingTotal} ongoing)`)}`}
           </div>
         </div>
         <h1 style="margin:0 0 6px;color:#fff;font-size:24px">🎉 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('festivalsHeroTitle') : (isAr ? 'الفعاليات والمواسم والمهرجانات' : 'Festivals, Seasons & Events')}</h1>
         <p style="margin:0;color:#e5e7eb;font-size:14px;line-height:1.7">
-          ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('festivalsHeroDesc') : (isAr ? 'تصفح فعاليات ومواسم المدينة المنورة المسحوبة يومياً من موقع روح المدينة (visitmadinahsa.com) حسب المحور والحالة، واحفظها مباشرة في تقويم جهازك (.ics) أو في مسار رحلتك.' : 'Explore Madinah events synced daily from Visit Madinah (visitmadinahsa.com) by pillar and status, export to your device calendar (.ics), or add directly to your trip planner.')}
+          ${esc(isAr
+            ? 'تعرض هذه الصفحة الفعاليات النشطة والقادمة فقط (تُخفى الفعاليات المنتهية تلقائياً). يمكنك حفظ أي فعالية في تقويم جهازك (.ics) أو إضافتها إلى مسار رحلتك.'
+            : 'Displays active and upcoming Madinah events only (ended events are automatically hidden). Export to your calendar (.ics) or add to your trip planner.')}
         </p>
-        ${syncLabel ? `<div style="margin-top:8px;font-size:12px;color:#fde68a">⏱️ ${esc(isAr ? `آخر فحص وتحديث تلقائي: ${syncLabel}` : `Last automated sync: ${syncLabel}`)}</div>` : ''}
+        ${syncLabel ? `<div style="margin-top:8px;font-size:12px;color:#fde68a">⏱️ ${esc(isAr ? `آخر مزامنة مسجّلة: ${syncLabel}` : `Last recorded sync: ${syncLabel}`)} · <a href="https://visitmadinahsa.com/ar/events" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline">${esc(isAr ? 'تحقّق من روح المدينة ↗' : 'Verify at Visit Madinah ↗')}</a></div>` : ''}
       </div>
 
       <div class="chip-row" style="margin-bottom:10px">
@@ -395,7 +437,7 @@ async function renderFestivalsPage() {
       </div>
 
       <div class="card" style="padding:12px;margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <input class="input" id="festSearchInp" style="flex:1;min-width:200px" value="${esc(festivalFilterState.q)}" placeholder="${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('searchEventPlaceholder') : (isAr ? 'ابحث باسم الفعالية أو الموقع...' : 'Search event or location...')}" oninput="festivalFilterState.q=this.value;updateFestivalsResultsUI()" />
+        <input class="input" id="festSearchInp" aria-label="${esc(isAr ? 'ابحث باسم الفعالية أو الموقع' : 'Search event or location')}" style="flex:1;min-width:200px" value="${esc(festivalFilterState.q)}" placeholder="${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('searchEventPlaceholder') : (isAr ? 'ابحث باسم الفعالية أو الموقع...' : 'Search event or location...')}" oninput="festivalFilterState.q=this.value;updateFestivalsResultsUI()" />
         <div class="chip-row" style="margin:0">
           <button type="button" class="chip ${festivalFilterState.phase === 'all' ? 'active' : ''}" data-fest-phase="all" onclick="festivalFilterState.phase='all';updateFestivalsResultsUI()">${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('allStatusChip') : (isAr ? 'كل الحالات' : 'All Status')}</button>
           <button type="button" class="chip ${festivalFilterState.phase === 'started' ? 'active' : ''}" data-fest-phase="started" onclick="festivalFilterState.phase='started';updateFestivalsResultsUI()">🟢 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('eventsOngoingNow') : (isAr ? 'جارية الآن' : 'Ongoing')}</button>
@@ -434,7 +476,7 @@ async function renderFestivalsPage() {
                     <span>🗓️ ${esc(fSched)}</span>
                     ${f.source === 'visitmadinahsa' ? `<span style="color:#0f766e;font-weight:700">· 🌐 ${esc(isAr ? 'روح المدينة' : 'Visit Madinah')}</span>` : ''}
                   </div>
-                  ${fDesc ? `<p style="margin:0;font-size:13.5px;color:#374151;line-height:1.6">${esc(fDesc.slice(0, 140))}${fDesc.length > 140 ? '...' : ''}</p>` : ''}
+                  ${fDesc ? `<p style="margin:0;font-size:13.5px;color:#374151;line-height:1.6">${esc(truncateWords(fDesc, 150))}</p>` : ''}
                 </div>
               </div>
               <div style="padding:10px 16px 16px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
@@ -501,7 +543,7 @@ function updateFestivalsResultsUI() {
                 <span>🗓️ ${esc(fSched)}</span>
                 ${f.source === 'visitmadinahsa' ? `<span style="color:#0f766e;font-weight:700">· 🌐 ${esc(isAr ? 'روح المدينة' : 'Visit Madinah')}</span>` : ''}
               </div>
-              ${fDesc ? `<p style="margin:0;font-size:13.5px;color:#374151;line-height:1.6">${esc(fDesc.slice(0, 140))}${fDesc.length > 140 ? '...' : ''}</p>` : ''}
+              ${fDesc ? `<p style="margin:0;font-size:13.5px;color:#374151;line-height:1.6">${esc(truncateWords(fDesc, 150))}</p>` : ''}
             </div>
           </div>
           <div style="padding:10px 16px 16px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">

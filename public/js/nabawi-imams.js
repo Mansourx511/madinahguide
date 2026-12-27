@@ -47,6 +47,54 @@
     'إياد بن أحمد شكري': 'Iyad bin Ahmad Shukri',
     'سعود بن عبدالعزيز بخاري': 'Saud bin Abdulaziz Bukhari',
     'سامي بن محمد ديولي': 'Sami bin Muhammad Diwli',
+    'صلاح بن محمد البدير': 'Salah bin Muhammad Al-Budair',
+    'د.صلاح بن محمد البدير': 'Dr. Salah bin Muhammad Al-Budair',
+    'د. صلاح بن محمد البدير': 'Dr. Salah bin Muhammad Al-Budair',
+    'عبدالمحسن بن محمد القاسم': 'Abdulmohsen bin Muhammad Al-Qasim',
+    'د.عبدالمحسن بن محمد القاسم': 'Dr. Abdulmohsen bin Muhammad Al-Qasim',
+    'د. عبدالمحسن بن محمد القاسم': 'Dr. Abdulmohsen bin Muhammad Al-Qasim',
+    'عبدالمحسن القاسم': 'Abdulmohsen Al-Qasim',
+    'أحمد بن طالب بن حميد': 'Ahmad bin Talib bin Humaid',
+    'د.أحمد بن طالب بن حميد': 'Dr. Ahmad bin Talib bin Humaid',
+    'د. أحمد بن طالب بن حميد': 'Dr. Ahmad bin Talib bin Humaid',
+    'عبدالرزاق بن عبدالمحسن البدر': 'Abdurrazzaq bin Abdulmohsen Al-Badr',
+    'خالد بن سليمان المهنا': 'Khalid bin Sulaiman Al-Muhanna',
+    'بدر بن محمد التركي': 'Badr bin Muhammad Al-Turki',
+    'ماهر بن حمد المعيقلي': 'Maher bin Hamad Al-Muaiqly',
+    'عبدالله بن عواد الجهني': 'Abdullah bin Awwad Al-Juhany',
+    'ياسر بن راشد الدوسري': 'Yasser bin Rashid Al-Dosari',
+    'سعود بن إبراهيم الشريم': 'Saud bin Ibrahim Al-Shuraim',
+    'عبدالرحمن بن عبدالعزيز السديس': 'Abdulrahman bin Abdulaziz Al-Sudais',
+  };
+
+  const NAME_WORDS_EN = {
+    'عبدالمحسن': 'Abdulmohsen', 'المحسن': 'Al-Muhsin',
+    'عبدالرحمن': 'Abdulrahman', 'الرحمن': 'Al-Rahman',
+    'عبدالعزيز': 'Abdulaziz', 'العزيز': 'Al-Aziz',
+    'عبدالله': 'Abdullah', 'عبدالباري': 'Abdulbari',
+    'عبدالمجيد': 'Abdulmajeed', 'عبدالرزاق': 'Abdurrazzaq',
+    'عبدالإله': 'Abdulilah', 'عبدالكريم': 'Abdulkarim',
+    'عبدالملك': 'Abdulmalik', 'عبدالسلام': 'Abdulsalam',
+    'عبدالوهاب': 'Abdulwahab', 'عبداللطيف': 'Abdullatif',
+    'صلاح': 'Salah', 'صالح': 'Saleh', 'محمد': 'Muhammad',
+    'أحمد': 'Ahmad', 'احمد': 'Ahmad', 'علي': 'Ali',
+    'عمر': 'Omar', 'عثمان': 'Uthman', 'خالد': 'Khalid',
+    'سليمان': 'Sulaiman', 'إبراهيم': 'Ibrahim', 'ابراهيم': 'Ibrahim',
+    'يوسف': 'Yusuf', 'سعود': 'Saud', 'حسن': 'Hassan',
+    'حسين': 'Hussein', 'إياد': 'Iyad', 'اياد': 'Iyad',
+    'عادل': 'Adil', 'أنس': 'Anas', 'انس': 'Anas',
+    'أشرف': 'Ashraf', 'اشرف': 'Ashraf', 'أسامة': 'Osama',
+    'اسامة': 'Osama', 'مهدي': 'Mahdi', 'سامي': 'Sami',
+    'عصام': 'Issam', 'طالب': 'Talib', 'حميد': 'Humaid',
+    'البدير': 'Al-Budair', 'القاسم': 'Al-Qasim', 'الحذيفي': 'Al-Hudhaifi',
+    'البعيجان': 'Al-Buaijan', 'الثبيتي': 'Al-Thubaiti', 'المغامسي': 'Al-Maghamsi',
+    'خاشقجي': 'Khashoggi', 'الأنصاري': 'Al-Ansari', 'بخاري': 'Bukhari',
+    'برهجي': 'Barhaji', 'السريحي': 'Al-Suraihi', 'البدر': 'Al-Badr',
+    'المهنا': 'Al-Muhanna', 'سنبل': 'Sunbul', 'شكري': 'Shukri',
+    'عفيفي': 'Afifi', 'كمال': 'Kamal', 'حكيم': 'Hakeem',
+    'قصاص': 'Qassas', 'كاتب': 'Katib', 'بري': 'Barri',
+    'ديولي': 'Diwli', 'الحنيني': 'Al-Hunaini', 'بن': 'bin',
+    'آل': 'Al', 'أبو': 'Abu', 'ابو': 'Abu',
   };
 
   function transliterateArabicFallback(ar) {
@@ -59,10 +107,16 @@
     let s = String(ar || '').trim()
       .replace(/أ\.د\./g, 'Prof. Dr. ')
       .replace(/د\./g, 'Dr. ')
-      .replace(/\bبن\b/g, 'bin')
-      .replace(/\bال/g, 'Al-');
-    return s.replace(/[\u0621-\u064A]/g, (ch) => map[ch] || '')
-      .replace(/\s+/g, ' ').trim();
+      .replace(/عبد\s+/g, 'عبد')
+      .replace(/\s+/g, ' ');
+    const tokens = s.split(' ').map(tok => {
+      if (NAME_WORDS_EN[tok]) return NAME_WORDS_EN[tok];
+      if (!/[\u0621-\u064A]/.test(tok)) return tok;
+      let t = tok.replace(/^ال/, 'Al-');
+      let out = t.replace(/[\u0621-\u064A]/g, (ch) => map[ch] || '');
+      return out ? out.charAt(0).toUpperCase() + out.slice(1) : tok;
+    });
+    return tokens.join(' ').replace(/\s+/g, ' ').trim();
   }
 
   function localizePersonName(name, isAr) {
@@ -279,7 +333,14 @@
 
     const st = readLocalStore();
     const freshStamp = st.live_at || st.synced_at || '';
-    const freshnessHtml = buildFreshnessPillHtml(freshStamp, 24, isAr, isAr ? 'آخر تحقق' : 'Checked');
+    const isStoreStale = (() => {
+      if (!freshStamp) return true;
+      const ts = new Date(freshStamp).getTime();
+      return Number.isNaN(ts) || (Date.now() - ts) / 3600000 > 36;
+    })();
+    const freshnessHtml = buildFreshnessPillHtml(freshStamp, 24, isAr, isAr ? 'آخر تحديث' : 'Updated');
+    const shouldHideRows = isStoreStale && dateStr < getKsaDateStr(0) && mainPrayers.length > 0;
+    const displayPrayers = shouldHideRows ? [] : mainPrayers;
 
     return `
       <div class="card" style="margin:0;border:1.5px solid #c9a227;background:linear-gradient(135deg,#072017 0%,#0f3d2e 72%,#134e3a 100%);color:#fff">
@@ -287,9 +348,10 @@
           <div>
             <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
               <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.5);color:#fde68a;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800">
-                🕌 ${esc(isAr ? 'رئاسة الشؤون الدينية (prh.gov.sa)' : 'Religious Affairs Presidency (prh.gov.sa)')}
+                🕌 ${esc(isAr ? 'بيانات فِجَاج · المصدر: رئاسة الشؤون الدينية' : 'FIJAJ · Source: Religious Affairs Presidency')}
               </span>
               ${freshnessHtml}
+              <a href="https://haramain.prh.gov.sa/ar/azan" target="_blank" rel="noopener" style="color:#fde68a;font-size:11px;text-decoration:underline;font-weight:700">${esc(isAr ? 'تحقّق من المصدر ↗' : 'Verify source ↗')}</a>
             </div>
             <h2 style="margin:0;font-size:${compact ? '19px' : '22px'};color:#fff">
               ${esc(isAr ? 'جدول أئمة ومؤذني المسجد النبوي الشريف' : 'Al-Masjid an-Nabawi Daily Imams & Muezzins')}
@@ -300,7 +362,7 @@
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             ${compact ? `<a class="btn btn-gold" style="font-size:12.5px;padding:7px 12px;text-decoration:none" href="/imams">${esc(isAr ? 'الجدول الكامل + الخريطة الداخلية ←' : 'Full Schedule & Indoor Map →')}</a>` : ''}
-            <button type="button" class="btn btn-outline" style="font-size:12px;padding:7px 10px;color:#fff;border-color:rgba(255,255,255,.45)" onclick="var f=document.getElementById('haramainExternalFooter');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});">↓ ${esc(isAr ? 'المصادر والتطبيقات أسفل الصفحة' : 'Official Sources Below')}</button>
+            ${renderLiveLessonLinkHtml(isAr, true)}
           </div>
         </div>
 
@@ -314,27 +376,27 @@
           `).join('')}
         </div>
 
-        ${mainPrayers.length === 0 ? `
+        ${displayPrayers.length === 0 ? `
           <div style="padding:18px;text-align:center;color:#fef3c7;font-size:13.5px;background:rgba(255,255,255,0.08);border:1px solid rgba(253,230,138,0.45);border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:10px">
             <div>
-              ${esc(fetchFailed
+              ${esc((fetchFailed || shouldHideRows)
                 ? (isAr
-                    ? 'لم يتوفر جدول هذا اليوم من خادم الرئاسة حالياً — يمكنك التحقق مباشرة من منصة حرمين أو بوابة رئاسة الشؤون الدينية.'
-                    : 'This day’s roster is currently unavailable from the primary API — please check the official Haramain Platform or PRH portal.')
+                    ? 'تعذّر تحديث جدول هذا اليوم أو البيانات منتهية الصلاحية — أخفينا الجدول القديم حتى لا يُعرض كحالي. تحقّق مباشرة من صفحة المصدر الرسمي.'
+                    : 'This day’s schedule could not be refreshed or has expired — old data is hidden. Please verify directly on the official source page.')
                 : (isAr
-                    ? 'جاري جلب جدول أئمة ومؤذني هذا اليوم من البوابة الرسمية...'
-                    : 'Fetching schedule for this day from official portal...'))}
+                    ? 'جاري جلب جدول أئمة ومؤذني هذا اليوم من المصدر الرسمي...'
+                    : 'Fetching schedule for this day from official source...'))}
             </div>
-            ${fetchFailed ? `
+            ${(fetchFailed || shouldHideRows) ? `
               <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
                 <button type="button" class="btn btn-gold" style="font-size:12.5px;padding:7px 12px" onclick="MG_IMAMS.retryDay('${esc(containerId)}', '${esc(dateStr)}', ${compact ? 'true' : 'false'})">🔄 ${esc(isAr ? 'إعادة المحاولة' : 'Retry')}</button>
-                <button type="button" class="btn btn-outline" style="font-size:12.5px;padding:7px 12px;color:#fff;border-color:rgba(255,255,255,.45)" onclick="var f=document.getElementById('haramainExternalFooter');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});">↓ ${esc(isAr ? 'فتح الروابط الرسمية أسفل الصفحة' : 'Official Links at Bottom')}</button>
+                <a class="btn btn-outline" style="font-size:12.5px;padding:7px 12px;color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="https://haramain.prh.gov.sa/ar/azan" target="_blank" rel="noopener">${esc(isAr ? 'صفحة المصدر الرسمي ↗' : 'Official Source ↗')}</a>
               </div>
             ` : ''}
           </div>
         ` : `
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
-            ${mainPrayers.map(p => {
+            ${displayPrayers.map(p => {
               const pName = prayerLabel(p.prayer, dow, isAr);
               const pTime = isAr ? p.time_ar : p.time_en;
               const isAdhanOnly = p.prayer === 'preFajr' || p.prayer === 'preDhuhr';
@@ -707,26 +769,23 @@
           <a class="btn btn-gold" id="haramainBottomFridayYtLink" style="text-decoration:none" href="${esc(ytSearchUrl)}" target="_blank" rel="noopener">
             ▶ ${esc(isAr ? `فيديو خطبة الجمعة (${targetFri}) ↗` : `Friday Khutbah Video (${targetFri}) ↗`)}
           </a>
-          <a class="btn btn-green" style="text-decoration:none" href="${esc(HARAMAIN_LINKS.web)}" target="_blank" rel="noopener">
-            🕌 ${esc(isAr ? 'منصة حرمين (الدروس والخطب) ↗' : 'Haramain Platform ↗')}
+          <a class="btn btn-green" style="text-decoration:none" href="https://haramain.prh.gov.sa/ar/azan" target="_blank" rel="noopener">
+            🕌 ${esc(isAr ? 'مصدر الأذان والإقامة والأئمة ↗' : 'Adhan & Imams Source ↗')}
           </a>
-          <a class="btn btn-soft" style="text-decoration:none" href="${esc(HARAMAIN_LINKS.ios)}" target="_blank" rel="noopener">
-             ${esc(isAr ? 'تطبيق حرمين (App Store) ↗' : 'Haramain App (iOS) ↗')}
+          <a class="btn btn-soft" style="text-decoration:none" href="https://haramain.prh.gov.sa/ar/lessons-list" target="_blank" rel="noopener">
+            📚 ${esc(isAr ? 'مصدر جدول الدروس العلمية ↗' : 'Lessons Source ↗')}
           </a>
-          <a class="btn btn-soft" style="text-decoration:none" href="${esc(HARAMAIN_LINKS.android)}" target="_blank" rel="noopener">
-            🤖 ${esc(isAr ? 'تطبيق حرمين (Google Play) ↗' : 'Haramain App (Android) ↗')}
+          <a class="btn btn-soft" style="text-decoration:none" href="https://haramain.prh.gov.sa/ar/speeches" target="_blank" rel="noopener">
+            🎙️ ${esc(isAr ? 'مصدر خطب الجمعة ↗' : 'Khutbahs Source ↗')}
+          </a>
+          <a class="btn btn-soft" style="text-decoration:none" href="https://haramain.prh.gov.sa/ar/hajj-umrah" target="_blank" rel="noopener">
+            🕋 ${esc(isAr ? 'أدلة الحج والعمرة والزيارة ↗' : 'Hajj, Umrah & Ziyarah ↗')}
           </a>
           <a class="btn btn-soft" style="text-decoration:none" href="https://prh.gov.sa/ar/almasjed_alnabawi/imem-muadhen-madina" target="_blank" rel="noopener">
             🌐 ${esc(isAr ? 'بوابة الرئاسة (الأئمة والمؤذنون) ↗' : 'PRH Official Roster ↗')}
           </a>
           <a class="btn btn-soft" style="text-decoration:none" href="${esc(HARAMAIN_LINKS.sunnahTvLive)}" target="_blank" rel="noopener">
             🔴 ${esc(isAr ? 'البث المباشر (السنة النبوية) ↗' : 'Sunnah TV Live ↗')}
-          </a>
-          <a class="btn btn-soft" style="text-decoration:none" href="${esc(HARAMAIN_LINKS.lessonsYt)}" target="_blank" rel="noopener">
-            📚 ${esc(isAr ? 'قناة دروس المسجد النبوي الرسمية ↗' : 'Official Nabawi Lessons Channel ↗')}
-          </a>
-          <a class="btn btn-soft" style="text-decoration:none" href="${esc(HARAMAIN_LINKS.prhYoutube)}" target="_blank" rel="noopener">
-            🌐 ${esc(isAr ? 'قناة الرئاسة والترجمات ↗' : 'PRH & Translations Channel ↗')}
           </a>
           <a class="btn btn-soft" style="text-decoration:none" href="${esc(mapUrl)}" target="_blank" rel="noopener">
             🗺️ ${esc(isAr ? 'الخريطة الداخلية 3D ↗' : '3D Indoor Map ↗')}
@@ -909,8 +968,8 @@
                 : 'Key scholarly lessons and book explanations held at Al-Masjid an-Nabawi with teacher name, timing, and hall location.')}
             </p>
           </div>
-          <button type="button" class="btn btn-gold" onclick="var f=document.getElementById('haramainExternalFooter');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});">
-            ↓ ${esc(isAr ? 'تطبيق ومنصة حرمين أسفل الصفحة' : 'Haramain App & Portal Below')}
+          <button type="button" class="btn btn-soft" onclick="var f=document.getElementById('haramainExternalFooter');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});">
+            ↓ ${esc(isAr ? 'رابط المصدر الرسمي للتحقق' : 'Official Verification Link')}
           </button>
         </div>
 
@@ -927,13 +986,14 @@
 
         <div style="font-size:12px;color:#92400e;background:#fef9e7;border:1px solid #f5dfa0;border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.6">
           ℹ️ ${esc(isAr
-            ? 'ملاحظة: قد تتغيّر مواعيد الدروس وأماكن الحلقات موسمياً أو في الإجازات. للتحقق من أحدث جدول لحظياً راجع منصة وتطبيق «حرمين» أو قناة دروس المسجد النبوي أسفل الصفحة.'
-            : 'Note: Lesson timings and seating locations may vary seasonally. Check the official Haramain Platform & app at the bottom of the page for live updates.')}
+            ? 'تنبيه: قد تتغيّر مواعيد الدروس وأبواب الحلقات موسمياً. تحقّق دائماً من الجدول اليومي المباشر عبر رابط المصدر الرسمي: '
+            : 'Note: Lesson timings and gates may vary seasonally. Verify the daily schedule via the official source: ')}
+          <a href="https://haramain.prh.gov.sa/ar/lessons-list" target="_blank" rel="noopener" style="color:#0f3d2e;font-weight:800;text-decoration:underline">${esc(isAr ? 'قائمة الدروس الرسمية ↗' : 'Official Lessons List ↗')}</a>
         </div>
 
         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 14px">
           <div style="font-size:12.5px;font-weight:800;color:#065f46;margin-bottom:8px">
-            🌐 ${esc(isAr ? 'اللغات المدعومة في فِجَاج ومنصة حرمين (اضغط لتغيير لغة العرض فوراً):' : 'Supported Languages in FIJAJ & Haramain Platform (tap to switch):')}
+            🌐 ${esc(isAr ? 'اللغات الـ 14 المدعومة في فِجَاج (اضغط لتغيير لغة العرض فوراً):' : '14 Languages Supported in FIJAJ (tap to switch):')}
           </div>
           <div class="chip-row" style="margin:0">
             ${HARAMAIN_SUPPORTED_LANGS.map(l => `
@@ -1154,11 +1214,252 @@
     });
   }
 
+    const IQAMAH_OFFSETS_MIN = { fajr: 20, dhuhr: 10, asr: 15, maghrib: 5, isha: 20 };
+    const DAILY_JSON_URL = '/static-api/nabawi-daily.json';
+    let cachedDailyData = null;
+    let dailyDataPromise = null;
+
+    const PRAYER_EST_LABELS = {
+      ar: { adhan: 'الأذان', iqamah: 'الإقامة', est: 'تقديرية', adhanSrc: 'مصدر الأذان: حساب أم القرى / رئاسة الشؤون الدينية', iqamahNote: 'ملاحظة: جميع أوقات الإقامة أعلاه تقديرية وفق المعتاد في المسجد النبوي وليست مواقيت رسمية لحظية — تحقّق من المصدر الرسمي.' },
+      en: { adhan: 'Adhan', iqamah: 'Iqamah', est: 'est.', adhanSrc: 'Adhan source: Umm al-Qura / Presidency of Religious Affairs', iqamahNote: 'Note: All Iqamah times above are estimated based on typical Al-Masjid an-Nabawi intervals, not official live times — verify via source.' },
+      ur: { adhan: 'اذان', iqamah: 'اقامت', est: 'تخمینی', adhanSrc: 'ماخذ اذان: ام القریٰ / صدارت دینی امور', iqamahNote: 'نوٹ: اقامت کے تمام اوقات تخمینی ہیں، سرکاری تصدیق کے لیے ماخذ دیکھیں۔' },
+      id: { adhan: 'Azan', iqamah: 'Iqamah', est: 'perkiraan', adhanSrc: 'Sumber azan: Umm al-Qura / Presidensi Urusan Agama', iqamahNote: 'Catatan: Semua waktu iqamah di atas adalah perkiraan, bukan waktu resmi langsung — verifikasi di sumber resmi.' },
+      ms: { adhan: 'Azan', iqamah: 'Iqamah', est: 'anggaran', adhanSrc: 'Sumber azan: Umm al-Qura / Presidensi Hal Ehwal Agama', iqamahNote: 'Nota: Semua waktu iqamah di atas adalah anggaran sahaja — semak sumber rasmi.' },
+      tr: { adhan: 'Ezan', iqamah: 'İkamet', est: 'tahmini', adhanSrc: 'Ezan kaynağı: Ümmü’l-Kura / Din İşleri Başkanlığı', iqamahNote: 'Not: Yukarıdaki tüm ikamet vakitleri tahminidir — resmi kaynaktan doğrulayın.' },
+      fr: { adhan: 'Adhan', iqamah: 'Iqamah', est: 'estimée', adhanSrc: 'Source adhan : Oumm al-Qoura / Présidence des Affaires religieuses', iqamahNote: 'Remarque : tous les horaires d’iqamah ci-dessus sont estimés — vérifiez via la source officielle.' },
+      fa: { adhan: 'اذان', iqamah: 'اقامه', est: 'تخمینی', adhanSrc: 'منبع اذان: ام‌القری / ریاست امور دینی', iqamahNote: 'توجه: همه زمان‌های اقامه بالا تخمینی هستند — از منبع رسمی بررسی کنید.' },
+      bn: { adhan: 'আজান', iqamah: 'ইকামত', est: 'আনুমানিক', adhanSrc: 'আজানের উৎস: উম্মুল কুরা / ধর্মবিষয়ক প্রেসিডেন্সি', iqamahNote: 'দ্রষ্টব্য: উপরের সকল ইকামতের সময় আনুমানিক — অফিসিয়াল উৎস থেকে যাচাই করুন।' },
+      hi: { adhan: 'अज़ान', iqamah: 'इक़ामत', est: 'अनुमानित', adhanSrc: 'अज़ान स्रोत: उम्म अल-क़ुरा / धार्मिक मामले प्रेसीडेंसी', iqamahNote: 'नोट: ऊपर दिए गए सभी इक़ामत समय अनुमानित हैं — आधिकारिक स्रोत से सत्यापित करें।' },
+      es: { adhan: 'Adhan', iqamah: 'Iqamah', est: 'estimada', adhanSrc: 'Fuente del adhan: Umm al-Qura / Presidencia de Asuntos Religiosos', iqamahNote: 'Nota: todos los horarios de iqamah anteriores son estimados — verifique en la fuente oficial.' },
+      de: { adhan: 'Adhan', iqamah: 'Iqamah', est: 'geschätzt', adhanSrc: 'Adhan-Quelle: Umm al-Qura / Präsidentschaft für religiöse Angelegenheiten', iqamahNote: 'Hinweis: Alle oben genannten Iqamah-Zeiten sind Schätzwerte — bitte an der offiziellen Quelle prüfen.' },
+      ru: { adhan: 'Азан', iqamah: 'Икама', est: 'ориентир.', adhanSrc: 'Источник азана: Умм аль-Кура / Президентство по делам религий', iqamahNote: 'Примечание: все указанные времена икамы ориентировочны — сверяйте по официальному источнику.' },
+      zh: { adhan: '宣礼', iqamah: '成拜', est: '预计', adhanSrc: '宣礼来源：乌姆古拉历 / 宗教事务主席团', iqamahNote: '提示：以上所有成拜时间均为预计时间，非实时官方时刻，请以官方来源为准。' },
+    };
+
+    function getPrayerEstLabels() {
+      const base = String(global.currentLang || 'ar').toLowerCase().split(/[-_]/)[0];
+      return PRAYER_EST_LABELS[base] || PRAYER_EST_LABELS.en;
+    }
+
+    async function ensureDailyDataLoaded() {
+      if (cachedDailyData) return cachedDailyData;
+      if (!dailyDataPromise) {
+        dailyDataPromise = fetch(DAILY_JSON_URL, { cache: 'no-cache' })
+          .then(r => (r.ok ? r.json() : null))
+          .then(j => { cachedDailyData = j || null; return cachedDailyData; })
+          .catch(() => null);
+      }
+      return dailyDataPromise;
+    }
+
+    function getUpcomingFridayDateStr() {
+      const ksaNow = new Date(Date.now() + 3 * 3600 * 1000);
+      const dow = ksaNow.getUTCDay();
+      const nowH = ksaNow.getUTCHours() + ksaNow.getUTCMinutes() / 60;
+      let ahead = (5 - dow + 7) % 7;
+      if (ahead === 0 && nowH > 13.5) ahead = 7;
+      return getKsaDateStr(ahead);
+    }
+
+    function addMinutesToHour(h, mins) {
+      const total = Math.round(((h % 24) + 24) % 24 * 60 + mins) % (24 * 60);
+      const hh = Math.floor(total / 60);
+      const mm = String(total % 60).padStart(2, '0');
+      return `${String(hh).padStart(2, '0')}:${mm}`;
+    }
+
+    function isLessonLiveNow() {
+      try {
+        if (!cachedDailyData) return false;
+        const todayStr = getKsaDateStr(0);
+        if (cachedDailyData.lessons_date !== todayStr || !Array.isArray(cachedDailyData.lessons) || cachedDailyData.lessons.length === 0) return false;
+        if (!global.MG_PLANNER || typeof global.MG_PLANNER.computeMadinahPrayerTimes !== 'function') return false;
+        const ksaNow = new Date(Date.now() + 3 * 3600 * 1000);
+        const dow = ksaNow.getUTCDay();
+        if (dow === 5 || dow === 6) return false;
+        const nowH = ksaNow.getUTCHours() + ksaNow.getUTCMinutes() / 60;
+        const pt = global.MG_PLANNER.computeMadinahPrayerTimes(new Date());
+        const fajr = pt.times.find(x => x.key === 'fajr');
+        const maghrib = pt.times.find(x => x.key === 'maghrib');
+        const inFajrWindow = fajr && nowH >= (fajr.h + 0.4) && nowH <= (fajr.h + 1.25);
+        const inMaghribWindow = dow <= 3 && maghrib && nowH >= (maghrib.h + 0.25) && nowH <= (maghrib.h + 1.15);
+        return Boolean(inFajrWindow || inMaghribWindow);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function renderLiveLessonLinkHtml(isAr, darkTheme = false) {
+      if (!isLessonLiveNow()) return '';
+      const esc = global.esc || (s => String(s || ''));
+      const style = darkTheme
+        ? 'font-size:12px;color:#fde68a;border:1px solid rgba(253,230,138,0.6);background:rgba(201,162,39,0.2);padding:5px 10px;border-radius:999px;text-decoration:none;font-weight:800;display:inline-flex;align-items:center;gap:5px'
+        : 'font-size:12px;color:#065f46;border:1px solid #10b981;background:#ecfdf5;padding:5px 10px;border-radius:999px;text-decoration:none;font-weight:800;display:inline-flex;align-items:center;gap:5px';
+      return `<a href="https://haramain.prh.gov.sa/ar/live" target="_blank" rel="noopener" style="${style}">🎧 ${esc(isAr ? 'استمع لدرس مباشر' : 'Listen to live lesson')} ↗</a>`;
+    }
+
+    function getLessonsWithGates() {
+      const todayStr = getKsaDateStr(0);
+      if (!cachedDailyData || cachedDailyData.lessons_date !== todayStr || !Array.isArray(cachedDailyData.lessons)) {
+        return [];
+      }
+      return cachedDailyData.lessons.filter(ls => ls && ls.date === todayStr && Number.isFinite(Number(ls.lat)) && Number.isFinite(Number(ls.lng)));
+    }
+
+    function renderZiyarahEtiquetteLinksHtml(isAr) {
+      const esc = global.esc || (s => String(s || ''));
+      const curAr = isAr !== undefined ? isAr : (global.currentLang || 'ar') === 'ar';
+      return `
+        <div style="margin-top:10px;padding:9px 12px;border-radius:10px;background:#fcfaf5;border:1px solid #e5dbc7;font-size:12.5px;color:#374151;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <span style="font-weight:800;color:#0f3d2e">📖 ${esc(curAr ? 'مواد إرشادية للزيارة والحج والعمرة:' : 'Hajj, Umrah & Ziyarah guides:')}</span>
+          <a href="https://haramain.prh.gov.sa/ar/hajj-umrah" target="_blank" rel="noopener" style="color:#0f3d2e;font-weight:700;text-decoration:underline">${esc(curAr ? 'آداب زيارة المسجد النبوي ↗' : 'Prophet’s Mosque Etiquette ↗')}</a>
+          <a href="https://haramain.prh.gov.sa/ar/hajj-umrah" target="_blank" rel="noopener" style="color:#0f3d2e;font-weight:700;text-decoration:underline">${esc(curAr ? 'أدلة الحج والعمرة ↗' : 'Hajj & Umrah Guides ↗')}</a>
+        </div>
+      `;
+    }
+
+    async function mountNabawiPlannerPanel(slotId) {
+      const host = document.getElementById(slotId);
+      if (!host) return;
+      const esc = global.esc || (s => String(s || ''));
+      const isAr = (global.currentLang || 'ar') === 'ar';
+      const lbl = getPrayerEstLabels();
+      const [st, daily] = await Promise.all([ensureSnapshotLoaded(), ensureDailyDataLoaded()]);
+      if (!host.isConnected) return;
+
+      const todayStr = getKsaDateStr(0);
+      const nextFriStr = getUpcomingFridayDateStr();
+      const pt = (global.MG_PLANNER && typeof global.MG_PLANNER.computeMadinahPrayerTimes === 'function')
+        ? global.MG_PLANNER.computeMadinahPrayerTimes(new Date())
+        : { times: [] };
+      const prayerRows = (pt.times || []).filter(x => x.key !== 'sunrise');
+
+      // Khateeb: only show if date matches upcoming Friday AND khateeb name is present
+      const prhFriData = (st && st.days && st.days[nextFriStr]) ? st.days[nextFriStr] : null;
+      const prhFriJumuah = (prhFriData && Array.isArray(prhFriData.prayers)) ? prhFriData.prayers.find(x => x.prayer === 'dhuhr') : null;
+      const dailyFri = (daily && daily.upcoming_friday_khateeb && daily.upcoming_friday_khateeb.date === nextFriStr)
+        ? daily.upcoming_friday_khateeb
+        : null;
+      const khateebAr = (dailyFri && dailyFri.khateeb_ar) || (prhFriJumuah && prhFriJumuah.imam) || '';
+      const khateebEn = (dailyFri && dailyFri.khateeb_en) || (khateebAr ? localizePersonName(khateebAr, false) : '');
+      const khateebDisplay = isAr ? khateebAr : khateebEn;
+      const khateebSrcUrl = (dailyFri && dailyFri.source_url) || 'https://haramain.prh.gov.sa/ar/speeches';
+      const khateebUpdated = (dailyFri && dailyFri.updated_at) || (st && (st.live_at || st.synced_at)) || '';
+
+      // Lessons: ONLY show if lessons_date === today AND entry.date === today (hide stale/unverified)
+      const isLessonsFresh = Boolean(daily && daily.lessons_date === todayStr && Array.isArray(daily.lessons));
+      const todayLessons = isLessonsFresh
+        ? daily.lessons.filter(ls => ls && ls.date === todayStr)
+        : [];
+      const lessonsSrcUrl = (daily && daily.lessons_source_url) || 'https://haramain.prh.gov.sa/ar/lessons-list';
+
+      const freshStamp = (st && (st.live_at || st.synced_at)) || (daily && daily.updated_at) || '';
+      const formatDt = (iso) => {
+        if (!iso) return '';
+        const dt = new Date(iso);
+        if (Number.isNaN(dt.getTime())) return '';
+        try {
+          return dt.toLocaleDateString(isAr ? 'ar-SA' : 'en-US', { timeZone: 'Asia/Riyadh', year: 'numeric', month: 'short', day: 'numeric' });
+        } catch (_) {
+          return String(iso).slice(0, 10);
+        }
+      };
+      const syncDateTxt = formatDt(freshStamp);
+      const khateebUpdTxt = formatDt(khateebUpdated);
+      const liveLink = renderLiveLessonLinkHtml(isAr, false);
+
+      host.innerHTML = `
+        <div class="card" style="margin-bottom:16px;border:1.5px solid #e5dbc7;background:#fffdf9">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0;color:#0f3d2e;font-size:17px">🕌 ${esc(isAr ? 'مواقيت الأذان والإقامة ودروس اليوم وخطيب الجمعة القادمة' : 'Adhan & Iqamah Times, Today’s Lessons & Next Friday Khateeb')}</h3>
+              <div style="font-size:12px;color:#3f4754;margin-top:3px">
+                ${esc(lbl.adhanSrc)}${syncDateTxt ? ` · ⏱️ ${esc(isAr ? `آخر تحديث: ${syncDateTxt}` : `Updated: ${syncDateTxt}`)}` : ''} ·
+                <a href="https://haramain.prh.gov.sa/ar/azan" target="_blank" rel="noopener" style="color:#0f3d2e;text-decoration:underline;font-weight:700">${esc(isAr ? 'المصدر الرسمي للأذان ↗' : 'Official Adhan source ↗')}</a>
+              </div>
+            </div>
+            ${liveLink}
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:8px">
+            ${prayerRows.map(p => `
+              <div style="background:#f8faf9;border:1px solid #d1fae5;border-radius:10px;padding:8px 10px;text-align:center">
+                <div style="font-weight:800;font-size:13px;color:#0f3d2e">${esc(isAr ? p.ar : p.en)}</div>
+                <div style="font-size:12px;color:#111827;margin-top:3px">${esc(lbl.adhan)}: <b>${esc(p.time)}</b></div>
+                <div style="font-size:11.5px;color:#374151;margin-top:2px">
+                  ${esc(lbl.iqamah)}: <b>${esc(addMinutesToHour(p.h, IQAMAH_OFFSETS_MIN[p.key] || 15))}</b>
+                  <span style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f5dfa0;border-radius:6px;padding:0 5px;font-size:10.5px;font-weight:800;margin-inline-start:3px">${esc(lbl.est)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px;margin-bottom:12px;line-height:1.55">
+            ${esc(lbl.iqamahNote)}
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:10px">
+            <div style="background:#fcfaf5;border:1px solid #e5dbc7;border-radius:12px;padding:11px 13px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+                <b style="color:#0f3d2e;font-size:14px">🎙️ ${esc(isAr ? 'خطيب الجمعة القادمة' : 'Upcoming Friday Khateeb')}</b>
+                <a href="${esc(khateebSrcUrl)}" target="_blank" rel="noopener" style="font-size:11.5px;color:#0f3d2e;text-decoration:underline;font-weight:700">${esc(isAr ? 'المصدر الرسمي ↗' : 'Official source ↗')}</a>
+              </div>
+              ${khateebDisplay ? `
+                <div style="font-size:13.5px;color:#111827;font-weight:800">${esc(khateebDisplay)}</div>
+                <div style="font-size:12px;color:#3f4754;margin-top:3px">📅 ${esc(isAr ? 'الجمعة' : 'Friday')} · ${esc(nextFriStr)}${khateebUpdTxt ? ` · ${esc(isAr ? `آخر تحديث: ${khateebUpdTxt}` : `Updated: ${khateebUpdTxt}`)}` : ''}</div>
+              ` : `
+                <div style="font-size:12.5px;color:#3f4754;line-height:1.6">
+                  ${esc(isAr
+                    ? `لم يُنشر اسم خطيب الجمعة القادمة (${nextFriStr}) بعد في المصدر الرسمي — يُرجى التحقق مباشرة:`
+                    : `Next Friday (${nextFriStr}) Khateeb has not been published yet — please check the official source:`)}
+                  <br/>
+                  <a href="${esc(khateebSrcUrl)}" target="_blank" rel="noopener" style="color:#0f3d2e;font-weight:800;text-decoration:underline">${esc(isAr ? 'الاطلاع على خطب الجمعة الرسمية ↗' : 'Official Friday Khutbahs ↗')}</a>
+                </div>
+              `}
+            </div>
+
+            <div style="background:#fcfaf5;border:1px solid #e5dbc7;border-radius:12px;padding:11px 13px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+                <b style="color:#0f3d2e;font-size:14px">📚 ${esc(isAr ? 'دروس اليوم في المسجد النبوي' : 'Today’s Lessons')}</b>
+                <a href="${esc(lessonsSrcUrl)}" target="_blank" rel="noopener" style="font-size:11.5px;color:#0f3d2e;text-decoration:underline;font-weight:700">${esc(isAr ? 'المصدر الرسمي ↗' : 'Official source ↗')}</a>
+              </div>
+              ${todayLessons.length > 0 ? `
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  ${todayLessons.map(ls => `
+                    <div style="font-size:12px;line-height:1.5;border-top:1px dashed #e5dbc7;padding-top:5px">
+                      <b style="color:#0f3d2e">${esc(isAr ? ls.title_ar : (ls.title_en || ls.title_ar))}</b><br/>
+                      <span style="color:#374151">${esc(isAr ? (ls.scholar_ar || ls.teacher_ar) : (ls.scholar_en || ls.teacher_en || ls.scholar_ar))} · ${esc(isAr ? ls.time_ar : (ls.time_en || ls.time_ar))}</span><br/>
+                      <span style="color:#065f46;font-weight:700">📍 ${esc(isAr ? ls.gate_ar : (ls.gate_en || ls.gate_ar))}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div style="font-size:12.5px;color:#3f4754;line-height:1.6">
+                  ${esc(isAr
+                    ? `لا تتوفر قائمة دروس محدّثة لتاريخ اليوم (${todayStr}) محلياً — تم إخفاء البيانات السابقة حتى لا تُعرض كحالية.`
+                    : `No lesson list verified for today (${todayStr}) — outdated entries are hidden.`)}
+                  <br/>
+                  <a href="${esc(lessonsSrcUrl)}" target="_blank" rel="noopener" style="color:#0f3d2e;font-weight:800;text-decoration:underline">${esc(isAr ? 'عرض جدول دروس اليوم من المصدر الرسمي ↗' : 'View today’s lessons at official source ↗')}</a>
+                </div>
+              `}
+            </div>
+          </div>
+          ${renderZiyarahEtiquetteLinksHtml(isAr)}
+        </div>
+      `;
+    }
+
   global.MG_IMAMS = {
     renderImamsWidget,
     renderImamsPage,
     mountUnifiedPrayerImamsBar,
     mountFridayKhutbahSection,
+    mountNabawiPlannerPanel,
+    ensureDailyDataLoaded,
+    renderLiveLessonLinkHtml,
+    renderZiyarahEtiquetteLinksHtml,
+    getLessonsWithGates,
+    getUpcomingFridayDateStr,
+    isLessonLiveNow,
     renderHaramainExternalFooterHtml,
     renderNabawiIndoorGuideHtml,
     toggleHaramainMapFrame,

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "updated_at": "2026-12-27T17:10:00.000Z",
+  "adhan_source_ar": "حساب أم القرى / رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+  "adhan_source_en": "Umm al-Qura Calculation / Presidency of Religious Affairs",
+  "adhan_source_url": "https://haramain.prh.gov.sa/ar/azan",
+  "lessons_date": "",
+  "lessons_source_ar": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+  "lessons_source_en": "Presidency of Religious Affairs of the Two Holy Mosques",
+  "lessons_source_url": "https://haramain.prh.gov.sa/ar/lessons-list",
+  "lessons": [],
+  "upcoming_friday_khateeb": {
+    "date": "2027-01-01",
+    "khateeb_ar": "",
+    "khateeb_en": "",
+    "source_ar": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+    "source_en": "Presidency of Religious Affairs of the Two Holy Mosques",
+    "source_url": "https://haramain.prh.gov.sa/ar/speeches",
+    "updated_at": "2026-12-27T17:10:00.000Z"
+  },
+  "_schema_notes": {
+    "lessons_entry_example": {
+      "date": "YYYY-MM-DD",
+      "title_ar": "عنوان الدرس",
+      "title_en": "Lesson Title",
+      "scholar_ar": "اسم الشيخ",
+      "scholar_en": "Scholar Name",
+      "time_ar": "بعد صلاة الفجر (5:55 ص)",
+      "time_en": "After Fajr (5:55 AM)",
+      "gate_ar": "باب قباء (5)",
+      "gate_en": "Bab Quba (Gate 5)",
+      "lat": 24.46642,
+      "lng": 39.60958,
+      "source_ar": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+      "source_url": "https://haramain.prh.gov.sa/ar/lessons-list",
+      "updated_at": "YYYY-MM-DDTHH:MM:SSZ"
+    }
+  }
+}

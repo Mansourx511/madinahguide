@@ -11,7 +11,7 @@
   --bg: #FDF9F6;
   --card: #FFFFFF;
   --text: #111827;
-  --muted: #5b6472;
+  --muted: #434b57;
   --border: #e5dbc7;
   --radius: 16px;
   --shadow-sm: 0 4px 14px rgba(7, 31, 23, 0.06);
@@ -2500,4 +2500,36 @@ img.fijaj-watermark {
   .fijaj-banner-logo-pulse {
     animation: none;
   }
+}
+
+/* Accessibility contrast boosts for small muted captions */
+.place-meta, .place-en, .cat-count, .section-sub, .transit-kpi-label {
+  color: #3f4754;
+}
+
+/* Urdu Nastaliq/Arabic script vertical metrics & header overlap fix */
+html[lang="ur"] body {
+  line-height: 1.95;
+}
+html[lang="ur"] .topbar-inner {
+  padding: 14px 0;
+  row-gap: 10px;
+}
+html[lang="ur"] .brand-title {
+  line-height: 1.55;
+  padding-bottom: 2px;
+}
+html[lang="ur"] .brand-sub {
+  line-height: 1.65;
+  display: block;
+  margin-top: 2px;
+}
+html[lang="ur"] .nav-link,
+html[lang="ur"] .nav-actions .btn {
+  line-height: 1.6;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+html[lang="ur"] .welcome-bar {
+  line-height: 1.85;
 }

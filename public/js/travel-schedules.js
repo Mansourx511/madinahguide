@@ -281,10 +281,10 @@
           <button type="button" class="btn btn-green" onclick="navigateTo('#/travel')">${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('viewFullTravelSchedules') : (isAr ? 'عرض جدول المطار والقطار' : 'View Full Airport & Train Schedules')} ${isAr ? '←' : '→'}</button>
         </div>
         ${(flightsFresh.isStale || hhrFresh.isStale) ? `
-          <div style="margin-bottom:12px;padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;font-weight:700;line-height:1.6">
+          <div style="margin-bottom:12px;padding:9px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:12.5px;font-weight:700;line-height:1.6">
             ⚠️ ${escHtml(isAr
-              ? `تنبيه: ${flightsFresh.isStale ? 'بيانات المطار متأخرة' : ''}${flightsFresh.isStale && hhrFresh.isStale ? '، و' : ''}${hhrFresh.isStale ? 'جدول قطار الحرمين قديم' : ''}. يرجى التحقق من المواعيد الرسمية قبل السفر من صفحة المطار والقطار.`
-              : 'Warning: Some travel schedules shown below are delayed or outdated. Please verify with the official airport/rail portals before traveling.')}
+              ? `تم إخفاء الجداول المتأخرة مؤقتاً لتفادي عرض مواعيد غير حديثة (${flightsFresh.isStale ? 'المطار: ' + flightsSync : ''}${flightsFresh.isStale && hhrFresh.isStale ? ' · ' : ''}${hhrFresh.isStale ? 'القطار: ' + hhrSync : ''}). يمكنك التحقق مباشرة من صفحة المطار والقطار.`
+              : 'Delayed schedules are temporarily hidden to avoid showing outdated times. Please verify directly on the Airport & Train page.')}
           </div>
         ` : ''}
 
@@ -292,23 +292,37 @@
           <div style="border:1px solid #d1fae5;border-radius:14px;padding:12px;background:#fcfefd">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
               <strong style="color:#0f3d2e;font-size:14.5px">✈️ ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('madinahAirportTitle') : (isAr ? 'مطار الأمير محمد بن عبدالعزيز (MED)' : 'Madinah Airport (MED)')}</strong>
-              <span style="font-size:11.5px;color:#0f766e;font-weight:700">${flights.length} ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelFlights') : (isAr ? 'رحلة' : 'flights')}</span>
+              ${flightsFresh.isStale ? `<span style="font-size:11px;color:#991b1b;font-weight:800">${isAr ? 'متأخر' : 'Stale'}</span>` : `<span style="font-size:11.5px;color:#0f766e;font-weight:700">${flights.length} ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelFlights') : (isAr ? 'رحلة' : 'flights')}</span>`}
             </div>
-            <div style="display:grid;gap:8px">
-              ${renderFlightHighlightCard(nextDepFlight, 'DEPARTURE', isAr)}
-              ${renderFlightHighlightCard(nextArrFlight, 'ARRIVAL', isAr)}
-            </div>
+            ${flightsFresh.isStale ? `
+              <div style="padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px;line-height:1.6">
+                ${escHtml(flightsFresh.text)}<br/>
+                <a href="https://tibahairports.com/ar-SA/passenger-ar/flights-ar/departure-flights-ar" target="_blank" rel="noopener" style="color:#0f3d2e;font-weight:800;text-decoration:underline">${isAr ? 'التحقق من موقع مطار المدينة ↗' : 'Verify at Tibah Airports ↗'}</a>
+              </div>
+            ` : `
+              <div style="display:grid;gap:8px">
+                ${renderFlightHighlightCard(nextDepFlight, 'DEPARTURE', isAr)}
+                ${renderFlightHighlightCard(nextArrFlight, 'ARRIVAL', isAr)}
+              </div>
+            `}
           </div>
 
           <div style="border:1px solid #fde68a;border-radius:14px;padding:12px;background:#fffdf7">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
               <strong style="color:#92400e;font-size:14.5px">🚄 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('haramainRailwayTitle') : (isAr ? 'قطار الحرمين — محطة المدينة' : 'Haramain Railway — Madinah')}</strong>
-              <span style="font-size:11.5px;color:#b45309;font-weight:700">${hDep.length + hArr.length} ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelTrips') : (isAr ? 'رحلة' : 'trips')}</span>
+              ${hhrFresh.isStale ? `<span style="font-size:11px;color:#991b1b;font-weight:800">${isAr ? 'متأخر' : 'Stale'}</span>` : `<span style="font-size:11.5px;color:#b45309;font-weight:700">${hDep.length + hArr.length} ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelTrips') : (isAr ? 'رحلة' : 'trips')}</span>`}
             </div>
-            <div style="display:grid;gap:8px">
-              ${renderTrainHighlightCard(nextDepTrain, 'DEPARTURE', isAr)}
-              ${renderTrainHighlightCard(nextArrTrain, 'ARRIVAL', isAr)}
-            </div>
+            ${hhrFresh.isStale ? `
+              <div style="padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px;line-height:1.6">
+                ${escHtml(hhrFresh.text)}<br/>
+                <a href="https://sar.hhr.sa/ar/timetable" target="_blank" rel="noopener" style="color:#92400e;font-weight:800;text-decoration:underline">${isAr ? 'التحقق من موقع قطار الحرمين ↗' : 'Verify at SAR Haramain ↗'}</a>
+              </div>
+            ` : `
+              <div style="display:grid;gap:8px">
+                ${renderTrainHighlightCard(nextDepTrain, 'DEPARTURE', isAr)}
+                ${renderTrainHighlightCard(nextArrTrain, 'ARRIVAL', isAr)}
+              </div>
+            `}
           </div>
         </div>
       </div>
@@ -406,6 +420,23 @@
     const paintFlightsPanel = () => {
       const host = document.getElementById('flightsPanel');
       if (!host) return;
+      if (flightsFresh.isStale) {
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <h2 style="margin:0;font-size:17.5px;color:#0f3d2e">✈️ ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelAirportSectionTitle') : (isAr ? 'جدول رحلات مطار المدينة (MED)' : 'Madinah Airport Flights (MED)')}</h2>
+            ${renderFreshnessChipHtml(flightsFresh, true)}
+          </div>
+          <div style="padding:18px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13.5px;line-height:1.7">
+            <b>⚠️ ${isAr ? 'تم إخفاء جدول الرحلات مؤقتاً لأن البيانات غير محدّثة.' : 'Flight schedule hidden because data is outdated.'}</b><br/>
+            ${escHtml(flightsFresh.text)}<br/>
+            ${isAr ? 'المصدر: مطار الأمير محمد بن عبدالعزيز الدولي (Tibah Airports)' : 'Source: Tibah Airports (MED)'}
+            <div style="margin-top:10px">
+              <a class="btn btn-green" style="text-decoration:none;font-size:12.5px" href="https://tibahairports.com/ar-SA/passenger-ar/flights-ar/departure-flights-ar" target="_blank" rel="noopener">✈️ ${isAr ? 'التحقق من الجدول الرسمي ↗' : 'Check Official Schedule ↗'}</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
       const isDep = flightsTab === 'DEPARTURE';
       const q = flightsQuery.trim().toLowerCase();
       const filtered = allFlights.filter((f) => {
@@ -437,7 +468,7 @@
           <button type="button" class="btn ${flightsCat === 'DOMESTIC' ? 'btn-gold' : 'btn-soft'}" style="padding:7px 10px;font-size:12px" data-fcat="DOMESTIC">${isAr ? 'داخلي' : 'Dom'}</button>
         </div>
 
-        <input id="flightSearchInp" type="search" value="${escHtml(flightsQuery)}" placeholder="${isAr ? 'ابحث برقم الرحلة أو المدينة أو الناقل...' : 'Search flight, city, airline...'}" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-bottom:12px" />
+        <input id="flightSearchInp" type="search" aria-label="${escHtml(isAr ? 'ابحث برقم الرحلة أو المدينة أو الناقل' : 'Search flight, city, or airline')}" value="${escHtml(flightsQuery)}" placeholder="${isAr ? 'ابحث برقم الرحلة أو المدينة أو الناقل...' : 'Search flight, city, airline...'}" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-bottom:12px" />
 
         ${filtered.length === 0 ? `<div style="padding:20px;text-align:center;color:#64748b">${isAr ? 'لا توجد رحلات مطابقة للبحث' : 'No matching flights'}</div>` : `
           <div style="overflow:auto;max-height:540px;border:1px solid #e2e8f0;border-radius:10px">
@@ -502,6 +533,23 @@
     const paintHaramainPanel = () => {
       const host = document.getElementById('haramainPanel');
       if (!host) return;
+      if (hhrFresh.isStale) {
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <h2 style="margin:0;font-size:17.5px;color:#92400e">🚄 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelHaramainSectionTitle') : (isAr ? 'جدول قطار الحرمين السريع' : 'Haramain Railway Timetable')}</h2>
+            ${renderFreshnessChipHtml(hhrFresh, true)}
+          </div>
+          <div style="padding:18px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13.5px;line-height:1.7">
+            <b>⚠️ ${isAr ? 'تم إخفاء جدول قطار الحرمين مؤقتاً لأن البيانات قديمة أو غير محدّثة.' : 'Haramain train timetable hidden because data is outdated.'}</b><br/>
+            ${escHtml(hhrFresh.text)}<br/>
+            ${isAr ? 'المصدر: الخطوط الحديدية السعودية (SAR)' : 'Source: Saudi Arabia Railways (SAR)'}
+            <div style="margin-top:10px">
+              <a class="btn btn-gold" style="text-decoration:none;font-size:12.5px" href="${escHtml(officialHhrUrl)}" target="_blank" rel="noopener">🚄 ${isAr ? 'التحقق من الجدول الرسمي ↗' : 'Check Official Schedule ↗'}</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
       const isDep = hhrTab === 'DEPARTURE';
       const baseList = isDep ? departures : arrivals;
       const filtered = baseList.filter((tr) => {

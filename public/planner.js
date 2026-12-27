@@ -435,6 +435,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
+              aria-label="${esc(isAr ? 'تفضيل إضافي للرحلة' : 'Optional trip preference')}"
               placeholder="${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerExtraPlaceholder') : (isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...'))}" />
             <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
               ✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerGenerateBtn') : (isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan')}
@@ -445,6 +446,8 @@
           </div>
         </div>
 
+        <div id="plannerNabawiInfoSlot"></div>
+
         <div class="planner-split-grid">
           <div class="planner-panel card" style="margin:0">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
@@ -452,7 +455,7 @@
                 <button type="button" class="chip ${initialTab !== 'suggested' ? 'active' : ''}" id="tabBuilderBtn" onclick="MG_PLANNER.switchPlannerTab('builder')">📝 ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerMyItinerary') : (isAr ? 'مسار رحلتي' : 'My Itinerary')}</button>
                 <button type="button" class="chip ${initialTab === 'suggested' ? 'active' : ''}" id="tabSuggestedBtn" onclick="MG_PLANNER.switchPlannerTab('suggested')">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerSuggestedRoutes') : (isAr ? 'مسارات مقترحة' : 'Suggested Routes')} (${suggested.length})</button>
               </div>
-              <select class="input" style="width:auto;min-width:170px;padding:6px 10px;font-size:13px" onchange="MG_PLANNER.selectTrip(this.value)">
+              <select class="input" aria-label="${esc(isAr ? 'اختر مسار الرحلة' : 'Select saved trip')}" style="width:auto;min-width:170px;padding:6px 10px;font-size:13px" onchange="MG_PLANNER.selectTrip(this.value)">
                 ${st.trips.map(tr => `<option value="${esc(tr.id)}" ${tr.id === trip.id ? 'selected' : ''}>${esc(tr.name)}</option>`).join('')}
               </select>
             </div>
@@ -469,7 +472,7 @@
               </div>
 
               <div style="display:flex;gap:6px;margin-bottom:12px">
-                <select class="input" id="plannerQuickAddSel" style="font-size:13px">
+                <select class="input" id="plannerQuickAddSel" aria-label="${esc(isAr ? 'اختر مكاناً لإضافته إلى اليوم' : 'Choose a place to add to this day')}" style="font-size:13px">
                   <option value="">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerChoosePlaceOpt') : (isAr ? 'اختر مكاناً لإضافته إلى هذا اليوم...' : 'Choose a place to add to this day...')}</option>
                   ${places.map(p => `<option value="${esc(p.slug)}">${esc(isAr ? p.name_ar : (p.name_en || p.name_ar))} — ${esc(p.area || '')}</option>`).join('')}
                 </select>
@@ -493,9 +496,9 @@
                         <div style="font-size:12px;color:#6b7280">${esc(it.area || '')}</div>
                       </div>
                       <div style="display:flex;gap:4px">
-                        <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="MG_PLANNER.moveStop(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                        <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="MG_PLANNER.moveStop(${idx}, 1)" ${idx === dayItems.length - 1 ? 'disabled' : ''}>↓</button>
-                        <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:12px" onclick="MG_PLANNER.removeStop(${idx})">✕</button>
+                        <button type="button" class="btn btn-soft" aria-label="${esc(isAr ? `تحريك المحطة ${idx + 1} للأعلى` : `Move stop ${idx + 1} up`)}" style="padding:4px 8px;font-size:12px" onclick="MG_PLANNER.moveStop(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                        <button type="button" class="btn btn-soft" aria-label="${esc(isAr ? `تحريك المحطة ${idx + 1} للأسفل` : `Move stop ${idx + 1} down`)}" style="padding:4px 8px;font-size:12px" onclick="MG_PLANNER.moveStop(${idx}, 1)" ${idx === dayItems.length - 1 ? 'disabled' : ''}>↓</button>
+                        <button type="button" class="btn btn-danger" aria-label="${esc(isAr ? `حذف المحطة ${idx + 1}` : `Remove stop ${idx + 1}`)}" style="padding:4px 8px;font-size:12px" onclick="MG_PLANNER.removeStop(${idx})">✕</button>
                       </div>
                     </div>
                   `).join('')}
@@ -539,6 +542,10 @@
       </div>
     `;
 
+    if (global.MG_IMAMS && typeof global.MG_IMAMS.mountNabawiPlannerPanel === 'function') {
+      global.MG_IMAMS.mountNabawiPlannerPanel('plannerNabawiInfoSlot');
+    }
+
     // Mount Leaflet map
     if (plannerMap) { plannerMap.remove(); plannerMap = null; plannerMapLayer = null; }
     if (typeof L !== 'undefined' && document.getElementById('plannerMap')) {
@@ -577,6 +584,20 @@
             </div>
           </div>
         `);
+      }
+
+      if (global.MG_IMAMS && typeof global.MG_IMAMS.getLessonsWithGates === 'function') {
+        for (const ls of global.MG_IMAMS.getLessonsWithGates()) {
+          const lIcon = L.divIcon({
+            className: 'custom-pin',
+            html: `<div role="button" aria-label="${esc(isAr ? ls.title_ar : ls.title_en)}" style="background:#7c3aed;color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.35)">📚</div>`,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+          });
+          L.marker([ls.lat, ls.lng], { icon: lIcon, title: isAr ? `${ls.title_ar} — ${ls.gate_ar}` : `${ls.title_en} — ${ls.gate_en}` })
+            .addTo(plannerMapLayer)
+            .bindPopup(`<div style="min-width:190px;font-family:inherit"><b style="color:#0f3d2e">📚 ${esc(isAr ? ls.title_ar : ls.title_en)}</b><div style="font-size:12px;color:#374151;margin-top:4px">${esc(isAr ? ls.teacher_ar : ls.teacher_en)}</div><div style="font-size:12px;color:#065f46;font-weight:700;margin-top:3px">🕒 ${esc(isAr ? ls.time_ar : ls.time_en)}</div><div style="font-size:11.5px;color:#4b5563;margin-top:2px">📍 ${esc(isAr ? ls.gate_ar : ls.gate_en)}</div></div>`);
+        }
       }
 
       if (coordsList.length > 0) {
@@ -713,6 +734,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
+              aria-label="${esc(isAr ? 'تفضيل إضافي للرحلة' : 'Optional trip preference')}"
               placeholder="${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerExtraPlaceholder') : (isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...'))}" />
             <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
               ✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerGenerateBtn') : (isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan')}
@@ -723,11 +745,13 @@
           </div>
         </div>
 
+        <div id="plannerNabawiInfoSlot"></div>
+
         <div class="planner-split-grid">
           <div class="planner-panel card" style="margin:0">
             <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
-              <input class="input" id="transportSearchInput" value="${esc(transportState.q)}" placeholder="${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trSearchPlaceholder') : (isAr ? 'ابحث عن رقم مسار أو محطة (مثل: المطار، قباء، 400)...' : 'Search route or stop (e.g. Airport, Quba, 400)...')}" oninput="MG_TRANSPORT_UI.setQuery(this.value)" />
-              <select class="input" style="width:auto" onchange="MG_TRANSPORT_UI.setDir(this.value)">
+              <input class="input" id="transportSearchInput" aria-label="${esc(isAr ? 'ابحث عن رقم مسار أو محطة نقل' : 'Search transit route or stop')}" value="${esc(transportState.q)}" placeholder="${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trSearchPlaceholder') : (isAr ? 'ابحث عن رقم مسار أو محطة (مثل: المطار، قباء، 400)...' : 'Search route or stop (e.g. Airport, Quba, 400)...')}" oninput="MG_TRANSPORT_UI.setQuery(this.value)" />
+              <select class="input" aria-label="${esc(isAr ? 'اتجاه مسار النقل' : 'Transit route direction')}" style="width:auto" onchange="MG_TRANSPORT_UI.setDir(this.value)">
                 <option value="both" ${transportState.dir === 'both' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('trDirBoth') : (isAr ? 'الذهاب والعودة' : 'Both Ways')}</option>
                 <option value="forward" ${transportState.dir === 'forward' ? 'selected' : ''}>${isAr ? 'اتجاه الذهاب ←' : 'Outbound →'}</option>
                 <option value="reverse" ${transportState.dir === 'reverse' ? 'selected' : ''}>${isAr ? 'اتجاه العودة →' : 'Return ←'}</option>
@@ -820,13 +844,15 @@
             if (tooClose) return;
             placedHubPins.push([s.lat, s.lng]);
           }
+          const stopLabel = esc(isAr ? s.name_ar : s.name_en);
+          const hubTitle = s.interchange ? (isAr ? `نقطة تبديل رئيسية: ${stopLabel}` : `Interchange hub: ${stopLabel}`) : stopLabel;
           const icon = L.divIcon({
             className: 'custom-pin',
-            html: `<div style="background:${s.interchange ? '#c9a227' : r.color};color:${s.interchange ? '#09271d' : '#fff'};width:${activeRoute ? 26 : (s.interchange ? 24 : 20)}px;height:${activeRoute ? 26 : (s.interchange ? 24 : 20)}px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:10.5px;box-shadow:0 2px 6px rgba(0,0,0,.35)">${activeRoute ? idx + 1 : (s.interchange ? '⇄' : '•')}</div>`,
+            html: `<div role="button" aria-label="${hubTitle}" title="${hubTitle}" style="background:${s.interchange ? '#c9a227' : r.color};color:${s.interchange ? '#09271d' : '#fff'};width:${activeRoute ? 26 : (s.interchange ? 24 : 20)}px;height:${activeRoute ? 26 : (s.interchange ? 24 : 20)}px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:10.5px;box-shadow:0 2px 6px rgba(0,0,0,.35)">${activeRoute ? idx + 1 : (s.interchange ? '⇄' : '•')}</div>`,
             iconSize: [26, 26],
             iconAnchor: [13, 13],
           });
-          const mk = L.marker([s.lat, s.lng], { icon }).addTo(transportLayer);
+          const mk = L.marker([s.lat, s.lng], { icon, title: hubTitle, alt: hubTitle }).addTo(transportLayer);
           mk.bindPopup(`
             <div style="min-width:190px;font-family:inherit">
               <div style="font-size:11px;font-weight:800;color:${esc(r.color)}">${esc(r.code)} · ${esc(isAr ? r.name_ar : r.name_en)}</div>

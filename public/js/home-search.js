@@ -436,16 +436,16 @@ async function renderCategoryOrSearch(catSlug, queryString) {
           </div>
         ` : ''}
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px">
-          <input class="input" id="fQ" placeholder="${t('searchPlaceholder')}" value="${esc(params.get('q') || '')}" />
-          <input class="input" id="fArea" placeholder="${t('filterAreaPlaceholder')}" value="${esc(params.get('area') || '')}" />
-          <select class="input" id="fPrice">
+          <input class="input" id="fQ" aria-label="${esc(t('searchPlaceholder'))}" placeholder="${t('searchPlaceholder')}" value="${esc(params.get('q') || '')}" />
+          <input class="input" id="fArea" aria-label="${esc(t('filterAreaPlaceholder'))}" placeholder="${t('filterAreaPlaceholder')}" value="${esc(params.get('area') || '')}" />
+          <select class="input" id="fPrice" aria-label="${esc(t('allPrices'))}">
             <option value="">${t('allPrices')}</option>
             <option value="free" ${params.get('price_level')==='free'?'selected':''}>${t('priceFree')}</option>
             <option value="low" ${params.get('price_level')==='low'?'selected':''}>${t('priceLow')}</option>
             <option value="medium" ${params.get('price_level')==='medium'?'selected':''}>${t('priceMedium')}</option>
             <option value="high" ${params.get('price_level')==='high'?'selected':''}>${t('priceHigh')}</option>
           </select>
-          <select class="input" id="fSort">
+          <select class="input" id="fSort" aria-label="${esc(t('sortFeatured'))}">
             <option value="featured" ${params.get('sort')==='featured'?'selected':''}>${t('sortFeatured')}</option>
             <option value="most_visited" ${params.get('sort')==='most_visited'?'selected':''}>${t('sortMostVisited')}</option>
             <option value="newest" ${params.get('sort')==='newest'?'selected':''}>${t('sortNewest')}</option>

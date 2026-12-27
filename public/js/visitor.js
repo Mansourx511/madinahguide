@@ -46,26 +46,31 @@ async function renderVisitorPlacesPage() {
         </div>
       ` : `
         <div class="places-grid-3">
-          ${items.map(vp => `
-            <article class="card" style="margin:0;border:1px solid #e5dbc7;display:flex;flex-direction:column;gap:8px;justify-content:space-between">
+          ${items.map(vp => {
+            const vpImg = vp.image_url || vp.photo_url || (Array.isArray(vp.images) && vp.images[0] ? (typeof vp.images[0] === 'string' ? vp.images[0] : vp.images[0].image_url) : '');
+            return `
+            <article class="card" style="margin:0;border:1px solid #e5dbc7;display:flex;flex-direction:column;gap:8px;justify-content:space-between;overflow:hidden;padding:${vpImg ? '0' : '20px'}">
               <div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-                  <span class="badge badge-green">✅ ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorPlaceBadge') : (isAr ? 'مواقع أضافها الزوار' : 'Visitor Place')}</span>
-                  ${vp.district ? `<span class="badge badge-soft">📍 ${esc(vp.district)}</span>` : ''}
-                  ${vp.suggested_category_text ? `<span class="badge badge-gold">${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorSuggestedPrefix') : (isAr ? 'اقتراح الزائر: ' : 'Suggested: ')}${esc(vp.suggested_category_text)}</span>` : ''}
+                ${vpImg ? `<img src="${esc(vpImg)}" alt="${esc(vp.place_name || '')}" loading="lazy" style="width:100%;height:190px;object-fit:cover;display:block;border-bottom:1px solid #e5dbc7" onerror="this.style.display='none'" />` : ''}
+                <div style="${vpImg ? 'padding:14px 16px 4px' : ''}">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+                    <span class="badge badge-green">✅ ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorPlaceBadge') : (isAr ? 'مواقع أضافها الزوار' : 'Visitor Place')}</span>
+                    ${vp.district ? `<span class="badge badge-soft">📍 ${esc(vp.district)}</span>` : ''}
+                    ${vp.suggested_category_text ? `<span class="badge badge-gold">${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorSuggestedPrefix') : (isAr ? 'اقتراح الزائر: ' : 'Suggested: ')}${esc(vp.suggested_category_text)}</span>` : ''}
+                  </div>
+                  <h3 style="margin:0 0 6px;font-size:17px;color:#0f3d2e">${esc(vp.place_name)}</h3>
+                  ${vp.description ? `<p style="margin:0 0 6px;font-size:13.5px;color:#374151;line-height:1.65;white-space:pre-line">${esc(vp.description)}</p>` : ''}
+                  ${vp.recommendation ? `<div style="font-size:12.5px;color:#065f46;background:#ecfdf5;padding:6px 8px;border-radius:8px">💬 ${esc(vp.recommendation)}</div>` : ''}
                 </div>
-                <h3 style="margin:0 0 6px;font-size:17px;color:#0f3d2e">${esc(vp.place_name)}</h3>
-                ${vp.description ? `<p style="margin:0 0 6px;font-size:13.5px;color:#374151;line-height:1.6">${esc(vp.description)}</p>` : ''}
-                ${vp.recommendation ? `<div style="font-size:12.5px;color:#065f46;background:#ecfdf5;padding:6px 8px;border-radius:8px">💬 ${esc(vp.recommendation)}</div>` : ''}
               </div>
-              <div style="font-size:12.5px;color:#4b5563;display:flex;flex-direction:column;gap:4px;border-top:1px solid #f3f4f6;padding-top:8px">
+              <div style="font-size:12.5px;color:#4b5563;display:flex;flex-direction:column;gap:4px;border-top:1px solid #f3f4f6;padding:${vpImg ? '10px 16px 14px' : '8px 0 0'}">
                 ${vp.working_hours ? `<div>🕒 ${esc(vp.working_hours)}</div>` : ''}
                 ${vp.pricing_info ? `<div>💵 ${esc(vp.pricing_info)}</div>` : ''}
                 ${vp.phone ? `<div>📞 ${esc(vp.phone)}</div>` : ''}
                 ${vp.google_maps_url ? `<button type="button" class="btn btn-soft" style="margin-top:4px;text-align:center" data-map-title="${esc(vp.place_name || '')}" data-map-subtitle="${esc(vp.district || '')}" data-map-url="${esc(vp.google_maps_url || '')}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)">🗺️ ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorViewOnMapBtn') : (isAr ? 'عرض على الخريطة داخل التطبيق' : 'View on In-App Map')}</button>` : ''}
               </div>
-            </article>
-          `).join('')}
+            </article>`;
+          }).join('')}
         </div>
       `}
     </div>`;

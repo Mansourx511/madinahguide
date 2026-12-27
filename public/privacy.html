@@ -25,12 +25,32 @@
   <main class="wrap">
     <section class="card">
       <h2 id="privHeading">سياسة الخصوصية</h2>
-      <p id="privBody">يحترم تطبيق فِجَاج (FIJAJ) خصوصية الزوار بالكامل. التطبيق متاح مجاناً لجميع زوار المدينة المنورة دون الحاجة إلى إنشاء حساب أو تسجيل دخول.</p>
+      <p id="privBody">يحترم تطبيق فِجَاج (FIJAJ) خصوصية الزوار بالكامل. المنصة متاحة مجاناً لجميع زوار المدينة المنورة دون الحاجة إلى إنشاء حساب أو تسجيل دخول.</p>
+
+      <h3 style="color:#0f3d2e;font-size:16px;margin:18px 0 6px" id="pGeoH">1. الموقع الجغرافي</h3>
+      <p style="margin:0 0 12px" id="pGeoP">نطلب إذن الموقع الجغرافي فقط عند استخدام ميزات مثل «قريب من موقعي» أو تحديد أقرب محطة حافلات أو رسم المسار على الخريطة. تُعالج الإحداثيات لحظياً داخل جهازك ولا تُخزَّن على خوادمنا ولا تُباع لأي طرف ثالث.</p>
+
+      <h3 style="color:#0f3d2e;font-size:16px;margin:18px 0 6px" id="pRevH">2. التقييمات والمواقع التي يضيفها الزوار</h3>
+      <p style="margin:0 0 12px" id="pRevP">عند إرسال تقييم أو اقتراح موقع أو فيديو، نحتفظ بالبيانات التي تدخلها طوعاً (مثل الاسم الاختياري، النص، التقييم، تفاصيل الموقع) بغرض المراجعة التحريرية ثم النشر العام داخل القسم المخصص لها بعد موافقة الإدارة.</p>
+
+      <h3 style="color:#0f3d2e;font-size:16px;margin:18px 0 6px" id="pAnH">3. ملفات تعريف الارتباط والتحليلات</h3>
+      <p style="margin:0 0 12px" id="pAnP">نستخدم التخزين المحلي للمتصفح (LocalStorage) وذاكرة التخزين المؤقت للعمل دون إنترنت لحفظ اختيار اللغة والمفضلة ومسار الرحلة وجدول الأئمة. كما تُسجّل تحليلات زيارة مبسّطة وإجمالية (مثل اللغة ونوع الجهاز والصفحة المُزارة ومدة التصفح) لتحسين جودة الخدمة دون إنشاء ملفات تتبّع إعلاني.</p>
+
+      <h3 style="color:#0f3d2e;font-size:16px;margin:18px 0 6px" id="pRetH">4. مدة الاحتفاظ بالبيانات</h3>
+      <p style="margin:0 0 12px" id="pRetP">تُحفظ البيانات المحلية (المفضلة، خطة الرحلة، اللغة) على جهازك حتى تمسح بيانات المتصفح أو تزيل التطبيق. أما التقييمات ومواقع الزوار المنشورة فتبقى متاحة طوال فترة تشغيل الخدمة أو حتى يُطلب حذفها، بينما تُراجَع سجلات التحليلات وتُحذف دورياً خلال مدة لا تتجاوز 12 شهراً.</p>
+
+      <h3 style="color:#0f3d2e;font-size:16px;margin:18px 0 6px" id="pRightsH">5. حقوق التصحيح والحذف وطريقة الطلب</h3>
+      <p style="margin:0 0 12px" id="pRightsP">يحق لك طلب تصحيح أو حذف أي تقييم أو موقع أو بيان شخصي أرسلته إلى المنصة في أي وقت. لتقديم طلب، تواصل معنا عبر بريد الخصوصية أدناه مع ذكر عنوان الموقع أو نص التقييم وتاريخ الإرسال التقريبي ليتم التنفيذ خلال 7 أيام عمل كحد أقصى.</p>
+
+      <h3 style="color:#0f3d2e;font-size:16px;margin:18px 0 6px" id="pEmailH">6. بريد الخصوصية والتواصل</h3>
+      <p style="margin:0 0 14px" id="pEmailSlot"><a href="mailto:ab03bad@gmail.com" dir="ltr" style="unicode-bidi:isolate">ab03bad@gmail.com</a></p>
+
       <p><a href="/support.html" id="privSupportLink">الدعم الفني والتواصل</a></p>
       <a class="btn" href="/" id="privBackBtn">العودة إلى منصة فِجَاج</a>
     </section>
   </main>
   <script>
+    window.FIJAJ_PRIVACY_EMAIL = 'ab03bad@gmail.com';
     (function () {
       const m = window.MG_I18N;
       if (!m) return;
@@ -48,6 +68,7 @@
       } catch (_) {}
       const lang = pref === 'auto' ? m.detectDeviceLang() : m.normalizeLangTag(pref);
       const finalLang = supported.has(lang) ? lang : 'ar';
+      const isAr = finalLang === 'ar';
       document.documentElement.lang = finalLang;
       document.documentElement.dir = m.isRtlLang(finalLang) ? 'rtl' : 'ltr';
       const dict = m.I18N[finalLang] || m.I18N.en || m.I18N.ar || {};
@@ -58,6 +79,30 @@
       document.getElementById('privBody').textContent = t('privacyBody');
       document.getElementById('privSupportLink').textContent = t('footerSupport');
       document.getElementById('privBackBtn').textContent = t('backToFijajBtn');
+      if (!isAr) {
+        document.getElementById('pGeoH').textContent = '1. Geolocation';
+        document.getElementById('pGeoP').textContent = 'Location permission is requested only when you use features such as “Near Me”, nearest bus stop lookup, or in-app routing. Coordinates are processed on your device and are not stored or sold to third parties.';
+        document.getElementById('pRevH').textContent = '2. Reviews & Visitor-Submitted Places';
+        document.getElementById('pRevP').textContent = 'When you submit a review, place suggestion, or video link, the fields you voluntarily provide (optional name, text, rating, place details) are stored for editorial review and published publicly upon admin approval.';
+        document.getElementById('pAnH').textContent = '3. Cookies, Local Storage & Analytics';
+        document.getElementById('pAnP').textContent = 'We use browser LocalStorage and offline caches to store language preferences, favorites, trip itineraries, and prayer/schedule snapshots. Minimal, aggregated visit analytics (language, device type, visited route, duration) help improve service quality with no ad-tracking cookies.';
+        document.getElementById('pRetH').textContent = '4. Data Retention';
+        document.getElementById('pRetP').textContent = 'Local device data remains until you clear browser storage or uninstall the app. Published reviews and visitor places remain live unless deletion is requested. Aggregated visit logs are periodically pruned within 12 months.';
+        document.getElementById('pRightsH').textContent = '5. Rights to Correction & Deletion';
+        document.getElementById('pRightsP').textContent = 'You may request correction or deletion of any review, submission, or personal entry at any time by contacting our privacy email below with the place name or review text and approximate date. Requests are handled within 7 business days.';
+        document.getElementById('pEmailH').textContent = '6. Privacy Contact Email';
+        document.getElementById('pEmailSlot').textContent = 'Official privacy email pending configuration — see Support page.';
+      }
+      if (window.FIJAJ_PRIVACY_EMAIL) {
+        const emSlot = document.getElementById('pEmailSlot');
+        const a = document.createElement('a');
+        a.href = 'mailto:' + window.FIJAJ_PRIVACY_EMAIL;
+        a.textContent = window.FIJAJ_PRIVACY_EMAIL;
+        a.dir = 'ltr';
+        a.style.unicodeBidi = 'isolate';
+        emSlot.innerHTML = '';
+        emSlot.appendChild(a);
+      }
     })();
   </script>
 </body>

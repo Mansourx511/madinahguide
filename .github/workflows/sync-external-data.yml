@@ -39,6 +39,6 @@ jobs:
           fi
           git config user.name "fijaj-sync-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/static-api/nabawi-imams.json public/static-api/sources-health.json
+          git add public/static-api/nabawi-imams.json public/static-api/nabawi-daily.json public/static-api/sources-health.json
           git commit -m "chore(data): sync Haramain, Imams & travel freshness [skip ci]"
           git push origin main

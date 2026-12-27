@@ -403,9 +403,9 @@
     if (!force && now - lastConnectivityProbeAt < 8000) return internetReachable;
     lastConnectivityProbeAt = now;
     connectivityProbeInFlight = (async () => {
-      let ok = await probeExternalReachability('https://i.ytimg.com/favicon.ico', 3800);
+      let ok = await probeExternalReachability('https://www.gstatic.com/generate_204', 3200);
       if (!ok && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
-        ok = await probeExternalReachability('https://www.gstatic.com/generate_204', 2800);
+        ok = await probeExternalReachability('https://connectivitycheck.gstatic.com/generate_204', 2800);
       }
       return applyConnectivityState(ok);
     })().finally(() => {

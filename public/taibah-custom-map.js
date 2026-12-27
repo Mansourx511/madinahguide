@@ -652,6 +652,26 @@
       });
     }
 
+    // Layer 7: Today's Nabawi Lessons at their respective Mosque Gates
+    if (global.MG_IMAMS && typeof global.MG_IMAMS.getLessonsWithGates === 'function') {
+      for (const ls of global.MG_IMAMS.getLessonsWithGates()) {
+        items.push({
+          uid: `lesson:${ls.id}`,
+          layer: 'subsites',
+          icon: '📚',
+          color: '#7c3aed',
+          cat_label: isAr ? 'درس علمي بالمسجد النبوي' : 'Nabawi Lesson',
+          name_ar: `${ls.title_ar} (${ls.gate_ar})`,
+          name_en: `${ls.title_en} (${ls.gate_en})`,
+          subtitle: isAr ? ls.teacher_ar : ls.teacher_en,
+          desc: isAr ? `${ls.time_ar} · 📍 ${ls.gate_ar}` : `${ls.time_en} · 📍 ${ls.gate_en}`,
+          lat: ls.lat,
+          lng: ls.lng,
+          routeHash: '#/imams',
+        });
+      }
+    }
+
     return items;
   }
 

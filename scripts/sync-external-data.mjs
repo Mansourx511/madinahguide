@@ -171,14 +171,30 @@ async function syncNabawiImams() {
   return { ok: false, fetchedCount: 0, totalDays: Object.keys(prunedDays).length, synced_at: existing.synced_at || null, errors };
 }
 
-/* 2. Check Haramain Platform reachability & metadata */
+/* 2. Check Haramain official reference pages reachability (without copying text, images, audio, or video) */
 async function checkHaramainPlatform() {
-  try {
-    const r = await fetchWithTimeout(HARAMAIN_PLATFORM_URL, { method: 'GET' }, 10000);
-    return { ok: r.ok, status: r.status, url: HARAMAIN_PLATFORM_URL, checked_at: new Date().toISOString() };
-  } catch (e) {
-    return { ok: false, error: e.message, url: HARAMAIN_PLATFORM_URL, checked_at: new Date().toISOString() };
-  }
+  const urls = {
+    home: HARAMAIN_PLATFORM_URL,
+    azan: 'https://haramain.prh.gov.sa/ar/azan',
+    lessons: 'https://haramain.prh.gov.sa/ar/lessons-list',
+    speeches: 'https://haramain.prh.gov.sa/ar/speeches',
+    live: 'https://haramain.prh.gov.sa/ar/live',
+    hajj_umrah: 'https://haramain.prh.gov.sa/ar/hajj-umrah',
+  };
+  const checks = {};
+  await Promise.all(Object.entries(urls).map(async ([k, u]) => {
+    try {
+      const r = await fetchWithTimeout(u, { method: 'GET' }, 10000);
+      checks[k] = { ok: r.ok, status: r.status, url: u };
+    } catch (e) {
+      checks[k] = { ok: false, error: e.message, url: u };
+    }
+  }));
+  return {
+    ok: Boolean(checks.home && checks.home.ok),
+    checked_at: new Date().toISOString(),
+    pages: checks,
+  };
 }
 
 /* 3. Attempt Madinah Airport (MED) flight sync — never overwrites or fakes synced_at on failure */
@@ -384,6 +400,65 @@ async function syncHaramainTimetable() {
   }
 }
 
+async function syncNabawiDailyFromPrh() {
+  const outPath = path.join(STATIC_API, 'nabawi-daily.json');
+  const existing = readJsonSafe(outPath) || {
+    ok: true,
+    updated_at: new Date().toISOString(),
+    adhan_source_ar: 'حساب أم القرى / رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي',
+    adhan_source_en: 'Umm al-Qura Calculation / Presidency of Religious Affairs',
+    adhan_source_url: 'https://haramain.prh.gov.sa/ar/azan',
+    lessons_date: '',
+    lessons_source_ar: 'رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي',
+    lessons_source_en: 'Presidency of Religious Affairs of the Two Holy Mosques',
+    lessons_source_url: 'https://haramain.prh.gov.sa/ar/lessons-list',
+    lessons: [],
+    upcoming_friday_khateeb: {
+      date: '',
+      khateeb_ar: '',
+      khateeb_en: '',
+      source_ar: 'رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي',
+      source_en: 'Presidency of Religious Affairs of the Two Holy Mosques',
+      source_url: 'https://haramain.prh.gov.sa/ar/speeches',
+      updated_at: new Date().toISOString(),
+    },
+  };
+
+  const todayStr = getKsaDateStr(0);
+  // Automatically clear stale lessons if date < today
+  if (existing.lessons_date && existing.lessons_date < todayStr) {
+    existing.lessons_date = '';
+    existing.lessons = [];
+  }
+
+  // Compute upcoming Friday in KSA
+  const ksaNow = new Date(Date.now() + 3 * 3600 * 1000);
+  const dow = ksaNow.getUTCDay();
+  const nowH = ksaNow.getUTCHours() + ksaNow.getUTCMinutes() / 60;
+  let ahead = (5 - dow + 7) % 7;
+  if (ahead === 0 && nowH > 13.5) ahead = 7;
+  const nextFriStr = getKsaDateStr(ahead);
+
+  // Pull upcoming Friday Khateeb from official PRH Imams snapshot if published
+  const imamsFile = readJsonSafe(path.join(STATIC_API, 'nabawi-imams.json'));
+  const friDay = imamsFile && imamsFile.days && imamsFile.days[nextFriStr];
+  const friJumuah = friDay && Array.isArray(friDay.prayers) ? friDay.prayers.find(x => x.prayer === 'dhuhr') : null;
+  const khateebName = friJumuah && friJumuah.imam ? String(friJumuah.imam).trim() : '';
+
+  existing.upcoming_friday_khateeb = {
+    ...(existing.upcoming_friday_khateeb || {}),
+    date: nextFriStr,
+    khateeb_ar: khateebName || (existing.upcoming_friday_khateeb && existing.upcoming_friday_khateeb.date === nextFriStr ? existing.upcoming_friday_khateeb.khateeb_ar : ''),
+    source_ar: 'رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي',
+    source_en: 'Presidency of Religious Affairs of the Two Holy Mosques',
+    source_url: 'https://haramain.prh.gov.sa/ar/speeches',
+    updated_at: new Date().toISOString(),
+  };
+  existing.updated_at = new Date().toISOString();
+  writeJson(outPath, existing, true);
+  return { ok: true, nextFriStr, khateebPublished: Boolean(existing.upcoming_friday_khateeb.khateeb_ar), lessonsFresh: existing.lessons_date === todayStr };
+}
+
 async function main() {
   console.log(`[FIJAJ Sync] Started at ${new Date().toISOString()} (KSA date: ${getKsaDateStr(0)})`);
 
@@ -391,6 +466,7 @@ async function main() {
     syncNabawiImams(),
     checkHaramainPlatform(),
   ]);
+  const dailySummary = await syncNabawiDailyFromPrh();
 
   // Travel schedules (airport & train) are synced by scripts/sync-travel-schedules.mjs every 2h;
   // here we only read & report their real freshness without overwriting them.
@@ -402,6 +478,7 @@ async function main() {
     ksa_date: getKsaDateStr(0),
     sources: {
       nabawi_imams: imams,
+      nabawi_daily: dailySummary,
       haramain_platform: haramain,
       madinah_flights: {
         managed_by: 'sync-travel-schedules.yml',

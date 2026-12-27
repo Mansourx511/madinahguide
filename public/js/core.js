@@ -56,7 +56,7 @@ function ensureLazyFeature(name) {
   }
   if (name === 'customMap') {
     return Promise.all([ensureLazyFeature('transport'), ensureLazyFeature('subsites')])
-      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=39')));
+      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=40')));
   }
   if (name === 'health') {
     return typeof window.renderHealthPage === 'function'
@@ -66,7 +66,7 @@ function ensureLazyFeature(name) {
   if (name === 'visitor') {
     return (typeof window.openVisitorSubmitModal === 'function' && !window.openVisitorSubmitModal.__lazyStub)
       ? Promise.resolve(true)
-      : loadScriptOnce('/js/visitor.js?v=27');
+      : loadScriptOnce('/js/visitor.js?v=28');
   }
   return Promise.resolve(true);
 }

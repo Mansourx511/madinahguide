@@ -26,12 +26,22 @@
     <section class="card">
       <h2 id="supHeading">كيف يمكننا مساعدتك؟</h2>
       <p id="supBody">يسعدنا استقبال استفساراتكم وملاحظاتكم واقتراحاتكم لإضافة أماكن جديدة أو تحديث بيانات المعالم والمطاعم والفنادق والمرافق الصحية في المدينة المنورة.</p>
+
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px 16px;margin:16px 0">
+        <div style="font-weight:800;color:#0f3d2e;margin-bottom:4px" id="supEmailHeading">بريد الدعم الفني</div>
+        <p style="margin:0 0 6px;font-size:14.5px;color:#1f2937" id="supEmailSlot">
+          <a href="mailto:ab03bad@gmail.com" dir="ltr" style="unicode-bidi:isolate">ab03bad@gmail.com</a>
+        </p>
+        <div style="font-size:13px;color:#065f46;font-weight:700" id="supResponseTime">المدة المتوقعة للرد: خلال 24 إلى 48 ساعة عمل.</div>
+      </div>
+
       <p id="supDesigner"></p>
       <p><a href="/privacy.html" id="supPrivacyLink">سياسة الخصوصية</a></p>
       <a class="btn" href="/" id="supBackBtn">العودة إلى منصة فِجَاج</a>
     </section>
   </main>
   <script>
+    window.FIJAJ_SUPPORT_EMAIL = 'ab03bad@gmail.com';
     (function () {
       const m = window.MG_I18N;
       if (!m) return;
@@ -49,6 +59,7 @@
       } catch (_) {}
       const lang = pref === 'auto' ? m.detectDeviceLang() : m.normalizeLangTag(pref);
       const finalLang = supported.has(lang) ? lang : 'ar';
+      const isAr = finalLang === 'ar';
       document.documentElement.lang = finalLang;
       document.documentElement.dir = m.isRtlLang(finalLang) ? 'rtl' : 'ltr';
       const dict = m.I18N[finalLang] || m.I18N.en || m.I18N.ar || {};
@@ -60,6 +71,22 @@
       document.getElementById('supDesigner').textContent = t('designerTitle');
       document.getElementById('supPrivacyLink').textContent = t('footerPrivacy');
       document.getElementById('supBackBtn').textContent = t('backToFijajBtn');
+      const emHead = document.getElementById('supEmailHeading');
+      const emSlot = document.getElementById('supEmailSlot');
+      const respEl = document.getElementById('supResponseTime');
+      if (emHead) emHead.textContent = isAr ? 'بريد الدعم الفني والتواصل' : 'Support Email';
+      if (respEl) respEl.textContent = isAr ? 'المدة المتوقعة للرد: خلال 24 إلى 48 ساعة عمل.' : 'Expected response time: within 24–48 business hours.';
+      if (emSlot && window.FIJAJ_SUPPORT_EMAIL) {
+        const a = document.createElement('a');
+        a.href = 'mailto:' + window.FIJAJ_SUPPORT_EMAIL;
+        a.textContent = window.FIJAJ_SUPPORT_EMAIL;
+        a.dir = 'ltr';
+        a.style.unicodeBidi = 'isolate';
+        emSlot.innerHTML = '';
+        emSlot.appendChild(a);
+      } else if (emSlot && !isAr) {
+        emSlot.textContent = 'Official support email pending configuration.';
+      }
     })();
   </script>
 </body>

@@ -197,11 +197,15 @@ async function renderPlaceDetail(slug) {
         </div>
       </div>
 
-      <!-- 2.3 Al-Masjid an-Nabawi Daily Imams & 3D Indoor Map Guide -->
+      <!-- 2.3 Al-Masjid an-Nabawi Daily Imams, Adhan/Iqamah, Lessons, Next Friday & 3D Indoor Map Guide -->
       ${p.slug === 'al-masjid-an-nabawi' ? `
+        <div id="nabawiPrayerIqamahSlot"></div>
         <div id="nabawiImamsDetailSlot"></div>
         ${window.MG_IMAMS ? window.MG_IMAMS.renderNabawiIndoorGuideHtml() : ''}
       ` : ''}
+      ${(p.category_slug === 'seerah-mosques' && p.slug !== 'al-masjid-an-nabawi' && window.MG_IMAMS && typeof window.MG_IMAMS.renderZiyarahEtiquetteLinksHtml === 'function')
+        ? window.MG_IMAMS.renderZiyarahEtiquetteLinksHtml(isAr)
+        : ''}
 
       <!-- 2.5 Walkable Inner & Nearby Sub-Sites -->
       ${window.MG_SUBSITES ? window.MG_SUBSITES.renderSubsitesSectionHtml(p, currentLang) : ''}
@@ -254,7 +258,7 @@ async function renderPlaceDetail(slug) {
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:14px">
           <div><b>${t('workingHoursLabel')}</b> <span>${esc(hoursText)}</span></div>
           <div><b>${t('priceLevelLabel')}</b> ${esc(priceLabel(p.price_level))} ${p.avg_cost_sar ? `(<span>${esc(MG_I18N.localizeCostText(p.avg_cost_sar, currentLang))}</span>)` : ''}</div>
-          <div><b>${t('phoneLabel')}</b> ${esc(p.phone || '—')}</div>
+          ${(p.phone || p.slug === 'masjid-quba' || p.slug === 'al-masjid-an-nabawi') ? `<div><b>${p.phone ? t('phoneLabel') : (isAr ? 'هاتف العناية الموحد:' : 'Unified Care Hotline:')}</b> ${esc(p.phone || '1966')}</div>` : ''}
           <div><b>${t('lastUpdatedLabel')}</b> ${esc(String(p.updated_at || '').slice(0, 10))}</div>
           ${p.star_rating ? `<div><b>${t('ratingLabel')}</b> ${'⭐'.repeat(Number(p.star_rating))} (${p.star_rating} ${isAr ? 'نجوم' : 'stars'})</div>` : ''}
           ${p.facilities_ar ? `<div><b>${t('facilitiesLabel')}</b> <span>${esc(p.facilities_ar)}</span></div>` : ''}
@@ -352,6 +356,9 @@ async function renderPlaceDetail(slug) {
     });
   }
   if (p.slug === 'al-masjid-an-nabawi' && window.MG_IMAMS) {
+    if (typeof window.MG_IMAMS.mountNabawiPlannerPanel === 'function') {
+      window.MG_IMAMS.mountNabawiPlannerPanel('nabawiPrayerIqamahSlot');
+    }
     if (typeof window.MG_IMAMS.renderImamsWidget === 'function') {
       window.MG_IMAMS.renderImamsWidget('nabawiImamsDetailSlot', { compact: false });
     }
