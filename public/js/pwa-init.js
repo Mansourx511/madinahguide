@@ -114,6 +114,38 @@ async function resolvePublicIpCached() {
   } catch (_) {}
   return 'unknown';
 }
+async function resolveVisitorGeoCached() {
+  try {
+    const cachedRaw = sessionStorage.getItem('mg_visitor_geo_v1');
+    if (cachedRaw) {
+      const parsed = JSON.parse(cachedRaw);
+      if (parsed && parsed.ip) return parsed;
+    }
+  } catch (_) {}
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { ip: 'offline', country: '' };
+  }
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => ctrl.abort(), 2400) : null;
+    const r = await fetch('https://ipwho.is/', ctrl ? { signal: ctrl.signal } : undefined);
+    if (t) clearTimeout(t);
+    const d = await r.json().catch(() => null);
+    if (d && d.ip) {
+      const snap = {
+        ip: String(d.ip).slice(0, 64),
+        country: String(d.country || d.country_code || '').slice(0, 60),
+      };
+      try {
+        sessionStorage.setItem('mg_visitor_geo_v1', JSON.stringify(snap));
+        sessionStorage.setItem('mg_visitor_ip', snap.ip);
+      } catch (_) {}
+      return snap;
+    }
+  } catch (_) {}
+  const ip = await resolvePublicIpCached();
+  return { ip: String(ip || 'unknown'), country: '' };
+}
 function trackVisitorAnalytics(rawHash) {
   try {
     if (location.pathname.includes('admin')) return;
@@ -593,8 +625,11 @@ async function checkPendingAnnouncement() {
     const r = await fetch(`/api/announcements/pending${q}`, { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json().catch(() => null);
-    if (j && j.ok && j.announcement) {
-      showMandatoryAnnouncementModal(j.announcement);
+    const nextAnn = (j && j.ok)
+      ? (j.announcement || (Array.isArray(j.announcements) && j.announcements[0]) || null)
+      : null;
+    if (nextAnn) {
+      showMandatoryAnnouncementModal(nextAnn);
     }
   } catch (_) {
   } finally {
@@ -662,7 +697,9 @@ function updateIosTabBarState() {
   document.querySelectorAll('#mainNav [data-nav]').forEach((btn) => {
     const key = btn.getAttribute('data-nav');
     const isAct = (key === 'home' && (hash === '#/' || hash === ''))
-      || (key !== 'home' && hash.startsWith('#/' + key));
+      || (key === 'search' && (hash.startsWith('#/search') || hash.startsWith('#/category/')))
+      || (key === 'travel' && (hash.startsWith('#/travel') || hash.startsWith('#/flights') || hash.startsWith('#/haramain-train')))
+      || (key !== 'home' && key !== 'search' && key !== 'travel' && hash.startsWith('#/' + key));
     btn.classList.toggle('nav-link-active', isAct);
   });
   updateIosTabFavBadge();
@@ -747,9 +784,9 @@ const runIdleTasks = () => {
   // Silently warm HTTP/SW cache for lazy details bundle & secondary scripts so offline mode & next click stay instant
   if (typeof navigator === 'undefined' || navigator.onLine !== false) {
     const warmUrls = [
-      '/static-api/bundle-details.json?v=32',
+      '/static-api/bundle-details.json?v=39',
       '/transport-data.js?v=31',
-      '/walkable-subsites.js?v=26',
+      '/walkable-subsites.js?v=27',
     ];
     warmUrls.forEach((u, idx) => {
       setTimeout(() => { fetch(u, { priority: 'low' }).catch(() => {}); }, 2800 + idx * 900);

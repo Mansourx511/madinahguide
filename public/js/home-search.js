@@ -381,6 +381,9 @@ async function renderHome(isBackgroundRefresh = false) {
   if (window.MG_PLANNER && window.MG_PLANNER.loadMadinahWeather) {
     window.MG_PLANNER.loadMadinahWeather('madinahWeatherCard', { dark: true });
   }
+  if (!isBackgroundRefresh && typeof window.hideFijajSplash === 'function') {
+    requestAnimationFrame(() => window.hideFijajSplash());
+  }
 }
 
 function submitHomeSearch() {

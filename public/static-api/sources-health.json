@@ -1,0 +1,31 @@
+{
+  "checked_at": "2026-12-27T16:12:43.418Z",
+  "ksa_date": "2026-12-27",
+  "sources": {
+    "nabawi_imams": {
+      "ok": true,
+      "fetchedCount": 11,
+      "totalDays": 16,
+      "synced_at": "2026-12-27T16:12:30.815Z",
+      "errors": []
+    },
+    "haramain_platform": {
+      "ok": true,
+      "status": 200,
+      "url": "https://haramain.prh.gov.sa/",
+      "checked_at": "2026-12-27T16:12:28.669Z"
+    },
+    "madinah_flights": {
+      "ok": false,
+      "reason": "Tibah page returned dynamic/client-rendered HTML with no embedded flight JSON (kept existing snapshot — configure TIBAH_FLIGHTS_API_URL secret if available)",
+      "synced_at": "2026-12-26T18:42:29.434Z",
+      "total": 296
+    },
+    "haramain_timetable": {
+      "ok": false,
+      "reason": "SAR request timeout (kept existing snapshot)",
+      "serviceDate": "2026-12-17",
+      "synced_at": "2026-12-16T22:07:21.444Z"
+    }
+  }
+}

@@ -149,7 +149,7 @@ const ORIGIN_PRESETS = {
 
 let activePlaceForRoute = null;
 let activePlaceOrigin = null;
-let activePlaceTravelMode = 'auto'; // 'auto' | 'walk' | 'transit'
+let activePlaceTravelMode = 'auto'; // 'auto' | 'walk' | 'car' | 'transit'
 let placeRouteLayer = null;
 let homeVisitorMarker = null;
 let placeRouteRenderSeq = 0;
@@ -233,7 +233,7 @@ function getDefaultFallbackOriginForPlace() {
 
 function setPlaceTravelMode(mode) {
   if (!activePlaceForRoute || !activePlaceOrigin) return;
-  activePlaceTravelMode = (mode === 'walk' || mode === 'transit') ? mode : 'auto';
+  activePlaceTravelMode = (mode === 'walk' || mode === 'car' || mode === 'transit') ? mode : 'auto';
   renderPlaceRouteOnMap(activePlaceForRoute, activePlaceOrigin);
 }
 

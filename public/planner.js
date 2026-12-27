@@ -226,9 +226,9 @@
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Madinah Guide//madinah-guide//AR',
+      'PRODID:-//FIJAJ//fijaj-madinah//AR',
       'BEGIN:VEVENT',
-      `UID:${Date.now()}-${Math.random().toString(36).slice(2, 8)}@madinah-guide`,
+      `UID:${Date.now()}-${Math.random().toString(36).slice(2, 8)}@fijaj-madinah`,
       `DTSTAMP:${toIcsUtc(new Date().toISOString())}`,
       `DTSTART:${startStr}`,
       `DTEND:${endStr}`,
@@ -1077,11 +1077,15 @@
         st.activeDay = 1;
         savePlannerState(st);
 
-        const prayers = computeMadinahPrayerTimes(new Date());
+        const prayersObj = computeMadinahPrayerTimes(new Date());
+        const prayerMap = {};
+        for (const row of ((prayersObj && prayersObj.times) || [])) {
+          if (row && row.key) prayerMap[row.key] = row.time;
+        }
         const totalStops = (selectedDays[1] || []).length + (selectedDays[2] || []).length + (selectedDays[3] || []).length;
         global.__mgLastAiSummary = isAr
-          ? `✅ تم توليد خطة ${usedCloudAi ? 'عبر Gemini AI' : 'ذكية مرتبة جغرافياً'} تضم ${totalStops} معالم على ${daysCount} ${daysCount === 1 ? 'يوم' : 'أيام'}. نصيحة التوقيت اليوم: ابدأ صباحاً بعد الشروق (${prayers.sunrise})، وخذ استراحة قبل الظهر (${prayers.dhuhr})، واستكمل الجولات المسائية بعد العصر (${prayers.asr}).`
-          : `✅ Generated a ${usedCloudAi ? 'Gemini AI' : 'geo-optimized smart'} itinerary with ${totalStops} stops across ${daysCount} day(s). Tip: start after Sunrise (${prayers.sunrise}), rest around Dhuhr (${prayers.dhuhr}), and continue after Asr (${prayers.asr}).`;
+          ? `✅ تم توليد خطة ${usedCloudAi ? 'عبر Gemini AI' : 'ذكية مرتبة جغرافياً'} تضم ${totalStops} معالم على ${daysCount} ${daysCount === 1 ? 'يوم' : 'أيام'}. نصيحة التوقيت اليوم: ابدأ صباحاً بعد الشروق (${prayerMap.sunrise || '--:--'})، وخذ استراحة قبل الظهر (${prayerMap.dhuhr || '--:--'})، واستكمل الجولات المسائية بعد العصر (${prayerMap.asr || '--:--'}).`
+          : `✅ Generated a ${usedCloudAi ? 'Gemini AI' : 'geo-optimized smart'} itinerary with ${totalStops} stops across ${daysCount} day(s). Tip: start after Sunrise (${prayerMap.sunrise || '--:--'}), rest around Dhuhr (${prayerMap.dhuhr || '--:--'}), and continue after Asr (${prayerMap.asr || '--:--'}).`;
 
         await renderPlannerPage();
       } finally {

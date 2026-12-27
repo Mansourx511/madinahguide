@@ -269,7 +269,8 @@ async function renderPlaceDetail(slug) {
         <span style="font-size:13px;color:#6b7280">🌤️ ${esc(isAr ? 'جاري تحميل حالة الطقس ونصيحة المشي للمكان...' : 'Loading live weather & walking advisor...')}</span>
       </div>
 
-      <!-- 4.5 YouTube Experiences (auto-hidden when offline; omitted when closed for redevelopment) -->
+      <!-- 4.5 YouTube Experiences (for Al-Masjid an-Nabawi: Friday Khutbah embedded player + in-site landmark videos; omitted when closed for redevelopment) -->
+      ${p.slug === 'al-masjid-an-nabawi' ? '<div id="nabawiFridayVideoSlot" style="margin-bottom:18px"></div>' : ''}
       ${p.slug === 'masjid-al-ijabah' ? '' : `<div class="card mg-online-video-only" id="placeVideosSection" data-place-id="${p.id}" data-place-slug="${esc(p.slug)}" data-place-name="${esc(isAr ? p.name_ar : (p.name_en || p.name_ar))}">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <h3 style="margin:0">🎬 ${isAr ? 'تجارب الزوار بالفيديو' : 'Visitor Video Experiences'}</h3>
@@ -337,6 +338,9 @@ async function renderPlaceDetail(slug) {
           <button type="submit" class="btn btn-green" style="align-self:flex-start">${isAr ? 'إرسال التقييم' : 'Submit Review'}</button>
         </form>
       </div>
+      ${p.slug === 'al-masjid-an-nabawi' && window.MG_IMAMS && typeof window.MG_IMAMS.renderHaramainExternalFooterHtml === 'function'
+        ? `<div id="haramainExternalFooter" style="margin-top:16px">${window.MG_IMAMS.renderHaramainExternalFooterHtml()}</div>`
+        : ''}
     </div>
   `;
 
@@ -347,8 +351,13 @@ async function renderPlaceDetail(slug) {
       initPlaceTransitMap(p);
     });
   }
-  if (p.slug === 'al-masjid-an-nabawi' && window.MG_IMAMS && typeof window.MG_IMAMS.renderImamsWidget === 'function') {
-    window.MG_IMAMS.renderImamsWidget('nabawiImamsDetailSlot', { compact: false });
+  if (p.slug === 'al-masjid-an-nabawi' && window.MG_IMAMS) {
+    if (typeof window.MG_IMAMS.renderImamsWidget === 'function') {
+      window.MG_IMAMS.renderImamsWidget('nabawiImamsDetailSlot', { compact: false });
+    }
+    if (typeof window.MG_IMAMS.mountFridayKhutbahSection === 'function') {
+      window.MG_IMAMS.mountFridayKhutbahSection(undefined, 'nabawiFridayVideoSlot');
+    }
   }
   loadPlaceVideos(p.id, p.name_ar || p.name_en || '');
   if (window.MG_PLANNER && window.MG_PLANNER.loadMadinahWeather) {
@@ -435,7 +444,7 @@ function renderSingleYouTubeCardHtml(v, list, searchUrl, containerKey, activeIdx
   }
   const playerBoxStyle = 'position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#091f17;margin-bottom:10px';
   const iframeId = `${containerKey}_iframe_${activeIdx}`;
-  const inAppEmbedUrl = (v.embed_url || '') + ((v.embed_url || '').includes('?') ? '&' : '?') + 'playsinline=1&modestbranding=1&fs=1';
+  const inAppEmbedUrl = (v.embed_url || '') + ((v.embed_url || '').includes('?') ? '&' : '?') + 'enablejsapi=1&playsinline=1&modestbranding=1&fs=1';
   const isOfflineNow = (window.MG_OFFLINE && typeof window.MG_OFFLINE.isOnline === 'function')
     ? !window.MG_OFFLINE.isOnline()
     : (typeof navigator !== 'undefined' && navigator.onLine === false);
@@ -693,7 +702,7 @@ async function openSuggestVideoModal(opts = {}) {
       prevBox.innerHTML = '';
       return;
     }
-    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(parsed.videoId)}?playsinline=1&modestbranding=1&rel=0`;
+    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(parsed.videoId)}?enablejsapi=1&playsinline=1&modestbranding=1&rel=0`;
     prevBox.style.display = 'block';
     prevBox.innerHTML = `
       <div style="position:relative;padding-top:56.25%">
@@ -778,7 +787,7 @@ function openFeaturedVideoModal(videoId, title, placeSlug, placeName) {
   const isAr = currentLang === 'ar';
   const safeId = String(videoId || '').replace(/[^a-zA-Z0-9_-]/g, '');
   if (!safeId) return;
-  const embedUrl = `https://www.youtube.com/embed/${safeId}?autoplay=1&playsinline=1&modestbranding=1&rel=0&cc_load_policy=1&hl=${encodeURIComponent(currentLang || 'ar')}`;
+  const embedUrl = `https://www.youtube.com/embed/${safeId}?enablejsapi=1&autoplay=1&playsinline=1&modestbranding=1&rel=0&cc_load_policy=1&hl=${encodeURIComponent(currentLang || 'ar')}`;
   const wrap = document.createElement('div');
   wrap.id = 'mgFeaturedVideoModal';
   wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(9,31,23,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -1124,7 +1133,7 @@ async function openAboutModal(focusSection = '') {
 
   const about = (res && res.about) || {};
   const isAdmin = Boolean(meRes && meRes.ok && meRes.user && meRes.user.role === 'ADMIN');
-  const title = isAr ? (about.title_ar || 'نبذة عن دليل المدينة المنورة') : (about.title_en || 'About Madinah Guide');
+  const title = isAr ? (about.title_ar || 'نبذة عن فِجَاج (FIJAJ)') : (about.title_en || 'About FIJAJ');
 
   const sections = [
     {
@@ -1144,7 +1153,7 @@ async function openAboutModal(focusSection = '') {
     {
       icon: '🌿',
       label: isAr ? 'إهداء إلى المدينة المنورة' : 'Dedication to Al-Madinah',
-      text: isAr ? (about.dedication_madinah_ar || about.dedication_islamabad_ar) : (about.dedication_madinah_en || about.dedication_islamabad_en),
+      text: isAr ? about.dedication_madinah_ar : about.dedication_madinah_en,
       bg: '#eff6ff',
       border: '#bfdbfe',
     },

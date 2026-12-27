@@ -69,7 +69,7 @@ function renderHealthCard(f) {
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border)">
-          ${(f.latitude != null || f.google_maps_url) ? `<button type="button" data-map-title="${esc(f.name_ar || f.name_en || '')}" data-map-subtitle="${esc(addr || f.area || '')}" data-map-lat="${f.latitude != null ? Number(f.latitude) : ''}" data-map-lng="${f.longitude != null ? Number(f.longitude) : ''}" data-map-url="${esc(f.google_maps_url || '')}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)" class="btn btn-primary" style="font-size:12px;padding:7px 10px;flex:1;text-align:center">🗺️ ${currentLang === 'ar' ? 'عرض الموقع على الخريطة' : 'View on Map'}</button>` : ''}
+          ${(f.latitude != null || f.google_maps_url) ? `<button type="button" data-map-title="${esc(f.name_ar || f.name_en || '')}" data-map-subtitle="${esc(addr || f.area || '')}" data-map-lat="${f.latitude != null ? Number(f.latitude) : ''}" data-map-lng="${f.longitude != null ? Number(f.longitude) : ''}" data-map-url="${esc(f.google_maps_url || '')}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)" class="btn btn-green" style="font-size:12px;padding:7px 10px;flex:1;text-align:center">🗺️ ${currentLang === 'ar' ? 'عرض الموقع على الخريطة' : 'View on Map'}</button>` : ''}
           ${f.phone ? `<a href="tel:${esc(f.phone.replace(/[^+\d]/g, ''))}" class="btn" style="font-size:12px;padding:7px 10px;background:#f1f5f9;color:#0f3d2e;border:1px solid #cbd5e1">📞 ${currentLang === 'ar' ? 'اتصال' : 'Call'}</a>` : ''}
           ${f.website_url ? `<a href="${esc(f.website_url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:12px;padding:7px 10px;background:#f1f5f9;color:#0f3d2e;border:1px solid #cbd5e1">🌐 ${currentLang === 'ar' ? 'الموقع' : 'Site'}</a>` : ''}
         </div>
@@ -165,20 +165,20 @@ async function renderHealthPage(queryString = '') {
 
       <div class="card" style="margin-bottom:18px;padding:14px">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:center">
-          <input id="healthSearchInput" type="search" value="${esc(activeQ)}"
+          <input class="input" id="healthSearchInput" type="search" value="${esc(activeQ)}"
             placeholder="${t('healthSearchPlaceholder')}"
             onkeydown="if(event.key==='Enter') updateHealthParam('q', this.value.trim())" />
-          <select onchange="updateHealthParam('area', this.value)">
+          <select class="input" onchange="updateHealthParam('area', this.value)">
             <option value="">${t('allAreas')}</option>
             ${areas.map(a => `<option value="${esc(a)}" ${activeArea === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
           </select>
-          <select onchange="updateHealthParam('ownership', this.value)">
+          <select class="input" onchange="updateHealthParam('ownership', this.value)">
             <option value="">${t('healthPubPrivAll')}</option>
             <option value="government" ${activeOwnership === 'government' ? 'selected' : ''}>${t('healthGovOnly')}</option>
             <option value="private" ${activeOwnership === 'private' ? 'selected' : ''}>${t('healthPrivOnly')}</option>
           </select>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-            <button type="button" class="btn btn-primary" style="padding:8px 12px;font-size:13px" onclick="updateHealthParam('q', document.getElementById('healthSearchInput').value.trim())">🔍 ${t('searchBtn')}</button>
+            <button type="button" class="btn btn-green" style="padding:8px 12px;font-size:13px" onclick="updateHealthParam('q', document.getElementById('healthSearchInput').value.trim())">🔍 ${t('searchBtn')}</button>
             <button type="button" class="chip ${only24 ? 'active' : ''}" onclick="updateHealthParam('is_24_hours', ${only24 ? "''" : "'true'"})">🕒 24h</button>
             <button type="button" class="chip ${onlyEmerg ? 'active' : ''}" onclick="updateHealthParam('has_emergency', ${onlyEmerg ? "''" : "'true'"})">🚑 ${currentLang === 'ar' ? 'طوارئ' : 'ER'}</button>
             <button type="button" class="chip ${activeSort === 'nearest' ? 'active' : ''}" onclick="requestNearestHealth()">📍 ${currentLang === 'ar' ? 'الأقرب لي' : 'Nearest'}</button>
@@ -209,7 +209,7 @@ async function renderHealthDetailPage(slug) {
     appEl.innerHTML = `
       <div class="container" style="padding:22px 16px 40px;max-width:880px">
         <div style="margin-bottom:12px">
-          <a href="#/health" class="btn btn-outline">← ${t('healthBackBtn')}</a>
+          <a href="#/health" class="btn btn-soft">← ${t('healthBackBtn')}</a>
         </div>
         <div class="card" style="overflow:hidden;padding:0">
           ${f.image_url ? `<img src="${esc(f.image_url)}" alt="${esc(name)}" style="width:100%;max-height:360px;object-fit:cover;display:block" />` : renderHealthImageOrFallback(f)}
@@ -231,15 +231,15 @@ async function renderHealthDetailPage(slug) {
               ${f.last_verified_at ? `<div>✅ <strong>${currentLang === 'ar' ? 'تاريخ التحقق:' : 'Last Verified:'}</strong> ${esc(f.last_verified_at)}</div>` : ''}
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:10px">
-              ${(f.latitude != null || f.google_maps_url) ? `<button type="button" data-map-title="${esc(f.name_ar || f.name_en || '')}" data-map-subtitle="${esc(addr || f.area || '')}" data-map-lat="${f.latitude != null ? Number(f.latitude) : ''}" data-map-lng="${f.longitude != null ? Number(f.longitude) : ''}" data-map-url="${esc(f.google_maps_url || '')}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)" class="btn btn-primary">🗺️ ${currentLang === 'ar' ? 'عرض الموقع على الخريطة' : 'View on Map'}</button>` : ''}
-              ${f.phone ? `<a href="tel:${esc(f.phone.replace(/[^+\d]/g, ''))}" class="btn btn-outline">📞 ${currentLang === 'ar' ? 'اتصال مباشر' : 'Call Now'}</a>` : ''}
-              ${f.website_url ? `<a href="${esc(f.website_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🌐 ${currentLang === 'ar' ? 'الموقع الرسمي' : 'Official Website'}</a>` : ''}
+              ${(f.latitude != null || f.google_maps_url) ? `<button type="button" data-map-title="${esc(f.name_ar || f.name_en || '')}" data-map-subtitle="${esc(addr || f.area || '')}" data-map-lat="${f.latitude != null ? Number(f.latitude) : ''}" data-map-lng="${f.longitude != null ? Number(f.longitude) : ''}" data-map-url="${esc(f.google_maps_url || '')}" onclick="MG_SUBSITES && MG_SUBSITES.openInAppMapFromEl(this)" class="btn btn-green">🗺️ ${currentLang === 'ar' ? 'عرض الموقع على الخريطة' : 'View on Map'}</button>` : ''}
+              ${f.phone ? `<a href="tel:${esc(f.phone.replace(/[^+\d]/g, ''))}" class="btn btn-soft">📞 ${currentLang === 'ar' ? 'اتصال مباشر' : 'Call Now'}</a>` : ''}
+              ${f.website_url ? `<a href="${esc(f.website_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-soft">🌐 ${currentLang === 'ar' ? 'الموقع الرسمي' : 'Official Website'}</a>` : ''}
             </div>
           </div>
         </div>
       </div>
     `;
   } catch {
-    appEl.innerHTML = `<div class="container" style="padding:36px 16px"><div class="card"><p>${t('healthNotFound')}</p><a href="#/health" class="btn btn-primary">${currentLang === 'ar' ? 'العودة' : 'Back'}</a></div></div>`;
+    appEl.innerHTML = `<div class="container" style="padding:36px 16px"><div class="card"><p>${t('healthNotFound')}</p><a href="#/health" class="btn btn-green">${currentLang === 'ar' ? 'العودة' : 'Back'}</a></div></div>`;
   }
 }

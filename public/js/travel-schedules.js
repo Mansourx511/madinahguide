@@ -71,6 +71,38 @@
     }
   }
 
+  function evaluateDataFreshness(isoStr, maxAgeHours, serviceDateStr, isAr) {
+    const now = getRiyadhNow();
+    const ts = isoStr ? new Date(isoStr).getTime() : NaN;
+    if (Number.isNaN(ts)) {
+      return { isStale: true, severity: 'warn', ageHours: null, text: isAr ? 'تاريخ التحديث غير موثّق — تحقّق من المصدر الرسمي' : 'Update time unverified — check official source', syncFormatted: '' };
+    }
+    const ageHours = Math.max(0, (Date.now() - ts) / 3600000);
+    const dateExpired = Boolean(serviceDateStr && String(serviceDateStr) < now.isoDate);
+    const isStale = ageHours > maxAgeHours || dateExpired;
+    const severity = (ageHours > maxAgeHours * 3 || dateExpired) ? 'error' : (isStale ? 'warn' : 'ok');
+    const ageTxt = ageHours >= 24
+      ? (isAr ? `منذ ${Math.floor(ageHours / 24)} يوم` : `${Math.floor(ageHours / 24)}d ago`)
+      : (ageHours >= 1 ? (isAr ? `منذ ${Math.floor(ageHours)} ساعة` : `${Math.floor(ageHours)}h ago`) : (isAr ? 'محدّث للتو' : 'just now'));
+    const syncFormatted = formatSyncBadge(isoStr, isAr);
+    const text = isStale
+      ? (dateExpired
+          ? (isAr ? `بيانات قديمة (جدول ${serviceDateStr} · ${ageTxt})` : `Outdated (${serviceDateStr} · ${ageTxt})`)
+          : (isAr ? `معلومات متأخرة (آخر تحديث: ${ageTxt})` : `Delayed (${ageTxt})`))
+      : (isAr ? `محدّث وموثّق (${ageTxt})` : `Verified & fresh (${ageTxt})`);
+    return { isStale, severity, ageHours, dateExpired, text, syncFormatted };
+  }
+
+  function renderFreshnessChipHtml(fr, compact) {
+    if (!fr) return '';
+    const palette = fr.severity === 'error'
+      ? { bg: '#fef2f2', bd: '#fecaca', fg: '#991b1b', ico: '⚠️' }
+      : (fr.severity === 'warn'
+          ? { bg: '#fffbeb', bd: '#fde68a', fg: '#92400e', ico: '⚠️' }
+          : { bg: '#ecfdf5', bd: '#a7f3d0', fg: '#065f46', ico: '✅' });
+    return `<span style="display:inline-flex;align-items:center;gap:4px;background:${palette.bg};border:1px solid ${palette.bd};color:${palette.fg};padding:${compact ? '2px 8px' : '4px 10px'};border-radius:999px;font-size:${compact ? '10.5px' : '12px'};font-weight:800">${palette.ico} ${escHtml(fr.text)}</span>`;
+  }
+
   async function loadJsonWithCache(url, lsKey, currentMem) {
     if (currentMem) return currentMem;
     try {
@@ -225,26 +257,34 @@
     const nextDepFlight = findNearestFlight(flights, 'DEPARTURE');
     const nextArrFlight = findNearestFlight(flights, 'ARRIVAL');
     const flightsSync = formatSyncBadge(fData && fData.synced_at, isAr);
+    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 6, '', isAr);
 
     const hDep = (hData && Array.isArray(hData.departures)) ? hData.departures : [];
     const hArr = (hData && Array.isArray(hData.arrivals)) ? hData.arrivals : [];
     const nextDepTrain = findNearestTrain(hDep);
     const nextArrTrain = findNearestTrain(hArr);
     const hhrSync = formatSyncBadge(hData && hData.synced_at, isAr);
+    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 24, hData && hData.serviceDate, isAr);
 
     host.innerHTML = `
       <div class="card" style="margin:0;border:1.5px solid #d4af37;background:#fff;padding:16px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
           <div>
             <h2 class="section-title" style="margin:0;font-size:19px">✈️🚄 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelLiveTitle') : (isAr ? 'رحلات مطار المدينة وقطار الحرمين السريع' : 'Madinah Airport & Haramain Railway Live')}</h2>
-            <div style="font-size:12px;color:#64748b;margin-top:3px">
-              ${flightsSync ? `<span>✈️ ${escHtml(flightsSync)}</span>` : ''}
-              ${flightsSync && hhrSync ? ' · ' : ''}
-              ${hhrSync ? `<span>🚄 ${escHtml(hhrSync)}</span>` : ''}
+            <div style="font-size:12px;color:#64748b;margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              ${renderFreshnessChipHtml(flightsFresh, true)}
+              ${renderFreshnessChipHtml(hhrFresh, true)}
             </div>
           </div>
           <button type="button" class="btn btn-green" onclick="navigateTo('#/travel')">${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('viewFullTravelSchedules') : (isAr ? 'عرض جدول المطار والقطار' : 'View Full Airport & Train Schedules')} ${isAr ? '←' : '→'}</button>
         </div>
+        ${(flightsFresh.isStale || hhrFresh.isStale) ? `
+          <div style="margin-bottom:12px;padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;font-weight:700;line-height:1.6">
+            ⚠️ ${escHtml(isAr
+              ? `تنبيه: ${flightsFresh.isStale ? 'بيانات المطار متأخرة' : ''}${flightsFresh.isStale && hhrFresh.isStale ? '، و' : ''}${hhrFresh.isStale ? 'جدول قطار الحرمين قديم' : ''}. يرجى التحقق من المواعيد الرسمية قبل السفر من صفحة المطار والقطار.`
+              : 'Warning: Some travel schedules shown below are delayed or outdated. Please verify with the official airport/rail portals before traveling.')}
+          </div>
+        ` : ''}
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
           <div style="border:1px solid #d1fae5;border-radius:14px;padding:12px;background:#fcfefd">
@@ -286,12 +326,14 @@
     const nextDepFlight = findNearestFlight(allFlights, 'DEPARTURE');
     const nextArrFlight = findNearestFlight(allFlights, 'ARRIVAL');
     const flightsSync = formatSyncBadge(fData && fData.synced_at, isAr);
+    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 6, '', isAr);
 
     const departures = (hData && Array.isArray(hData.departures)) ? hData.departures : [];
     const arrivals = (hData && Array.isArray(hData.arrivals)) ? hData.arrivals : [];
     const nextDepTrain = findNearestTrain(departures);
     const nextArrTrain = findNearestTrain(arrivals);
     const hhrSync = formatSyncBadge(hData && hData.synced_at, isAr);
+    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 24, hData && hData.serviceDate, isAr);
     const stations = (hData && hData.stations) || {
       1: { ar: 'مكة المكرمة', en: 'Makkah' },
       2: { ar: 'جدة - السليمانية', en: 'Jeddah Al-Sulaymaniyah' },
@@ -305,23 +347,57 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
           <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${isAr ? 'العودة للرئيسية' : 'Back Home'}</button>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <a class="btn btn-outline" href="https://tibahairports.com/ar-SA/passenger-ar/flights-ar/departure-flights-ar" target="_blank" rel="noopener">✈️ ${isAr ? 'موقع مطار المدينة الرسمي' : 'Tibah Airports'}</a>
-            <a class="btn btn-gold" href="${escHtml(officialHhrUrl)}" target="_blank" rel="noopener">🚄 ${isAr ? 'موقع قطار الحرمين الرسمي' : 'SAR Haramain'}</a>
+            <button type="button" class="btn btn-green" onclick="MG_TRAVEL.refreshNow()">🔄 ${isAr ? 'فحص وتحديث البيانات الآن' : 'Recheck Freshness Now'}</button>
+            <button type="button" class="btn btn-soft" onclick="var f=document.getElementById('travelExternalSourcesFooter');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});">↓ ${isAr ? 'المصادر الرسمية أسفل الصفحة' : 'Official Sources Below'}</button>
           </div>
         </div>
 
-        <div class="card" style="background:linear-gradient(135deg,#0f3d2e 0%,#16543f 65%,#78350f 100%);color:#fff;margin-bottom:16px;padding:18px 20px">
+        <div class="card" style="background:linear-gradient(135deg,#0f3d2e 0%,#16543f 65%,#78350f 100%);color:#fff;margin-bottom:14px;padding:18px 20px">
           <h1 style="margin:0 0 6px;font-size:21px;color:#fff">✈️🚄 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('travelPageTitle') : (isAr ? 'جدول رحلات مطار المدينة المنورة وقطار الحرمين السريع' : 'Madinah Airport Flights & Haramain Railway Timetable')}</h1>
-          <div style="font-size:13px;color:#e2e8f0;display:flex;gap:14px;flex-wrap:wrap">
+          <div style="font-size:13px;color:#e2e8f0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px">
             <span>✈️ ${allFlights.length} ${isAr ? 'رحلة طيران' : 'Flights'} ${flightsSync ? `(${escHtml(flightsSync)})` : ''}</span>
+            ${renderFreshnessChipHtml(flightsFresh, true)}
             <span>🚄 ${departures.length + arrivals.length} ${isAr ? 'رحلة قطار' : 'Train Trips'} ${hhrSync ? `(${escHtml(hhrSync)})` : ''}</span>
+            ${renderFreshnessChipHtml(hhrFresh, true)}
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;align-items:start">
+        ${(flightsFresh.isStale || hhrFresh.isStale) ? `
+          <div class="card" style="margin:0 0 14px;padding:12px 16px;background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;font-size:13.5px;line-height:1.7">
+            <strong>⚠️ ${isAr ? 'تنبيه هام: توجد معلومات خارجية متأخرة أو قديمة!' : 'Important Warning: Outdated / Delayed Schedule Data!'}</strong><br/>
+            ${flightsFresh.isStale ? `<div>• <b>${isAr ? 'مطار الأمير محمد بن عبدالعزيز (MED):' : 'Madinah Airport (MED):'}</b> ${escHtml(flightsFresh.text)} ${flightsSync ? `(${escHtml(flightsSync)})` : ''}</div>` : ''}
+            ${hhrFresh.isStale ? `<div>• <b>${isAr ? 'قطار الحرمين السريع (SAR):' : 'Haramain Railway (SAR):'}</b> ${escHtml(hhrFresh.text)} ${hhrSync ? `(${escHtml(hhrSync)})` : ''}</div>` : ''}
+            <div style="margin-top:6px;font-size:12.5px;color:#7f1d1d">${isAr ? 'لا تعتمد على هذه النسخة قبل تأكيد الموعد من المصادر الرسمية الموثّقة أسفل الصفحة.' : 'Please verify live departure/arrival times via the official documented sources at the bottom of the page.'}</div>
+          </div>
+        ` : ''}
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start;margin-bottom:18px">
           <section id="flightsPanel" class="card" style="padding:16px;margin:0;border:1.5px solid #bbf7d0"></section>
           <section id="haramainPanel" class="card" style="padding:16px;margin:0;border:1.5px solid #fde68a"></section>
         </div>
+
+        <section id="travelExternalSourcesFooter" class="card" style="margin:0;border:1.5px solid #e5c158;background:#fffdf7">
+          <div style="display:inline-flex;align-items:center;gap:6px;background:#fef3c7;border:1px solid #f5dfa0;color:#92400e;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;margin-bottom:8px">
+            ⚠️ ${isAr ? 'توثيق المصادر الخارجية — ستظهر لك رسالة تحذير قبل مغادرة موقع فِجَاج' : 'Documented External Sources — a warning appears before leaving FIJAJ'}
+          </div>
+          <h3 style="margin:0 0 10px;color:#09271d;font-size:17.5px">${isAr ? 'المصادر الرسمية للتحقق المباشر من المطار والقطار' : 'Official Live Verification Sources'}</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:12px;font-size:13px">
+            <div style="background:#fff;border:1px solid #e5dbc7;border-radius:12px;padding:11px 13px">
+              <div style="font-weight:900;color:#0f3d2e;margin-bottom:4px">✈️ ${isAr ? 'مطار الأمير محمد بن عبدالعزيز الدولي (MED)' : 'Madinah Airport (MED)'}</div>
+              <div style="color:#4b5563;margin-bottom:6px">${isAr ? 'المصدر:' : 'Source:'} Tibah Airports (${escHtml(flightsSync || '—')})</div>
+              ${renderFreshnessChipHtml(flightsFresh, false)}
+            </div>
+            <div style="background:#fff;border:1px solid #e5dbc7;border-radius:12px;padding:11px 13px">
+              <div style="font-weight:900;color:#92400e;margin-bottom:4px">🚄 ${isAr ? 'قطار الحرمين السريع (SAR)' : 'Haramain High-Speed Railway (SAR)'}</div>
+              <div style="color:#4b5563;margin-bottom:6px">${isAr ? 'المصدر:' : 'Source:'} SAR (${escHtml((hData && hData.serviceDate) || '—')} · ${escHtml(hhrSync || '—')})</div>
+              ${renderFreshnessChipHtml(hhrFresh, false)}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-soft" style="text-decoration:none" href="https://tibahairports.com/ar-SA/passenger-ar/flights-ar/departure-flights-ar" target="_blank" rel="noopener">✈️ ${isAr ? 'موقع مطار المدينة الرسمي ↗' : 'Tibah Airports Official ↗'}</a>
+            <a class="btn btn-gold" style="text-decoration:none" href="${escHtml(officialHhrUrl)}" target="_blank" rel="noopener">🚄 ${isAr ? 'موقع قطار الحرمين الرسمي ↗' : 'SAR Haramain Official ↗'}</a>
+          </div>
+        </section>
       </div>
     `;
 
@@ -514,5 +590,15 @@
     renderTravelHubPage,
     renderFlightsPage: renderTravelHubPage,
     renderHaramainPage: renderTravelHubPage,
+    evaluateDataFreshness,
+    refreshNow() {
+      flightsCache = null;
+      hhrCache = null;
+      try {
+        localStorage.removeItem(FLIGHTS_LS_KEY);
+        localStorage.removeItem(HHR_LS_KEY);
+      } catch (_) {}
+      renderTravelHubPage();
+    },
   };
 })();

@@ -52,21 +52,21 @@ function ensureLazyFeature(name) {
   if (name === 'subsites') {
     return (window.MG_SUBSITES && !window.MG_SUBSITES.__lazyStub)
       ? Promise.resolve(true)
-      : loadScriptOnce('/walkable-subsites.js?v=26');
+      : loadScriptOnce('/walkable-subsites.js?v=27');
   }
   if (name === 'customMap') {
     return Promise.all([ensureLazyFeature('transport'), ensureLazyFeature('subsites')])
-      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=38')));
+      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=39')));
   }
   if (name === 'health') {
     return typeof window.renderHealthPage === 'function'
       ? Promise.resolve(true)
-      : loadScriptOnce('/js/health.js?v=27');
+      : loadScriptOnce('/js/health.js?v=28');
   }
   if (name === 'visitor') {
     return (typeof window.openVisitorSubmitModal === 'function' && !window.openVisitorSubmitModal.__lazyStub)
       ? Promise.resolve(true)
-      : loadScriptOnce('/js/visitor.js?v=26');
+      : loadScriptOnce('/js/visitor.js?v=27');
   }
   return Promise.resolve(true);
 }
@@ -175,7 +175,7 @@ function openPrivacyModal() {
   if (existing) { existing.remove(); }
   const modal = document.createElement('div');
   modal.id = 'privacyModal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(7,31,23,.65);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(7,31,23,.65);z-index:1100;display:flex;align-items:center;justify-content:center;padding:16px;';
   modal.innerHTML = `
     <div style="background:#fff;border-radius:18px;max-width:520px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid #e6dfd1;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -354,9 +354,6 @@ window.getAppRoute = getAppRoute;
 window.toCleanPath = toCleanPath;
 
 function navigateTo(target) {
-  if (typeof window.showFijajSplash === 'function') {
-    window.showFijajSplash(2500);
-  }
   const clean = toCleanPath(target);
   if (location.protocol !== 'file:' && typeof history !== 'undefined' && typeof history.pushState === 'function') {
     const cur = (location.pathname || '/') + (location.search || '');
@@ -495,4 +492,135 @@ function renderPlaceCard(p) {
 
 if (typeof applyDocumentLanguageState === 'function') {
   applyDocumentLanguageState();
+}
+
+/* ================= Global External Link Exit Warning Modal ================= */
+function openExternalLinkWarningModal(targetUrl) {
+  let parsed = null;
+  try {
+    parsed = new URL(targetUrl, window.location.href);
+  } catch (_) {
+    return;
+  }
+  const existing = document.getElementById('mgExternalLinkModal');
+  if (existing) existing.remove();
+  const isAr = (window.currentLang || 'ar') === 'ar';
+  const hostLabel = parsed.hostname.replace(/^www\./i, '');
+  const safeHref = parsed.href;
+  const modal = document.createElement('div');
+  modal.id = 'mgExternalLinkModal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(7,31,23,.72);backdrop-filter:blur(4px);z-index:10020;display:flex;align-items:center;justify-content:center;padding:16px;';
+  modal.innerHTML = `
+    <div role="dialog" aria-modal="true" style="background:#fff;border-radius:18px;max-width:460px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.32);border:2px solid #c9a227;text-align:start">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <span style="width:40px;height:40px;border-radius:12px;background:#fef3c7;border:1px solid #f5dfa0;color:#92400e;display:inline-flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">⚠️</span>
+        <h3 style="margin:0;color:#09271d;font-size:18px">${esc(isAr ? 'تنبيه: أنت تغادر موقع فِجَاج' : 'Warning: You Are Leaving FIJAJ')}</h3>
+      </div>
+      <p style="color:#374151;font-size:14px;line-height:1.75;margin:0 0 12px">
+        ${esc(isAr
+          ? 'هذا الرابط ينقلك إلى موقع أو تطبيق خارجي خارج نطاق منصة فِجَاج. يرجى التحقق من الوجهة قبل المتابعة:'
+          : 'This link will take you to an external website or app outside FIJAJ. Please confirm the destination before continuing:')}
+      </p>
+      <div dir="ltr" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px;font-family:monospace;font-size:12.5px;color:#0f3d2e;word-break:break-all;margin-bottom:16px">
+        ${esc(hostLabel)}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button type="button" class="btn btn-soft" data-ext-cancel="1">${esc(isAr ? 'البقاء في فِجَاج' : 'Stay on FIJAJ')}</button>
+        <a class="btn btn-green" data-ext-go="1" data-no-ext-warn="1" href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${esc(isAr ? 'المتابعة والمغادرة ←' : 'Continue & Leave →')}</a>
+      </div>
+    </div>
+  `;
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal || (e.target.closest && e.target.closest('[data-ext-cancel]'))) {
+      modal.remove();
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-ext-go]')) {
+      setTimeout(() => modal.remove(), 80);
+    }
+  });
+  document.body.appendChild(modal);
+  if (window.currentLang !== 'ar' && window.MG_I18N && typeof window.MG_I18N.scheduleDomTranslation === 'function') {
+    window.MG_I18N.scheduleDomTranslation(window.currentLang);
+  }
+}
+window.openExternalLinkWarningModal = openExternalLinkWarningModal;
+
+if (!window.__mgExtWarnHooked && typeof document !== 'undefined') {
+  window.__mgExtWarnHooked = true;
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    const a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if (!a || a.getAttribute('data-no-ext-warn') === '1') return;
+    const rawHref = (a.getAttribute('href') || '').trim();
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('/') || /^(tel|mailto|javascript):/i.test(rawHref)) return;
+    let parsed = null;
+    try {
+      parsed = new URL(rawHref, window.location.href);
+    } catch (_) {
+      return;
+    }
+    if (!/^https?:$/i.test(parsed.protocol)) return;
+    if (parsed.origin === window.location.origin) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    openExternalLinkWarningModal(parsed.href);
+  }, true);
+}
+
+/* ================= Global Auto-Pause YouTube Videos on Scroll Away / Route Change ================= */
+function pauseYouTubeIframe(fr) {
+  if (!fr || !fr.contentWindow) return;
+  try {
+    fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }), '*');
+  } catch (_) {}
+}
+
+function pauseAllEmbeddedVideos(exceptIframe) {
+  document.querySelectorAll('iframe.mg-video-iframe, iframe[src*="youtube.com/embed/"]').forEach((fr) => {
+    if (exceptIframe && fr === exceptIframe) return;
+    pauseYouTubeIframe(fr);
+  });
+}
+window.pauseAllEmbeddedVideos = pauseAllEmbeddedVideos;
+
+if (!window.__mgVideoAutoPauseHooked && typeof document !== 'undefined') {
+  window.__mgVideoAutoPauseHooked = true;
+  const observedFrames = new WeakSet();
+  const io = ('IntersectionObserver' in window)
+    ? new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            pauseYouTubeIframe(entry.target);
+          }
+        });
+      }, { threshold: 0.15 })
+    : null;
+
+  const ensureVideoFrameObserved = (fr) => {
+    if (!fr || observedFrames.has(fr)) return;
+    observedFrames.add(fr);
+    if (io) io.observe(fr);
+  };
+
+  const scanVideoFrames = () => {
+    document.querySelectorAll('iframe.mg-video-iframe, iframe[src*="youtube.com/embed/"]').forEach(ensureVideoFrameObserved);
+  };
+
+  if ('MutationObserver' in window) {
+    const mo = new MutationObserver(() => scanVideoFrames());
+    const startObserve = () => {
+      if (document.body) {
+        mo.observe(document.body, { childList: true, subtree: true });
+        scanVideoFrames();
+      }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startObserve);
+    else startObserve();
+  }
+  window.addEventListener('hashchange', () => pauseAllEmbeddedVideos());
+  window.addEventListener('popstate', () => pauseAllEmbeddedVideos());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') pauseAllEmbeddedVideos();
+  });
 }

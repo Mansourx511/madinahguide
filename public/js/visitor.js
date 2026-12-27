@@ -21,7 +21,7 @@ async function renderVisitorPlacesPage() {
         <button type="button" class="btn btn-soft" onclick="navigateTo('#/')">← ${t('backHomeBtn')}</button>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-gold" onclick="window.openSuggestVideoModal && window.openSuggestVideoModal()">🎬 ${isAr ? 'اقترح فيديو لمعلم' : 'Suggest a Landmark Video'}</button>
-          <button type="button" class="btn btn-green" onclick="openVisitorSubmitModal()">✨ ${isAr ? 'إضافة موقع جديدة' : 'Submit a Place'}</button>
+          <button type="button" class="btn btn-green" onclick="openVisitorSubmitModal()">✨ ${isAr ? 'إضافة موقع جديد' : 'Submit a Place'}</button>
         </div>
       </div>
 
@@ -32,8 +32,8 @@ async function renderVisitorPlacesPage() {
         <h1 style="margin:0 0 6px;color:#fff;font-size:24px">👀 ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorPlacesTitle') : (isAr ? 'المواقع التي أضافها الزوار' : 'Visitor-Submitted Places')}</h1>
         <p style="margin:0;color:#e5e7eb;font-size:14px;line-height:1.7">
           ${(window.MG_I18N && MG_I18N.t) ? MG_I18N.t('visitorPlacesDesc') : (isAr
-            ? 'تعرض هذه الصفحة المستقلة المواقع التي أضافها الزوار وراجعها المدير admin-1 واعتمد نشرها فقط، دون دمجها مع التصنيفات الرئيسية للموقع.'
-            : 'This independent page displays only visitor-submitted places reviewed and approved by admin-1.')}
+            ? 'تعرض هذه الصفحة المستقلة المواقع التي أضافها الزوار واعتمدت نشرها إدارة المنصة، دون دمجها مع التصنيفات الرئيسية للموقع.'
+            : 'This independent page displays visitor-submitted places reviewed and approved by the platform team.')}
         </p>
       </div>
 
@@ -41,7 +41,7 @@ async function renderVisitorPlacesPage() {
         <div class="card" style="text-align:center;padding:32px;color:#4b5563">
           <div style="font-size:28px;margin-bottom:8px">📍</div>
           <h3 style="margin:0 0 6px;color:#0f3d2e">${isAr ? 'لا توجد مواقع زوار معتمدة ومنشورة بعد' : 'No approved visitor places yet'}</h3>
-          <p style="margin:0 0 14px;font-size:14px">${isAr ? 'جميع المواقع المرسلة تبقى قيد المراجعة حتى يعتمدها المدير admin-1.' : 'All submitted places stay pending until approved by admin-1.'}</p>
+          <p style="margin:0 0 14px;font-size:14px">${isAr ? 'جميع المواقع المرسلة تبقى قيد المراجعة حتى تعتمدها إدارة المنصة.' : 'All submitted places stay pending until approved by the platform team.'}</p>
           <button type="button" class="btn btn-green" onclick="openVisitorSubmitModal()">✨ ${isAr ? 'أضف أول موقع' : 'Submit the First Place'}</button>
         </div>
       ` : `
@@ -99,8 +99,8 @@ async function openVisitorSubmitModal() {
       </div>
       <p style="margin:0 0 12px;font-size:13.5px;color:#4b5563;line-height:1.6">
         ${isAr
-          ? 'يُحفظ أي موقع مرسل بحالة «قيد المراجعة» ولا يظهر للعامة حتى يعتمده المدير admin-1 وينشره في القسم المستقل لمواقع الزوار.'
-          : 'Submitted places remain pending until reviewed and approved by admin-1 in the independent visitor places section.'}
+          ? 'يُحفظ أي موقع مرسل بحالة «قيد المراجعة» ولا يظهر للعامة حتى تعتمده إدارة المنصة وتنشره في القسم المستقل لمواقع الزوار.'
+          : 'Submitted places remain pending until reviewed and approved by the platform team in the independent visitor places section.'}
       </p>
       <form id="visitorPlaceForm" style="display:grid;gap:10px">
         <input type="text" id="vsHp" name="hp_field" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" aria-hidden="true" />
@@ -117,7 +117,7 @@ async function openVisitorSubmitModal() {
         </div>
         <input type="text" id="vsCustomCat" placeholder="${isAr ? 'اكتب التصنيف المقترح إذا اخترت تصنيفًا آخر' : 'Custom suggested category (if Other)'}" style="display:none;padding:10px;border:1px solid #d1d5db;border-radius:8px" />
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <input type="text" id="vsDistrict" placeholder="${isAr ? 'المنطقة أو الحي (مثل F-7, بلو أريا)' : 'District / Sector'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px" />
+          <input type="text" id="vsDistrict" placeholder="${isAr ? 'المنطقة أو الحي (مثل المنطقة المركزية، قباء، العوالي، سلطانة)' : 'District / Area (e.g. Central Area, Quba, Al-Awali)'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px" />
           <input type="text" id="vsPhone" placeholder="${isAr ? 'رقم الهاتف أو وسيلة التواصل' : 'Phone / Contact'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px" />
         </div>
         <input type="text" id="vsRecommend" placeholder="${isAr ? 'هل تنصح بزيارة هذا المكان؟ ولماذا؟' : 'Do you recommend visiting and why?'}" style="padding:10px;border:1px solid #d1d5db;border-radius:8px" />

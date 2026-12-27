@@ -2761,8 +2761,9 @@
         const ed = pickSec('editorial');
         const wv = pickSec('worth_visiting');
         if (mv.length) { baseHome.featured = mv; baseHome.mostVisited = mv; }
-        if (ed.length) baseHome.editorial = ed;
-        if (wv.length) baseHome.worthVisiting = wv;
+        if (ed.length) { baseHome.editorial = ed; baseHome.home_editorial = ed; }
+        if (wv.length) { baseHome.worthVisiting = wv; baseHome.home_worth_visiting = wv; }
+        if (ed.length || wv.length) baseHome.manual_home_mode = true;
       } else {
         // Refresh place data inside existing home sections
         for (const secKey of ['featured', 'mostVisited', 'editorial', 'worthVisiting', 'topRated']) {
@@ -2835,19 +2836,31 @@
       const sub = String(urlObj.searchParams.get('subcategory') || '').trim();
       const area = String(urlObj.searchParams.get('area') || '').trim();
       const price = String(urlObj.searchParams.get('price_level') || '').trim();
-      const family = urlObj.searchParams.get('family');
+      const family = urlObj.searchParams.get('family_friendly') || urlObj.searchParams.get('family');
+      const openNow = urlObj.searchParams.get('open_now');
       const sort = String(urlObj.searchParams.get('sort') || '').trim();
       const lat = urlObj.searchParams.get('lat');
       const lng = urlObj.searchParams.get('lng');
 
       if (q) {
-        list = list.filter(x => [x.name_ar, x.name_en, x.description_ar, x.description_en, x.area, x.address_ar, x.category_name_ar].some(f => String(f || '').toLowerCase().includes(q)));
+        list = list.filter(x => [x.name_ar, x.name_en, x.description_ar, x.description_en, x.area, x.address_ar, x.address_en, x.category_name_ar, x.category_name_en].some(f => String(f || '').toLowerCase().includes(q)));
       }
       if (cat) list = list.filter(x => x.category_slug === cat);
       if (sub) list = list.filter(x => x.subcategory_slug === sub || x.secondary_subcategory_slug === sub);
-      if (area) list = list.filter(x => x.area === area);
+      if (area) {
+        const aLow = area.toLowerCase();
+        list = list.filter(x => [x.area, x.address_ar, x.address_en].some(f => String(f || '').toLowerCase().includes(aLow)));
+      }
       if (price) list = list.filter(x => x.price_level === price);
-      if (family === 'true') list = list.filter(x => Boolean(x.is_family_friendly));
+      if (family === 'true' || family === '1') {
+        list = list.filter(x => x.is_family_friendly === true || x.is_family_friendly === 1 || x.audience_section === 'family' || x.audience_section === 'all');
+      }
+      if (openNow === 'true' || openNow === '1') {
+        list = list.filter(x => {
+          const wh = String(x.working_hours_ar || x.working_hours_en || '');
+          return /24\s*(ساعة|hour|\/7)|مفتوح\s*دائم|open\s*24|طوال\s*اليوم/i.test(wh) || !wh;
+        });
+      }
       if (lat != null && lng != null && lat !== '' && lng !== '') {
         list = list.map(x => {
           if (x.latitude != null && x.longitude != null) {
@@ -2858,7 +2871,9 @@
       }
       if (sort === 'nearest') list.sort((a, b) => (a.distance_km ?? 9999) - (b.distance_km ?? 9999));
       else if (sort === 'rating') list.sort((a, b) => Number(b.avg_rating || 0) - Number(a.avg_rating || 0));
-      else if (sort === 'popular') list.sort((a, b) => Number(b.visit_count || 0) - Number(a.visit_count || 0));
+      else if (sort === 'popular' || sort === 'most_visited') list.sort((a, b) => Number(b.visit_count || 0) - Number(a.visit_count || 0));
+      else if (sort === 'newest') list.sort((a, b) => String(b.created_at || b.updated_at || '').localeCompare(String(a.created_at || a.updated_at || '')));
+      else if (sort === 'featured') list.sort((a, b) => ((b.is_featured || b.is_editorial_pick ? 1 : 0) - (a.is_featured || a.is_editorial_pick ? 1 : 0)) || (Number(b.avg_rating || 0) - Number(a.avg_rating || 0)));
       return jsonResponse({ ok: true, places: list, total: list.length });
     }
 
