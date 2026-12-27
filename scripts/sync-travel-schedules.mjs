@@ -257,8 +257,11 @@ async function syncHaramainTimetable() {
     }
   }
 
-  // If late night / no trips returned for today, also fetch tomorrow's schedule
-  if (departures.length === 0 && arrivals.length === 0) {
+  // Late night / few remaining trips today: also append tomorrow's schedule so visitors see morning trains
+  const needTomDep = departures.length < 2;
+  const needTomArr = arrivals.length < 2;
+  let tomorrowIncluded = false;
+  if (needTomDep || needTomArr) {
     const tom = new Date(Date.now() + 24 * 60 * 60 * 1000);
     const tomFmt = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -266,14 +269,20 @@ async function syncHaramainTimetable() {
     const tp = Object.fromEntries(tomFmt.formatToParts(tom).map((p) => [p.type, p.value]));
     const tomDdMmYyyy = `${tp.day}/${tp.month}/${tp.year}`;
     for (const st of otherStations) {
-      try {
-        const htmlDep = await fetchHhrHtml(5, st, tomDdMmYyyy);
-        departures.push(...parseHhrRows(htmlDep, 5, st));
-      } catch (_) {}
-      try {
-        const htmlArr = await fetchHhrHtml(st, 5, tomDdMmYyyy);
-        arrivals.push(...parseHhrRows(htmlArr, st, 5));
-      } catch (_) {}
+      if (needTomDep) {
+        try {
+          const htmlDep = await fetchHhrHtml(5, st, tomDdMmYyyy);
+          const rows = parseHhrRows(htmlDep, 5, st);
+          if (rows.length) { departures.push(...rows); tomorrowIncluded = true; }
+        } catch (_) {}
+      }
+      if (needTomArr) {
+        try {
+          const htmlArr = await fetchHhrHtml(st, 5, tomDdMmYyyy);
+          const rows = parseHhrRows(htmlArr, st, 5);
+          if (rows.length) { arrivals.push(...rows); tomorrowIncluded = true; }
+        } catch (_) {}
+      }
     }
   }
 
