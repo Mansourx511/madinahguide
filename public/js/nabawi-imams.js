@@ -462,12 +462,112 @@
     sunnahLiveEmbedId: '-mr6TD6YxR8',
     nabawiDocEmbedId: 'VGdm_5AjxG4',
   };
-  function getFridayEmbedForLang(langCode) {
-    const base = String(langCode || 'ar').toLowerCase().split(/[-_]/)[0];
-    if (base === 'en') {
-      return { id: HARAMAIN_LINKS.fridayEmbedId, isLive: false, labelAr: 'خطبة الجمعة (بالإنجليزية)', labelEn: 'Friday Khutbah (English)' };
+  let cachedFridayData = null;
+  let fridayDataPromise = null;
+  let runtimeHiddenVideoIds = new Set();
+
+  async function ensureFridayRecordingsLoaded() {
+    if (cachedFridayData) return cachedFridayData;
+    if (!fridayDataPromise) {
+      fridayDataPromise = fetch('/api/friday-khutbahs', { cache: 'no-cache' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(j => {
+          if (j && j.ok) {
+            cachedFridayData = j;
+            return j;
+          }
+          return null;
+        })
+        .catch(() => null)
+        .then(async (res) => {
+          if (res) return res;
+          // Direct static fallback if shim endpoint unavailable
+          try {
+            const [fRes, hRes] = await Promise.all([
+              fetch('/static-api/friday-khutbahs.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+              fetch('/static-api/video-health.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+            ]);
+            cachedFridayData = Object.assign({}, fRes || { recordings: {} }, { health: hRes || null });
+            return cachedFridayData;
+          } catch (_) {
+            cachedFridayData = { recordings: {}, health: null };
+            return cachedFridayData;
+          }
+        });
     }
-    return { id: HARAMAIN_LINKS.sunnahLiveEmbedId, isLive: true, labelAr: 'بث المسجد النبوي الرسمي (بالعربية)', labelEn: 'Official Prophet’s Mosque Broadcast (Arabic Audio)' };
+    return fridayDataPromise;
+  }
+
+  function isVideoBlockedByHealth(videoId, healthObj) {
+    if (!videoId) return true;
+    if (runtimeHiddenVideoIds.has(videoId)) return true;
+    if (!healthObj) return false;
+    const hidden = Array.isArray(healthObj.hidden_video_ids) ? healthObj.hidden_video_ids : [];
+    const liveIds = Array.isArray(healthObj.friday_live_ids) ? healthObj.friday_live_ids : [];
+    return hidden.includes(videoId) || liveIds.includes(videoId);
+  }
+
+  function getFridayEmbedForLang(langCode, overrideLang) {
+    const base = String(langCode || 'ar').toLowerCase().split(/[-_]/)[0];
+    const target = String(overrideLang || base).toLowerCase().split(/[-_]/)[0];
+    const data = cachedFridayData || {};
+    const recs = data.recordings || {};
+    const health = data.health || null;
+    const pickHealthy = (code) => {
+      const row = recs[code];
+      if (!row || !row.video_id || row.is_live) return null;
+      if (isVideoBlockedByHealth(row.video_id, health)) return null;
+      return {
+        id: row.video_id,
+        lang: code,
+        isExact: code === target,
+        isLive: false,
+        title: row.title || '',
+        channel: row.channel || '',
+        date: row.date || data.latest_date || '',
+      };
+    };
+
+    // 1. Exact requested language recording
+    const exact = pickHealthy(target);
+    if (exact) return exact;
+    // 2. Fallback to healthy Arabic recording
+    const arRec = pickHealthy('ar');
+    if (arRec) return arRec;
+    // 3. Fallback to any healthy recorded video (prefer English next)
+    const enRec = pickHealthy('en');
+    if (enRec) return enRec;
+    for (const l of HARAMAIN_SUPPORTED_LANGS) {
+      const anyRec = pickHealthy(l.code);
+      if (anyRec) return anyRec;
+    }
+    return null;
+  }
+
+  function getAvailableFridayRecordingLangs() {
+    const data = cachedFridayData || {};
+    const recs = data.recordings || {};
+    const health = data.health || null;
+    return HARAMAIN_SUPPORTED_LANGS.filter(l => {
+      const row = recs[l.code];
+      return Boolean(row && row.video_id && !row.is_live && !isVideoBlockedByHealth(row.video_id, health));
+    });
+  }
+
+  async function verifyFridayVideoLiveInClient(videoId, targetSlot, dateStr, dayObj) {
+    if (!videoId || runtimeHiddenVideoIds.has(videoId)) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    try {
+      const oeUrl = 'https://www.youtube.com/oembed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + videoId) + '&format=json';
+      const r = await fetch(oeUrl);
+      if (r.status === 404 || r.status === 401 || r.status === 403) {
+        runtimeHiddenVideoIds.add(videoId);
+        const host = document.getElementById(targetSlot);
+        if (host && host.isConnected) {
+          host.innerHTML = renderFridayKhutbahMarkup(dateStr, dayObj, targetSlot, true);
+        }
+      }
+    } catch (_) {}
   }
   function buildFreshnessPillHtml(isoStr, maxAgeHours, isAr, labelPrefix) {
     const esc = global.esc || (s => String(s || ''));
@@ -655,15 +755,23 @@
       ? localizeHijriDate(dayObj.hijri_ar, isAr)
       : formatHijriFallback(dateStr, isAr);
     const primaryVid = getFridayEmbedForLang(curLang);
+    const availableLangs = getAvailableFridayRecordingLangs();
     const isOnlineNow = (global.MG_OFFLINE && typeof global.MG_OFFLINE.isOnline === 'function')
       ? global.MG_OFFLINE.isOnline()
       : (typeof navigator === 'undefined' || navigator.onLine !== false);
-    const embedUrl = `https://www.youtube.com/embed/${primaryVid.id}?enablejsapi=1&playsinline=1&modestbranding=1&rel=0&cc_load_policy=1&cc_lang_pref=${encodeURIComponent(curLang)}&hl=${encodeURIComponent(curLang)}`;
+    const embedUrl = primaryVid
+      ? `https://www.youtube.com/embed/${primaryVid.id}?enablejsapi=1&playsinline=1&modestbranding=1&rel=0&cc_load_policy=1&cc_lang_pref=${encodeURIComponent(curLang)}&hl=${encodeURIComponent(curLang)}`
+      : '';
     const st = readLocalStore();
     const freshnessHtml = buildFreshnessPillHtml(st.live_at || st.synced_at || '', 24, isAr, isAr ? 'التحقق' : 'Checked');
     const khateebStatusText = khateebLabel || (fetchFinished
       ? (isAr ? 'غير متوفر من الخادم حالياً — تحقّق من المصدر بالأسفل' : 'Unavailable from API — check official source below')
       : (isAr ? 'جاري الجلب المباشر من الرئاسة...' : 'Loading live from PRH...'));
+    const ytSearchUrl = buildFridayVideoSearchUrl(dateStr, khateebAr, isAr);
+    const curLangObj = HARAMAIN_SUPPORTED_LANGS.find(l => l.code === curLang);
+    const curLangLabel = curLangObj ? curLangObj.label : curLang.toUpperCase();
+    const recLangObj = primaryVid ? HARAMAIN_SUPPORTED_LANGS.find(l => l.code === primaryVid.lang) : null;
+    const recLangLabel = recLangObj ? recLangObj.label : (primaryVid ? primaryVid.lang.toUpperCase() : '');
 
     return `
       <div class="card" style="margin:0;border:1.5px solid #c9a227;background:linear-gradient(135deg,#072017 0%,#0f3d2e 72%,#134e3a 100%);color:#fff">
@@ -671,12 +779,12 @@
           <div style="flex:1;min-width:250px">
             <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
               <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,0.22);border:1px solid rgba(253,230,138,0.5);color:#fde68a;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:800">
-                🎥 ${esc(isAr ? 'خطبة وصلاة الجمعة · المسجد النبوي الشريف' : 'Friday Prayer & Khutbah · Al-Masjid an-Nabawi')}
+                🎙️ ${esc(isAr ? 'تسجيل خطبة وصلاة الجمعة · المسجد النبوي الشريف' : 'Recorded Friday Khutbah · Al-Masjid an-Nabawi')}
               </span>
               ${freshnessHtml}
             </div>
             <h2 style="margin:0 0 4px;font-size:21px;color:#fff">
-              ${esc(isAr ? 'خطبة وصلاة الجمعة السابقة' : 'Previous Friday Prayer & Khutbah')}
+              ${esc(isAr ? 'تسجيل خطبة وصلاة الجمعة السابقة' : 'Recorded Previous Friday Prayer & Khutbah')}
             </h2>
             <div style="font-size:13px;color:#d1fae5">
               📅 ${esc(isAr ? 'الجمعة' : 'Friday')} · <b>${esc(dateStr)}</b>${hijriTxt ? ` · <span style="color:#fde68a;font-weight:700">${esc(hijriTxt)}</span>` : ''}
@@ -722,30 +830,50 @@
         </div>
 
         <div class="mg-online-video-only" style="margin-bottom:12px">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
-            <button type="button" class="btn btn-gold" id="${esc(targetSlot)}_tabPrimary" style="font-size:12.5px;padding:6px 12px" onclick="MG_IMAMS.switchFridayPlayerMode('${esc(targetSlot)}', 'primary')">
-              ${isEn ? '▶ Friday Khutbah (English)' : '🔴 ' + esc(isAr ? 'البث الرسمي للمسجد النبوي (بالعربية)' : 'Official Broadcast (Arabic + CC)')}
-            </button>
-            <button type="button" class="btn btn-outline" id="${esc(targetSlot)}_tabAlt" style="font-size:12.5px;padding:6px 12px;color:#fff;border-color:rgba(255,255,255,.45)" onclick="MG_IMAMS.switchFridayPlayerMode('${esc(targetSlot)}', 'alt')">
-              ${isEn ? '🔴 Live — Sunnah TV (Arabic)' : '🌐 ' + esc(isAr ? 'تسجيل خطبة الجمعة (مترجمة للإنجليزية)' : 'English Friday Khutbah Recording')}
-            </button>
-            <span class="badge" style="font-size:11px;background:rgba(255,255,255,0.14);color:#ecfdf5">${esc(isAr ? `اللغة النشطة: ${curLang.toUpperCase()}` : `Active Language: ${curLang.toUpperCase()}`)}</span>
-          </div>
-          <div style="position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#04150e;border:1.5px solid rgba(253,230,138,0.45)">
-            <iframe id="${esc(targetSlot)}_playerFrame" class="mg-video-iframe"
-                    src="${esc(isOnlineNow ? embedUrl : 'about:blank')}"
-                    data-mg-video-src="${esc(embedUrl)}"
-                    title="${esc(isAr ? 'خطبة وصلاة الجمعة — المسجد النبوي الشريف' : 'Friday Khutbah — Al-Masjid an-Nabawi')}"
-                    style="position:absolute;inset:0;width:100%;height:100%;border:0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                    allowfullscreen loading="lazy"></iframe>
-          </div>
+          ${primaryVid ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+              ${availableLangs.map(l => {
+                const isActive = l.code === primaryVid.lang;
+                return `<button type="button" class="btn ${isActive ? 'btn-gold' : 'btn-outline'}" data-fri-lang-btn="${esc(l.code)}" style="font-size:12px;padding:5px 11px;${isActive ? '' : 'color:#fff;border-color:rgba(255,255,255,.45)'}" onclick="MG_IMAMS.switchFridayPlayerLang('${esc(targetSlot)}', '${esc(l.code)}')">
+                  ▶ ${esc(l.label)}
+                </button>`;
+              }).join('')}
+              <span class="badge" style="font-size:11px;background:rgba(16,185,129,0.22);color:#d1fae5;border:1px solid rgba(110,231,183,0.45)">
+                ${esc(primaryVid.isExact
+                  ? (isAr ? `تسجيل بلغتك المختارة (${curLangLabel})` : `Recorded in your language (${curLangLabel})`)
+                  : (isAr ? `لا يوجد تسجيل موثّق بـ (${curLangLabel}) حالياً — يُعرض تسجيل (${recLangLabel}) مع تفعيل الترجمة CC` : `No verified recording in ${curLangLabel} yet — showing ${recLangLabel} recording with CC`))}
+              </span>
+            </div>
+            <div style="position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#04150e;border:1.5px solid rgba(253,230,138,0.45)">
+              <iframe id="${esc(targetSlot)}_playerFrame" class="mg-video-iframe"
+                      src="${esc(isOnlineNow ? embedUrl : 'about:blank')}"
+                      data-mg-video-src="${esc(embedUrl)}"
+                      title="${esc(primaryVid.title || (isAr ? 'تسجيل خطبة وصلاة الجمعة — المسجد النبوي الشريف' : 'Recorded Friday Khutbah — Al-Masjid an-Nabawi'))}"
+                      style="position:absolute;inset:0;width:100%;height:100%;border:0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                      allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div id="${esc(targetSlot)}_recMeta" style="font-size:12px;color:#fef3c7;margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+              <span>🎬 ${esc(primaryVid.title || '')}${primaryVid.channel ? ` · ${esc(primaryVid.channel)}` : ''}${primaryVid.date ? ` · ${esc(primaryVid.date)}` : ''}</span>
+              <a href="${esc(HARAMAIN_LINKS.sunnahTvLive)}" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;font-weight:700">${esc(isAr ? '🔴 البث المباشر (خارج التسجيل) ↗' : '🔴 Live Broadcast (separate) ↗')}</a>
+            </div>
+          ` : `
+            <div style="padding:18px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(253,230,138,0.45);text-align:center;color:#fef3c7;font-size:13.5px;line-height:1.7">
+              <div>${esc(isAr
+                ? 'لا يوجد تسجيل فيديو صالح وموثّق لخطبة الجمعة متاح حالياً (تم إخفاء أي رابط بث مباشر أو فيديو معطّل/محذوف تلقائياً).'
+                : 'No verified recorded Friday Khutbah video is currently available (live streams and broken/deleted links are hidden automatically).')}</div>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+                <a class="btn btn-gold" style="font-size:12.5px;text-decoration:none" href="${esc(ytSearchUrl)}" target="_blank" rel="noopener">▶ ${esc(isAr ? `ابحث عن تسجيل خطبة الجمعة (${dateStr}) ↗` : `Search recorded Khutbah (${dateStr}) ↗`)}</a>
+                <a class="btn btn-outline" style="font-size:12.5px;color:#fff;border-color:rgba(255,255,255,.45);text-decoration:none" href="https://haramain.prh.gov.sa/ar/speeches" target="_blank" rel="noopener">🎙️ ${esc(isAr ? 'صفحة خطب الجمعة الرسمية ↗' : 'Official Khutbahs Page ↗')}</a>
+              </div>
+            </div>
+          `}
         </div>
 
         <div style="font-size:11.5px;color:#a7f3d0;line-height:1.6">
           ${esc(isAr
-            ? 'النسخة العربية تعرض بث قناة السنة النبوية الرسمي من المسجد النبوي بالعربية (وللإنجليزية خطبة الجمعة الإنجليزية، ولباقي اللغات الـ14 الصوت الأصلي مع تفعيل الترجمة CC). يتوقف الفيديو تلقائياً عند التمرير بعيداً عنه.'
-            : 'Arabic displays the official Prophet’s Mosque Arabic broadcast; English displays the English Friday Khutbah recording; other languages default to original Arabic with CC preference. Video auto-pauses when scrolled out of view.')}
+            ? 'يعرض هذا القسم التسجيل فقط (وليس البث المباشر) حسب اللغة المختارة، وتُفحص جميع الفيديوهات يومياً لإخفاء أي مقطع محذوف أو معطّل تلقائياً وتنبيه المدير.'
+            : 'This player displays the recorded Khutbah only (not live), matched to your selected language. All videos are health-checked daily; broken/deleted ones are hidden automatically and flagged for the admin.')}
         </div>
       </div>
     `;
@@ -820,15 +948,19 @@
       global.MG_I18N.scheduleDomTranslation(global.currentLang);
     }
 
-    // Fetch live PRH API & static snapshot IN PARALLEL so it resolves as fast as possible
+    // Fetch live PRH API, static snapshot, and recorded Friday Khutbahs IN PARALLEL
     const liveP = fetchLiveDayFromPrh(targetDate);
     const snapP = ensureSnapshotLoaded();
-    const [snapSt, liveDay] = await Promise.all([snapP, liveP]);
+    const friRecP = ensureFridayRecordingsLoaded();
+    const [snapSt, liveDay] = await Promise.all([snapP, liveP, friRecP]);
     if (!host.isConnected) return;
     if (host.dataset.selectedFriday && host.dataset.selectedFriday !== targetDate) return;
     const finalDay = liveDay || (snapSt && snapSt.days && snapSt.days[targetDate]) || cachedDay || null;
     host.innerHTML = renderFridayKhutbahMarkup(targetDate, finalDay, targetSlot, true);
     updateBottomFridayExternalFooter(targetDate, finalDay);
+    const curLang = String(global.currentLang || 'ar').toLowerCase().split(/[-_]/)[0];
+    const activeVid = getFridayEmbedForLang(curLang);
+    if (activeVid && activeVid.id) verifyFridayVideoLiveInClient(activeVid.id, targetSlot, targetDate, finalDay);
     if (global.currentLang !== 'ar' && global.MG_I18N && global.MG_I18N.scheduleDomTranslation) {
       global.MG_I18N.scheduleDomTranslation(global.currentLang);
     }
@@ -1474,32 +1606,37 @@
       liveFetchedDates.delete(dateStr);
       mountFridayKhutbahSection(dateStr, slotId);
     },
-    switchFridayPlayerMode(slotId, mode) {
+    switchFridayPlayerLang(slotId, langCode) {
       const targetSlot = slotId || 'haramainFridaySlot';
       const frame = document.getElementById(targetSlot + '_playerFrame');
-      const tabPrimary = document.getElementById(targetSlot + '_tabPrimary');
-      const tabAlt = document.getElementById(targetSlot + '_tabAlt');
+      const meta = document.getElementById(targetSlot + '_recMeta');
+      const host = document.getElementById(targetSlot);
       if (!frame) return;
-      const curLang = String(global.currentLang || 'ar').toLowerCase().split(/[-_]/)[0];
-      const isEn = curLang === 'en';
-      const isAlt = mode === 'alt';
-      const vid = isEn
-        ? (isAlt ? HARAMAIN_LINKS.sunnahLiveEmbedId : HARAMAIN_LINKS.fridayEmbedId)
-        : (isAlt ? HARAMAIN_LINKS.fridayEmbedId : HARAMAIN_LINKS.sunnahLiveEmbedId);
-      const url = `https://www.youtube.com/embed/${vid}?enablejsapi=1&playsinline=1&modestbranding=1&rel=0&cc_load_policy=1&cc_lang_pref=${encodeURIComponent(curLang)}&hl=${encodeURIComponent(curLang)}`;
+      const vidObj = getFridayEmbedForLang(langCode, langCode);
+      if (!vidObj || !vidObj.id) return;
+      const url = `https://www.youtube.com/embed/${vidObj.id}?enablejsapi=1&playsinline=1&modestbranding=1&rel=0&cc_load_policy=1&cc_lang_pref=${encodeURIComponent(langCode)}&hl=${encodeURIComponent(langCode)}`;
       frame.setAttribute('data-mg-video-src', url);
       const isOnline = (global.MG_OFFLINE && typeof global.MG_OFFLINE.isOnline === 'function')
         ? global.MG_OFFLINE.isOnline()
         : (typeof navigator === 'undefined' || navigator.onLine !== false);
       frame.src = isOnline ? url : 'about:blank';
-      if (tabPrimary && tabAlt) {
-        tabPrimary.className = isAlt ? 'btn btn-outline' : 'btn btn-gold';
-        tabPrimary.style.color = isAlt ? '#fff' : '';
-        tabPrimary.style.borderColor = isAlt ? 'rgba(255,255,255,.45)' : '';
-        tabAlt.className = isAlt ? 'btn btn-gold' : 'btn btn-outline';
-        tabAlt.style.color = isAlt ? '' : '#fff';
-        tabAlt.style.borderColor = isAlt ? '' : 'rgba(255,255,255,.45)';
+      if (meta) {
+        const esc = global.esc || (s => String(s || ''));
+        const isAr = (global.currentLang || 'ar') === 'ar';
+        meta.innerHTML = `<span>🎬 ${esc(vidObj.title || '')}${vidObj.channel ? ` · ${esc(vidObj.channel)}` : ''}${vidObj.date ? ` · ${esc(vidObj.date)}` : ''}</span><a href="${esc(HARAMAIN_LINKS.sunnahTvLive)}" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;font-weight:700">${esc(isAr ? '🔴 البث المباشر (خارج التسجيل) ↗' : '🔴 Live Broadcast (separate) ↗')}</a>`;
       }
+      if (host) {
+        host.querySelectorAll('[data-fri-lang-btn]').forEach(btn => {
+          const active = btn.getAttribute('data-fri-lang-btn') === langCode;
+          btn.className = active ? 'btn btn-gold' : 'btn btn-outline';
+          btn.style.color = active ? '' : '#fff';
+          btn.style.borderColor = active ? '' : 'rgba(255,255,255,.45)';
+        });
+      }
+    },
+    switchFridayPlayerMode(slotId, mode) {
+      const curLang = String(global.currentLang || 'ar').toLowerCase().split(/[-_]/)[0];
+      this.switchFridayPlayerLang(slotId, mode === 'alt' ? (curLang === 'en' ? 'ar' : 'en') : curLang);
     },
     selectUnifiedDay(hostId, dateStr) {
       mountUnifiedPrayerImamsBar(hostId, dateStr);

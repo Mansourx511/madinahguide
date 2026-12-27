@@ -189,9 +189,27 @@ async function renderAdminShell() {
   const isAdmin = adminUser.role === 'ADMIN';
   let statsHtml = '';
   if (isAdmin) {
-    const st = await reqJson('/api/admin/stats');
+    const [st, vhRes] = await Promise.all([
+      reqJson('/api/admin/stats'),
+      reqJson('/api/admin/video-health'),
+    ]);
     const s = st.j.stats || {};
+    const vh = (vhRes && vhRes.ok && vhRes.j && vhRes.j.health) ? vhRes.j.health : null;
+    const vhSum = (vh && vh.summary) || {};
+    const brokenCnt = Number(vhSum.broken || 0);
+    const liveCnt = Number(vhSum.live_flagged || 0);
+    const alertBannerHtml = (brokenCnt > 0 || liveCnt > 0) ? `
+      <div class="card" style="margin:0 0 12px;border:1.5px solid #dc2626;background:#fef2f2;color:#991b1b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <b>🚨 تنبيه فحص الفيديوهات اليومي:</b>
+          يوجد <b>${brokenCnt}</b> فيديو معطّل/محذوف (تم إخفاؤه تلقائياً من الموقع)
+          ${liveCnt > 0 ? `و<b>${liveCnt}</b> فيديو موسوم كبث مباشر في قسم تسجيل الجمعة` : ''}.
+        </div>
+        <button type="button" class="btn btn-danger" onclick="adminTab='video_health';renderAdminTab()">🎬 مراجعة واستبدال الفيديوهات</button>
+      </div>
+    ` : '';
     statsHtml = `
+      ${alertBannerHtml}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px">
         <div class="card" style="margin:0"><div style="font-size:22px;font-weight:900;color:#0f3d2e">${s.unique_visitors || 0}</div><div style="font-size:12px;color:#6b7280">👥 الزوار الفريدون</div></div>
         <div class="card" style="margin:0"><div style="font-size:22px;font-weight:900">${s.places || 0}</div><div style="font-size:12px;color:#6b7280">إجمالي الأماكن</div></div>
@@ -199,6 +217,7 @@ async function renderAdminShell() {
         <div class="card" style="margin:0"><div style="font-size:22px;font-weight:900;color:#b45309">${s.pending_places || 0}</div><div style="font-size:12px;color:#6b7280">أماكن بانتظار الاعتماد</div></div>
         <div class="card" style="margin:0"><div style="font-size:22px;font-weight:900;color:#b45309">${s.pending_reviews || 0}</div><div style="font-size:12px;color:#6b7280">تعليقات بانتظار المراجعة</div></div>
         <div class="card" style="margin:0;cursor:pointer" onclick="adminTab='visitor_reviews';renderAdminTab()"><div style="font-size:22px;font-weight:900;color:#0f766e">${s.pending_videos || 0}</div><div style="font-size:12px;color:#6b7280">🎬 مقترحات فيديو من الزوار</div></div>
+        <div class="card" style="margin:0;cursor:pointer" onclick="adminTab='video_health';renderAdminTab()"><div style="font-size:22px;font-weight:900;color:${(brokenCnt + liveCnt) > 0 ? '#dc2626' : '#15803d'}">${brokenCnt + liveCnt}</div><div style="font-size:12px;color:#6b7280">${(brokenCnt + liveCnt) > 0 ? '🚨 فيديوهات تحتاج تدخّل' : '✅ صحة الفيديوهات'}</div></div>
         <div class="card" style="margin:0"><div style="font-size:22px;font-weight:900;color:#b45309">${s.pending_menus || 0}</div><div style="font-size:12px;color:#6b7280">قوائم طعام بانتظار الاعتماد</div></div>
       </div>
     `;
@@ -220,6 +239,7 @@ async function renderAdminShell() {
         ${isAdmin ? `<button class="btn ${adminTab==='about'?'btn-green':'btn-soft'}" onclick="adminTab='about';renderAdminTab()">ℹ️ نبذة عن التطبيق</button>` : ''}
         ${isAdmin ? `<button class="btn ${adminTab==='logs'?'btn-green':'btn-soft'}" onclick="adminTab='logs';renderAdminTab()">📜 سجل العمليات</button>` : ''}
         ${isAdmin ? `<button class="btn ${adminTab==='analytics'?'btn-green':'btn-soft'}" onclick="adminTab='analytics';renderAdminTab()">📊 إحصائيات الزوار (IP والأجهزة)</button>` : ''}
+        ${isAdmin ? `<button class="btn ${adminTab==='video_health'?'btn-green':'btn-soft'}" onclick="adminTab='video_health';renderAdminTab()">🎬 صحة الفيديوهات وخطب الجمعة</button>` : ''}
       </div>
     </div>
     ${statsHtml}
@@ -243,6 +263,7 @@ async function renderAdminTab() {
   else if (adminTab === 'about') await renderAboutTab(box);
   else if (adminTab === 'logs') await renderLogsTab(box);
   else if (adminTab === 'analytics') await renderAnalyticsTab(box);
+  else if (adminTab === 'video_health') await renderVideoHealthTab(box);
 }
 
 let adminPlacesCache = [];
@@ -2936,4 +2957,215 @@ async function seedSampleAnalytics() {
     }).catch(() => {});
   }
   renderAdminTab();
+}
+
+const ADMIN_FRIDAY_LANGS = [
+  { code: 'ar', label: '🇸🇦 العربية (ar)' },
+  { code: 'en', label: '🇬🇧 English (en)' },
+  { code: 'ur', label: '🇵🇰 اردو (ur)' },
+  { code: 'id', label: '🇮🇩 Bahasa Indonesia (id)' },
+  { code: 'ms', label: '🇲🇾 Bahasa Melayu (ms)' },
+  { code: 'tr', label: '🇹🇷 Türkçe (tr)' },
+  { code: 'fr', label: '🇫🇷 Français (fr)' },
+  { code: 'fa', label: '🇮🇷 فارسی (fa)' },
+  { code: 'bn', label: '🇧🇩 বাংলা (bn)' },
+  { code: 'hi', label: '🇮🇳 हिन्दी (hi)' },
+  { code: 'es', label: '🇪🇸 Español (es)' },
+  { code: 'de', label: '🇩🇪 Deutsch (de)' },
+  { code: 'ru', label: '🇷🇺 Русский (ru)' },
+  { code: 'zh', label: '🇨🇳 中文 (zh)' },
+];
+
+function extractAdminYtId(raw) {
+  const s = String(raw || '').trim();
+  const m = s.match(/(?:v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/) || s.match(/^([A-Za-z0-9_-]{11})$/);
+  return m ? m[1] : '';
+}
+
+async function testFridayVideoOembed(langCode) {
+  const inp = document.getElementById('friVid_' + langCode);
+  const st = document.getElementById('friSt_' + langCode);
+  const ttl = document.getElementById('friTitle_' + langCode);
+  if (!inp || !st) return;
+  const id = extractAdminYtId(inp.value);
+  if (!id) {
+    st.innerHTML = '<span class="badge" style="background:#fee2e2;color:#991b1b">رابط غير صالح</span>';
+    return;
+  }
+  st.innerHTML = '<span class="badge badge-soft">جاري الفحص...</span>';
+  try {
+    const r = await fetch('https://www.youtube.com/oembed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id) + '&format=json');
+    if (r.status === 200) {
+      const j = await r.json().catch(() => ({}));
+      if (ttl && !ttl.value.trim() && j.title) ttl.value = j.title;
+      st.innerHTML = `<span class="badge badge-green">✅ يعمل (${esc(j.author_name || 'YouTube')})</span>`;
+    } else if (r.status === 404) {
+      st.innerHTML = '<span class="badge" style="background:#fee2e2;color:#991b1b">❌ محذوف (404)</span>';
+    } else if (r.status === 401 || r.status === 403) {
+      st.innerHTML = `<span class="badge" style="background:#fee2e2;color:#991b1b">❌ خاص / ممنوع التضمين (${r.status})</span>`;
+    } else {
+      st.innerHTML = `<span class="badge" style="background:#fef3c7;color:#92400e">⚠️ حالة HTTP ${r.status}</span>`;
+    }
+  } catch (_) {
+    st.innerHTML = '<span class="badge" style="background:#fef3c7;color:#92400e">⚠️ تعذر الاتصال بيوتيوب</span>';
+  }
+}
+
+async function saveFridayRecordingsAdmin(ev) {
+  ev.preventDefault();
+  const msg = document.getElementById('friSaveMsg');
+  const btn = document.getElementById('friSaveBtn');
+  const recordings = {};
+  for (const l of ADMIN_FRIDAY_LANGS) {
+    const inp = document.getElementById('friVid_' + l.code);
+    const ttl = document.getElementById('friTitle_' + l.code);
+    const ch = document.getElementById('friChan_' + l.code);
+    const dt = document.getElementById('friDate_' + l.code);
+    const vid = extractAdminYtId(inp ? inp.value : '');
+    recordings[l.code] = {
+      video_id: vid,
+      title: ttl ? ttl.value.trim() : '',
+      channel: ch ? ch.value.trim() : '',
+      date: dt ? dt.value.trim() : '',
+      is_live: false,
+    };
+  }
+  const body = {
+    latest_date: (document.getElementById('friLatestDate') || {}).value || '',
+    khateeb_ar: (document.getElementById('friKhateebAr') || {}).value || '',
+    khateeb_en: (document.getElementById('friKhateebEn') || {}).value || '',
+    recordings,
+  };
+  if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الحفظ...'; }
+  const r = await reqJson('/api/admin/friday-recordings', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (btn) { btn.disabled = false; btn.textContent = '💾 حفظ تسجيلات الجمعة لجميع اللغات'; }
+  if (msg) {
+    msg.innerHTML = r.ok
+      ? '<span style="color:#15803d;font-weight:800">✅ تم الحفظ في الموقع المباشر فوراً! ستُعرض التسجيلات الجديدة حسب لغة كل زائر.</span>'
+      : '<span style="color:#b91c1c;font-weight:800">❌ تعذّر الحفظ — تأكد من تسجيل دخول المدير.</span>';
+  }
+}
+
+async function renderVideoHealthTab(box) {
+  box.innerHTML = '<div class="card">جاري تحميل تقرير صحة الفيديوهات وخطب الجمعة...</div>';
+  const r = await reqJson('/api/admin/video-health');
+  if (!r.ok) {
+    box.innerHTML = '<div class="card" style="color:#b91c1c">تعذّر تحميل تقرير صحة الفيديوهات.</div>';
+    return;
+  }
+  const h = (r.j && r.j.health) || {};
+  const s = h.summary || {};
+  const broken = Array.isArray(h.broken) ? h.broken : [];
+  const liveFlagged = Array.isArray(h.live_flagged) ? h.live_flagged : [];
+  const fri = (r.j && r.j.friday) || {};
+  const recs = fri.recordings || {};
+  const friHealth = h.friday_recordings || {};
+
+  const checkedTxt = h.checked_at ? esc(String(h.checked_at).replace('T', ' ').slice(0, 19) + ' UTC') : 'لم يتم الفحص بعد';
+
+  const brokenRows = broken.length
+    ? broken.map(b => `
+        <tr>
+          <td><a href="${esc(b.url)}" target="_blank" rel="noopener"><code>${esc(b.video_id)}</code> ↗</a></td>
+          <td><span class="badge" style="background:#fee2e2;color:#991b1b">${esc(b.reason || 'Broken')}</span></td>
+          <td>${esc(b.title || '—')}</td>
+          <td>${esc((b.refs || []).map(x => `${x.place} (${x.lang})`).join('، '))}</td>
+        </tr>`).join('')
+    : '<tr><td colspan="4" style="text-align:center;color:#15803d;font-weight:700">✅ لا توجد فيديوهات معطّلة أو محذوفة حالياً.</td></tr>';
+
+  const liveRows = liveFlagged.length
+    ? liveFlagged.map(l => `
+        <tr>
+          <td><a href="${esc(l.url)}" target="_blank" rel="noopener"><code>${esc(l.video_id)}</code> ↗</a></td>
+          <td><span class="badge" style="background:#fef3c7;color:#92400e">${esc(l.reason || 'LIVE')}</span></td>
+          <td>${esc(l.title || '—')}</td>
+          <td>${esc((l.refs || []).map(x => `${x.place} (${x.lang})`).join('، '))}</td>
+        </tr>`).join('')
+    : '<tr><td colspan="4" style="text-align:center;color:#15803d;font-weight:700">✅ لا توجد روابط بث مباشر خاطئة ضمن التسجيلات.</td></tr>';
+
+  const langFormRows = ADMIN_FRIDAY_LANGS.map(l => {
+    const cur = recs[l.code] || {};
+    const fh = friHealth[l.code] || {};
+    let pill = '<span class="badge badge-soft">غير مضاف</span>';
+    if (cur.video_id) {
+      if (fh.status === 'ok') pill = '<span class="badge badge-green">✅ يعمل (مسجّل)</span>';
+      else if (fh.status === 'broken') pill = '<span class="badge" style="background:#fee2e2;color:#991b1b">❌ معطّل/محذوف</span>';
+      else if (fh.status === 'live_flagged') pill = '<span class="badge" style="background:#fef3c7;color:#92400e">🔴 بث مباشر — مرفوض</span>';
+      else pill = '<span class="badge badge-soft">بانتظار الفحص</span>';
+    }
+    return `
+      <tr>
+        <td style="white-space:nowrap;font-weight:800">${esc(l.label)}</td>
+        <td><input class="input" id="friVid_${l.code}" dir="ltr" style="min-width:170px;font-family:monospace;font-size:12px" value="${esc(cur.video_id || '')}" placeholder="YouTube URL أو ID" /></td>
+        <td><input class="input" id="friTitle_${l.code}" style="min-width:190px;font-size:12px" value="${esc(cur.title || '')}" placeholder="عنوان التسجيل" /></td>
+        <td><input class="input" id="friChan_${l.code}" style="min-width:130px;font-size:12px" value="${esc(cur.channel || '')}" placeholder="اسم القناة" /></td>
+        <td><input class="input" id="friDate_${l.code}" dir="ltr" style="width:110px;font-size:12px" value="${esc(cur.date || '')}" placeholder="YYYY-MM-DD" /></td>
+        <td id="friSt_${l.code}">${pill}</td>
+        <td><button type="button" class="btn btn-soft" style="padding:5px 9px;font-size:12px" onclick="testFridayVideoOembed('${l.code}')">🔍 فحص</button></td>
+      </tr>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">
+      <div class="card" style="margin:0"><div style="font-size:20px;font-weight:900">${s.total_unique || 0}</div><div style="font-size:12px;color:#6b7280">إجمالي الفيديوهات المفحوصة</div></div>
+      <div class="card" style="margin:0"><div style="font-size:20px;font-weight:900;color:#15803d">${s.ok || 0}</div><div style="font-size:12px;color:#6b7280">✅ تعمل وتقبل التضمين</div></div>
+      <div class="card" style="margin:0"><div style="font-size:20px;font-weight:900;color:${(s.broken || 0) > 0 ? '#dc2626' : '#15803d'}">${s.broken || 0}</div><div style="font-size:12px;color:#6b7280">❌ معطّلة/محذوفة (مخفية تلقائياً)</div></div>
+      <div class="card" style="margin:0"><div style="font-size:20px;font-weight:900;color:${(s.live_flagged || 0) > 0 ? '#d97706' : '#15803d'}">${s.live_flagged || 0}</div><div style="font-size:12px;color:#6b7280">🔴 بث مباشر مرفوض</div></div>
+      <div class="card" style="margin:0"><div style="font-size:20px;font-weight:900;color:#0f766e">${s.friday_healthy_langs || 0} / 14</div><div style="font-size:12px;color:#6b7280">🎙️ لغات خطبة الجمعة المسجّلة</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h3 style="margin:0">🚨 الفيديوهات المعطّلة / المحذوفة (أُخفيت تلقائياً من الموقع)</h3>
+        <span class="badge badge-soft">آخر فحص تلقائي: ${checkedTxt}</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:12.5px;color:#4b5563">
+        يعمل الفحص التلقائي يومياً الساعة 6:00 صباحاً بتوقيت المدينة عبر GitHub Actions (<code>check-videos.yml</code>)، ويُخفي الفيديوهات المحذوفة أو الخاصة تلقائياً ويُنشئ Issue تنبيهي يُرسل إلى بريد مالك المستودع.
+      </p>
+      <div style="overflow:auto">
+        <table class="table" style="width:100%;font-size:12.5px">
+          <thead><tr><th>معرّف الفيديو</th><th>السبب</th><th>العنوان</th><th>المكان / اللغة</th></tr></thead>
+          <tbody>${brokenRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="margin:0 0 10px">🔴 فيديوهات بث مباشر مرفوضة في قسم التسجيلات</h3>
+      <div style="overflow:auto">
+        <table class="table" style="width:100%;font-size:12.5px">
+          <thead><tr><th>معرّف الفيديو</th><th>الحالة</th><th>العنوان</th><th>المكان / اللغة</th></tr></thead>
+          <tbody>${liveRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 6px">🎙️ إدارة تسجيلات خطبة الجمعة باللغات الـ 14 (تسجيل فقط — ليس بثاً مباشراً)</h3>
+      <p style="margin:0 0 12px;font-size:12.5px;color:#4b5563">
+        أضف أو حدّث رابط/معرّف فيديو يوتيوب <b>مسجّل</b> لكل لغة. عند فتح الزائر للموقع يظهر له تسجيل خطبة الجمعة المطابق للغته مباشرةً؛ وإن لم يتوفر تسجيل لتلك اللغة يُعرض التسجيل العربي المسجّل مع تفعيل الترجمة (CC) تلقائياً.
+      </p>
+      <form onsubmit="saveFridayRecordingsAdmin(event)">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:12px">
+          <div><label style="font-size:12px;font-weight:700">تاريخ آخر جمعة</label><input class="input" id="friLatestDate" dir="ltr" value="${esc(fri.latest_date || '')}" placeholder="2026-12-25" /></div>
+          <div><label style="font-size:12px;font-weight:700">الخطيب (بالعربية)</label><input class="input" id="friKhateebAr" value="${esc(fri.khateeb_ar || '')}" placeholder="د. عبدالباري بن عواض الثبيتي" /></div>
+          <div><label style="font-size:12px;font-weight:700">الخطيب (بالإنجليزية)</label><input class="input" id="friKhateebEn" dir="ltr" value="${esc(fri.khateeb_en || '')}" placeholder="Dr. Abdulbari Al-Thubaiti" /></div>
+        </div>
+        <div style="overflow:auto">
+          <table class="table" style="width:100%;font-size:12.5px">
+            <thead><tr><th>اللغة</th><th>رابط / معرّف YouTube</th><th>العنوان</th><th>القناة</th><th>التاريخ</th><th>الحالة</th><th>اختبار</th></tr></thead>
+            <tbody>${langFormRows}</tbody>
+          </table>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px">
+          <button type="submit" class="btn btn-green" id="friSaveBtn">💾 حفظ تسجيلات الجمعة لجميع اللغات</button>
+          <span id="friSaveMsg" style="font-size:13px"></span>
+        </div>
+      </form>
+    </div>
+  `;
 }

@@ -1,0 +1,165 @@
+{
+  "checked_at": "2026-12-27T19:05:13.908Z",
+  "summary": {
+    "total_unique": 278,
+    "ok": 277,
+    "broken": 1,
+    "live_flagged": 0,
+    "transient_errors": 0,
+    "hidden_count": 1,
+    "friday_configured_langs": 12,
+    "friday_healthy_langs": 12
+  },
+  "hidden_video_ids": [
+    "DoKgqoAqeLI"
+  ],
+  "friday_live_ids": [],
+  "friday_recordings": {
+    "ar": {
+      "video_id": "tk4BTCX5H7A",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "خطبتي و صلاة الجمعة من المسجد النبوي الشريف بالمدينة المنورة  - 1448/07/09هـ",
+      "author": "قناة السنة النبوية",
+      "reason": "OK"
+    },
+    "en": {
+      "video_id": "u_tXt-NoZIQ",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "The Friday Sermon Delivered From the Prophet's Mosque [1448-07-16] ( English - الإنجليزية )",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "ur": {
+      "video_id": "7_K4nS3wri4",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "خطبۂ جمعہ مسجد النبوي [1448-04-14] ( اردو - الاوردية )",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "id": {
+      "video_id": "Wg0KJ3N1lIE",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "Khutbah Jumat dari Masjid Nabawi [1448-07-16] ( Indonesia - الإندونيسية )",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "ms": {
+      "video_id": "X6FrlaAxemk",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "Khutbah Jumaat dari Masjid Nabawi [1448-07-16] ( Melayu - الملايوية )",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "tr": {
+      "video_id": "9DXERP8UaXs",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "Mescid-i Nebevi’den Cuma Hutbesi [1448-04-14] ( Türkçe - التركية )",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "fr": {
+      "video_id": "xf0r2sdhVHQ",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "Sermon du vendredi prononcédepuis la Mosquée Prophétique [1448-07-16] ( Français - الفرنسية)",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "fa": {
+      "video_id": "cVAy8M9eCeQ",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "خطبه‌‌ی جمعه از مسجد نبوی [1448-04-14] ( فارسی - الفارسية )",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "bn": {
+      "video_id": "wo_Zo34mb78",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "মাসজিদে নববীতে প্রদত্ত জুমুআর খুতবা [1448-04-14] ( বাংলা - البنغالية)",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "hi": {
+      "video_id": "",
+      "status": "missing",
+      "ok": false,
+      "is_live": false,
+      "reason": "No recording configured yet"
+    },
+    "es": {
+      "video_id": "gzSqsZ3UwTQ",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "Sermón del Viernes desde La Noble Mezquita Del Mensajero En Medinah[1448-04-28] (Español-الإسبانية)",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "de": {
+      "video_id": "",
+      "status": "missing",
+      "ok": false,
+      "is_live": false,
+      "reason": "No recording configured yet"
+    },
+    "ru": {
+      "video_id": "3qphAf0xSHA",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "Пятничная проповедь из Мечети Пророка [1448-07-16] ( Русский - الروسية )",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    },
+    "zh": {
+      "video_id": "b_hDNFDBq0o",
+      "status": "ok",
+      "ok": true,
+      "is_live": false,
+      "title": "圣寺主麻演讲 [1448-04-28] ( 中文- الصينية )",
+      "author": "Al-haramain Sermons",
+      "reason": "OK"
+    }
+  },
+  "broken": [
+    {
+      "video_id": "DoKgqoAqeLI",
+      "url": "https://www.youtube.com/watch?v=DoKgqoAqeLI",
+      "status": 404,
+      "title": "Jannat Ki Wadi Madina Mein😱? | Wadi Al Aqeeq 😍♥️",
+      "reason": "Deleted or unavailable (HTTP 404)",
+      "refs": [
+        {
+          "source": "place",
+          "lang": "ur",
+          "place": "wadi-al-aqiq-madinah",
+          "title": "Jannat Ki Wadi Madina Mein😱? | Wadi Al Aqeeq 😍♥️"
+        },
+        {
+          "source": "place",
+          "lang": "ur",
+          "place": "41",
+          "title": "Jannat Ki Wadi Madina Mein😱? | Wadi Al Aqeeq 😍♥️"
+        }
+      ]
+    }
+  ],
+  "live_flagged": []
+}

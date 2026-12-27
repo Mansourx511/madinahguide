@@ -1,0 +1,148 @@
+{
+  "ok": true,
+  "updated_at": "2026-12-27T19:00:00.000Z",
+  "latest_date": "2026-12-25",
+  "latest_hijri": "1448-07-16",
+  "khateeb_ar": "د. عبدالباري بن عواض الثبيتي",
+  "khateeb_en": "Dr. Abdulbari bin Awwad Al-Thubaiti",
+  "source_note": "تسجيلات خطبة الجمعة من القنوات الرسمية (قناة السنة النبوية و Al-haramain Sermons) — وليست بثاً مباشراً. يتم استبدالها أو تحديثها من لوحة الإدارة (/admin.html) وتُفحص يومياً عبر check-videos.yml.",
+  "recordings": {
+    "ar": {
+      "video_id": "tk4BTCX5H7A",
+      "title": "خطبتي وصلاة الجمعة من المسجد النبوي الشريف بالمدينة المنورة - 1448/07/09هـ",
+      "channel": "قناة السنة النبوية",
+      "date": "2026-12-18",
+      "hijri": "1448-07-09",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=tk4BTCX5H7A"
+    },
+    "en": {
+      "video_id": "u_tXt-NoZIQ",
+      "title": "The Friday Sermon Delivered From the Prophet's Mosque [1448-07-16] (English)",
+      "channel": "Al-haramain Sermons",
+      "date": "2026-12-25",
+      "hijri": "1448-07-16",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=u_tXt-NoZIQ"
+    },
+    "ur": {
+      "video_id": "7_K4nS3wri4",
+      "title": "خطبۂ جمعہ مسجد النبوي [1448-04-14] (اردو)",
+      "channel": "Al-haramain Sermons",
+      "date": "",
+      "hijri": "1448-04-14",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=7_K4nS3wri4"
+    },
+    "id": {
+      "video_id": "Wg0KJ3N1lIE",
+      "title": "Khutbah Jumat dari Masjid Nabawi [1448-07-16] (Bahasa Indonesia)",
+      "channel": "Al-haramain Sermons",
+      "date": "2026-12-25",
+      "hijri": "1448-07-16",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=Wg0KJ3N1lIE"
+    },
+    "ms": {
+      "video_id": "X6FrlaAxemk",
+      "title": "Khutbah Jumaat dari Masjid Nabawi [1448-07-16] (Bahasa Melayu)",
+      "channel": "Al-haramain Sermons",
+      "date": "2026-12-25",
+      "hijri": "1448-07-16",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=X6FrlaAxemk"
+    },
+    "tr": {
+      "video_id": "9DXERP8UaXs",
+      "title": "Mescid-i Nebevi'den Cuma Hutbesi [1448-04-14] (Türkçe)",
+      "channel": "Al-haramain Sermons",
+      "date": "",
+      "hijri": "1448-04-14",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=9DXERP8UaXs"
+    },
+    "fr": {
+      "video_id": "xf0r2sdhVHQ",
+      "title": "Sermon du vendredi prononcé depuis la Mosquée Prophétique [1448-07-16] (Français)",
+      "channel": "Al-haramain Sermons",
+      "date": "2026-12-25",
+      "hijri": "1448-07-16",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=xf0r2sdhVHQ"
+    },
+    "fa": {
+      "video_id": "cVAy8M9eCeQ",
+      "title": "خطبه‌ی جمعه از مسجد نبوی [1448-04-14] (فارسی)",
+      "channel": "Al-haramain Sermons",
+      "date": "",
+      "hijri": "1448-04-14",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=cVAy8M9eCeQ"
+    },
+    "bn": {
+      "video_id": "wo_Zo34mb78",
+      "title": "মাসজিদে নববীতে প্রদত্ত জুমুআর খুতবা [1448-04-14] (বাংলা)",
+      "channel": "Al-haramain Sermons",
+      "date": "",
+      "hijri": "1448-04-14",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=wo_Zo34mb78"
+    },
+    "hi": {
+      "video_id": "",
+      "title": "",
+      "channel": "",
+      "date": "",
+      "hijri": "",
+      "is_live": false,
+      "source_url": ""
+    },
+    "es": {
+      "video_id": "gzSqsZ3UwTQ",
+      "title": "Sermón del Viernes desde La Noble Mezquita del Mensajero en Medinah [1448-04-28] (Español)",
+      "channel": "Al-haramain Sermons",
+      "date": "",
+      "hijri": "1448-04-28",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=gzSqsZ3UwTQ"
+    },
+    "de": {
+      "video_id": "",
+      "title": "",
+      "channel": "",
+      "date": "",
+      "hijri": "",
+      "is_live": false,
+      "source_url": ""
+    },
+    "ru": {
+      "video_id": "3qphAf0xSHA",
+      "title": "Пятничная проповедь из Мечети Пророка [1448-07-16] (Русский)",
+      "channel": "Al-haramain Sermons",
+      "date": "2026-12-25",
+      "hijri": "1448-07-16",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=3qphAf0xSHA"
+    },
+    "zh": {
+      "video_id": "b_hDNFDBq0o",
+      "title": "圣寺主麻演讲 [1448-04-28] (中文)",
+      "channel": "Al-haramain Sermons",
+      "date": "",
+      "hijri": "1448-04-28",
+      "is_live": false,
+      "source_url": "https://www.youtube.com/watch?v=b_hDNFDBq0o"
+    }
+  },
+  "archive": [
+    {
+      "date": "2026-12-11",
+      "hijri": "1448-07-02",
+      "lang": "ar",
+      "video_id": "K16Pn5i1wyk",
+      "title": "خطبتي وصلاة الجمعة من المسجد النبوي الشريف بالمدينة المنورة - 1448/07/02هـ",
+      "channel": "قناة السنة النبوية",
+      "is_live": false
+    }
+  ]
+}

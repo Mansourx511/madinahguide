@@ -333,6 +333,7 @@
       festivals: null,
       about: null,
       homePlaces: null,
+      fridayRecordings: null,
       announcements: [],
       visitorPlaces: [],
       healthPatches: {},
@@ -2459,7 +2460,102 @@
       return jsonResponse({ ok: true });
     }
 
+    // 10. Video Health Report & Recorded Friday Khutbahs (14 Languages)
+    if (p === '/api/admin/video-health' && method === 'GET') {
+      const [merged, healthData, fridayBase] = await Promise.all([
+        getMergedData(true),
+        loadVideoHealthJson(true),
+        loadFridayKhutbahsJson(true),
+      ]);
+      const override = (merged.live && merged.live.fridayRecordings && typeof merged.live.fridayRecordings === 'object')
+        ? merged.live.fridayRecordings
+        : null;
+      const mergedRecs = Object.assign({}, (fridayBase && fridayBase.recordings) || {});
+      if (override && override.recordings && typeof override.recordings === 'object') {
+        for (const [lang, val] of Object.entries(override.recordings)) {
+          if (val && typeof val === 'object') mergedRecs[lang] = Object.assign({}, mergedRecs[lang] || {}, val);
+        }
+      }
+      return jsonResponse({
+        ok: true,
+        health: healthData,
+        friday: Object.assign({}, fridayBase || {}, {
+          latest_date: (override && override.latest_date) || (fridayBase && fridayBase.latest_date) || '',
+          khateeb_ar: (override && override.khateeb_ar) || (fridayBase && fridayBase.khateeb_ar) || '',
+          khateeb_en: (override && override.khateeb_en) || (fridayBase && fridayBase.khateeb_en) || '',
+          recordings: mergedRecs,
+          has_admin_override: Boolean(override),
+        }),
+      });
+    }
+
+    if (p === '/api/admin/friday-recordings' && method === 'PUT') {
+      const tok = await getValidIdToken();
+      if (!tok) return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
+      const { fields } = await parseBodyOrFormData(init);
+      const merged = await getMergedData(true);
+      const cleanRecs = {};
+      const rawRecs = (fields && fields.recordings && typeof fields.recordings === 'object') ? fields.recordings : {};
+      for (const [lang, entry] of Object.entries(rawRecs)) {
+        const l = normLang(lang);
+        if (!entry || typeof entry !== 'object') continue;
+        const vid = extractYouTubeId(entry.video_id || entry.url || '');
+        cleanRecs[l] = {
+          video_id: vid || '',
+          title: String(entry.title || '').trim().slice(0, 220),
+          channel: String(entry.channel || '').trim().slice(0, 120),
+          date: String(entry.date || '').trim().slice(0, 20),
+          is_live: false,
+          source_url: vid ? ('https://www.youtube.com/watch?v=' + vid) : '',
+        };
+      }
+      merged.live.fridayRecordings = {
+        updated_at: new Date().toISOString(),
+        latest_date: String(fields.latest_date || '').trim().slice(0, 20),
+        khateeb_ar: String(fields.khateeb_ar || '').trim().slice(0, 120),
+        khateeb_en: String(fields.khateeb_en || '').trim().slice(0, 120),
+        recordings: cleanRecs,
+      };
+      const saveRes = await savePublicLive(merged.live);
+      if (!saveRes.ok) return jsonResponse({ ok: false, error: 'save_failed' }, 500);
+      await appendAuditLog('update_friday_recordings', 'friday_khutbah', null, Object.keys(cleanRecs).filter(k => cleanRecs[k].video_id).join(','));
+      return jsonResponse({ ok: true, fridayRecordings: merged.live.fridayRecordings });
+    }
+
     return jsonResponse({ ok: false, error: 'endpoint_not_implemented' }, 404);
+  }
+
+  let videoHealthCache = null;
+  let videoHealthFetchedAt = 0;
+  let fridayKhutbahsCache = null;
+  let fridayKhutbahsFetchedAt = 0;
+
+  async function loadVideoHealthJson(force = false) {
+    if (!force && videoHealthCache && (Date.now() - videoHealthFetchedAt) < 120000) return videoHealthCache;
+    try {
+      const r = await fetchWithTimeout('/static-api/video-health.json', { cache: 'no-cache' }, 3000);
+      if (r && r.ok) {
+        const j = await r.json();
+        videoHealthCache = j;
+        videoHealthFetchedAt = Date.now();
+        return j;
+      }
+    } catch (_) {}
+    return videoHealthCache || { checked_at: null, summary: {}, hidden_video_ids: [], friday_live_ids: [], broken: [], live_flagged: [], friday_recordings: {} };
+  }
+
+  async function loadFridayKhutbahsJson(force = false) {
+    if (!force && fridayKhutbahsCache && (Date.now() - fridayKhutbahsFetchedAt) < 120000) return fridayKhutbahsCache;
+    try {
+      const r = await fetchWithTimeout('/static-api/friday-khutbahs.json', { cache: 'no-cache' }, 3000);
+      if (r && r.ok) {
+        const j = await r.json();
+        fridayKhutbahsCache = j;
+        fridayKhutbahsFetchedAt = Date.now();
+        return j;
+      }
+    } catch (_) {}
+    return fridayKhutbahsCache || { latest_date: '', recordings: {} };
   }
 
   // ---- Main Intercepted window.fetch ----
@@ -2505,6 +2601,29 @@
       });
     }
     if (p === '/api/visits/ping') return jsonResponse({ ok: true });
+
+    if (p === '/api/friday-khutbahs' && method === 'GET') {
+      const [liveOv, baseJson, healthJson] = await Promise.all([
+        loadPublicLive(false),
+        loadFridayKhutbahsJson(false),
+        loadVideoHealthJson(false),
+      ]);
+      const override = (liveOv && liveOv.fridayRecordings && typeof liveOv.fridayRecordings === 'object') ? liveOv.fridayRecordings : null;
+      const mergedRecs = Object.assign({}, (baseJson && baseJson.recordings) || {});
+      if (override && override.recordings && typeof override.recordings === 'object') {
+        for (const [lang, val] of Object.entries(override.recordings)) {
+          if (val && typeof val === 'object') mergedRecs[lang] = Object.assign({}, mergedRecs[lang] || {}, val);
+        }
+      }
+      return jsonResponse({
+        ok: true,
+        latest_date: (override && override.latest_date) || (baseJson && baseJson.latest_date) || '',
+        khateeb_ar: (override && override.khateeb_ar) || (baseJson && baseJson.khateeb_ar) || '',
+        khateeb_en: (override && override.khateeb_en) || (baseJson && baseJson.khateeb_en) || '',
+        recordings: mergedRecs,
+        health: healthJson || null,
+      });
+    }
 
     // Auth endpoints
     if (p.startsWith('/api/auth/')) {
@@ -2883,8 +3002,12 @@
       const lang = normLang(urlObj.searchParams.get('lang') || 'ar');
       const pl = /^\d+$/.test(key) ? merged.byId.get(Number(key)) : merged.allPlaces.find(x => x.slug === key);
       if (!pl) return jsonResponse({ ok: true, lang, videos: [], youtube_search_url: 'https://www.youtube.com/results?search_query=Madinah' });
-      const rawVids = getPlaceVideos(merged, pl);
-      const vids = rawVids.map(v => {
+      const [rawVids, vh] = await Promise.all([
+        Promise.resolve(getPlaceVideos(merged, pl)),
+        loadVideoHealthJson(false),
+      ]);
+      const hiddenSet = new Set(Array.isArray(vh && vh.hidden_video_ids) ? vh.hidden_video_ids : []);
+      const vids = rawVids.filter(v => v && !hiddenSet.has(v.video_id)).map(v => {
         const isNat = normLang(v.lang) === lang;
         return {
           ...v,

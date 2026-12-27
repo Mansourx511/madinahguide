@@ -1,0 +1,96 @@
+name: Daily Video Health Check & Admin Alert
+
+on:
+  schedule:
+    # Run daily at 03:00 UTC (06:00 AM KSA)
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: fijaj-check-videos
+  cancel-in-progress: false
+
+jobs:
+  check-videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run YouTube video health check
+        id: health
+        run: node scripts/check-videos-health.mjs
+
+      - name: Commit updated video-health.json (hides broken videos on site)
+        run: |
+          if git diff --quiet public/static-api/video-health.json && [ -f public/static-api/video-health.json ] && git ls-files --error-unmatch public/static-api/video-health.json >/dev/null 2>&1; then
+            echo "No changes in video-health.json — skipping commit."
+            exit 0
+          fi
+          git config user.name "fijaj-sync-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/static-api/video-health.json
+          git commit -m "chore(videos): daily health check & auto-hide broken videos [skip ci]"
+          git push origin main
+
+      - name: Alert admin via GitHub Issue if broken or live-flagged videos exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BROKEN: ${{ steps.health.outputs.broken_count }}
+          LIVE_FLAGGED: ${{ steps.health.outputs.live_count }}
+          CHECKED_AT: ${{ steps.health.outputs.checked_at }}
+        run: |
+          TITLE="تنبيه: فيديوهات معطّلة أو محذوفة في موقع فِجَاج"
+          LABEL="video-alert"
+          gh label create "$LABEL" --color "d93f0b" --description "Daily broken/deleted YouTube video alerts" 2>/dev/null || true
+          EXISTING=$(gh issue list --state open --label "$LABEL" --json number --jq '.[0].number // empty')
+
+          if [ "${BROKEN:-0}" -gt 0 ] || [ "${LIVE_FLAGGED:-0}" -gt 0 ]; then
+            BODY=$(node -e '
+              const fs = require("fs");
+              const r = JSON.parse(fs.readFileSync("public/static-api/video-health.json", "utf8"));
+              const lines = [
+                `تاريخ الفحص: \`${r.checked_at}\``,
+                "",
+                `- **فيديوهات معطّلة/محذوفة (أُخفيت تلقائياً من الموقع):** ${r.summary.broken}`,
+                `- **فيديوهات بث مباشر مرفوضة في قسم تسجيل الجمعة:** ${r.summary.live_flagged}`,
+                `- **لغات خطبة الجمعة المسجّلة السليمة:** ${r.summary.friday_healthy_langs} / 14`,
+                "",
+              ];
+              if (r.broken.length) {
+                lines.push("### ❌ الفيديوهات المعطّلة/المحذوفة");
+                for (const b of r.broken.slice(0, 30)) {
+                  const locs = (b.refs || []).map(x => `${x.place} (${x.lang})`).join("، ");
+                  lines.push(`- [\`${b.video_id}\`](${b.url}) — **${b.reason}** — ${locs}`);
+                }
+                lines.push("");
+              }
+              if (r.live_flagged.length) {
+                lines.push("### 🔴 فيديوهات موسومة كبث مباشر");
+                for (const l of r.live_flagged.slice(0, 20)) {
+                  lines.push(`- [\`${l.video_id}\`](${l.url}) — ${l.title} (${l.reason})`);
+                }
+              }
+              lines.push("", "يمكنك استبدال أي فيديو مباشرة من لوحة الإدارة (`/admin.html`) ← تبويب **صحة الفيديوهات وخطب الجمعة**.");
+              console.log(lines.join("\n"));
+            ')
+            if [ -n "$EXISTING" ]; then
+              gh issue comment "$EXISTING" --body "$BODY"
+            else
+              gh issue create --title "$TITLE" --label "$LABEL" --body "$BODY"
+            fi
+          elif [ -n "$EXISTING" ]; then
+            gh issue close "$EXISTING" --comment "✅ تم الفحص في \`$CHECKED_AT\`: جميع الفيديوهات تعمل بشكل سليم ولا توجد روابط معطّلة أو بث مباشر خاطئ."
+          fi

@@ -375,12 +375,30 @@ async function renderPlaceDetail(slug) {
   }
 }
 
+let __mgVideoHealthPromise = null;
+let __mgHiddenVideoIds = new Set();
+function ensureVideoHealthLoaded() {
+  if (__mgVideoHealthPromise) return __mgVideoHealthPromise;
+  __mgVideoHealthPromise = fetch('/static-api/video-health.json', { cache: 'no-cache' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(j => {
+      if (j && Array.isArray(j.hidden_video_ids)) {
+        __mgHiddenVideoIds = new Set(j.hidden_video_ids);
+      }
+      return __mgHiddenVideoIds;
+    })
+    .catch(() => __mgHiddenVideoIds);
+  return __mgVideoHealthPromise;
+}
+
 function buildYouTubeExperienceBlock(videos, searchUrl, containerKey) {
   const isAr = currentLang === 'ar';
-  const list = (Array.isArray(videos) ? videos : []).filter(v => v && v.platform !== 'tiktok' && v.platform !== 'shorts' && !v.is_short);
+  const list = (Array.isArray(videos) ? videos : []).filter(v =>
+    v && v.platform !== 'tiktok' && v.platform !== 'shorts' && !v.is_short && !__mgHiddenVideoIds.has(v.video_id)
+  );
   if (!list.length) {
     return `
-      <p style="margin:8px 0 4px;color:#4b5563;font-size:14px">${esc(isAr ? 'لا يوجد فيديو محفوظ لهذا المعلم حالياً — يتم تشغيل جميع الفيديوهات داخل التطبيق مباشرة فور إضافتها.' : 'No saved video for this place yet — all videos play directly inside the app.')}</p>
+      <p style="margin:8px 0 4px;color:#4b5563;font-size:14px">${esc(isAr ? 'لا يوجد فيديو متاح لهذا المعلم حالياً (تُخفى المقاطع المعطّلة أو المحذوفة تلقائياً).' : 'No available video for this place right now (broken or deleted videos are hidden automatically).')}</p>
     `;
   }
 
@@ -517,6 +535,7 @@ async function loadPlaceVideos(placeId, placeNameHint) {
   }
   box.dataset.videosDeferred = '';
   try {
+    await ensureVideoHealthLoaded();
     const r = await fetch(`/api/places/${encodeURIComponent(placeId)}/videos?lang=${encodeURIComponent(currentLang)}`);
     const d = await r.json().catch(() => null);
     if (!document.getElementById('placeVideosSection')) return;
@@ -838,6 +857,7 @@ async function mountHomeFeaturedVideos(containerId) {
   if (!isOnline) { host.innerHTML = ''; return; }
   const isAr = currentLang === 'ar';
   try {
+    await ensureVideoHealthLoaded();
     if (!__featuredVideosCache) {
       const r = await fetch('/static-api/bundle-details.json?v=39');
       if (!r.ok) return;
@@ -851,7 +871,7 @@ async function mountHomeFeaturedVideos(containerId) {
         const slugKey = !/^\d+$/.test(k) ? k : '';
         const plObj = (slugKey && bySlug[slugKey] && bySlug[slugKey].place) || null;
         for (const v of arr) {
-          if (!v || !v.video_id || seenVid.has(v.video_id)) continue;
+          if (!v || !v.video_id || seenVid.has(v.video_id) || __mgHiddenVideoIds.has(v.video_id)) continue;
           if (!/الريس|rayyis/i.test(String(v.channel || ''))) continue;
           seenVid.add(v.video_id);
           picked.push({
