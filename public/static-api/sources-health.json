@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-28T06:23:23.623Z",
+  "checked_at": "2026-12-28T09:50:26.749Z",
   "ksa_date": "2026-12-28",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 16,
-      "synced_at": "2026-12-28T06:23:23.618Z",
+      "synced_at": "2026-12-28T09:50:26.746Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,32 +17,32 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2026-12-28T06:23:20.680Z",
+      "checked_at": "2026-12-28T09:50:22.779Z",
       "pages": {
         "home": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/"
         },
-        "lessons": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
-        },
         "azan": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/azan"
         },
-        "live": {
+        "lessons": {
           "ok": true,
           "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/live"
+          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
         },
         "speeches": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/speeches"
+        },
+        "live": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/live"
         },
         "hajj_umrah": {
           "ok": true,
@@ -53,15 +53,15 @@
     },
     "madinah_flights": {
       "managed_by": "sync-travel-schedules.yml",
-      "synced_at": "2026-12-28T01:46:49.919Z",
-      "total": 283
+      "synced_at": "2026-12-28T08:57:49.544Z",
+      "total": 277
     },
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
       "serviceDate": "2026-12-28",
-      "synced_at": "2026-12-28T01:48:49.078Z",
-      "departures": 41,
-      "arrivals": 41
+      "synced_at": "2026-12-28T08:59:55.598Z",
+      "departures": 26,
+      "arrivals": 27
     }
   }
 }
