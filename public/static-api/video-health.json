@@ -1,114 +1,100 @@
 {
-  "checked_at": "2026-12-28T11:40:35.025Z",
+  "checked_at": "2026-12-28T11:46:17.026Z",
   "summary": {
     "total_unique": 278,
-    "ok": 263,
-    "broken": 15,
+    "ok": 277,
+    "broken": 1,
     "live_flagged": 0,
     "transient_errors": 0,
-    "hidden_count": 15,
+    "hidden_count": 1,
     "friday_configured_langs": 12,
-    "friday_healthy_langs": 0
+    "friday_healthy_langs": 12
   },
   "hidden_video_ids": [
-    "3qphAf0xSHA",
-    "7_K4nS3wri4",
-    "9DXERP8UaXs",
-    "DoKgqoAqeLI",
-    "K16Pn5i1wyk",
-    "VXsIuJrEsMs",
-    "Wg0KJ3N1lIE",
-    "X6FrlaAxemk",
-    "b_hDNFDBq0o",
-    "cVAy8M9eCeQ",
-    "gzSqsZ3UwTQ",
-    "tk4BTCX5H7A",
-    "u_tXt-NoZIQ",
-    "wo_Zo34mb78",
-    "xf0r2sdhVHQ"
+    "DoKgqoAqeLI"
   ],
   "friday_live_ids": [],
   "friday_recordings": {
     "ar": {
       "video_id": "tk4BTCX5H7A",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "خطبتي و صلاة الجمعة من المسجد النبوي الشريف بالمدينة المنورة  - 1448/07/09هـ",
       "author": "قناة السنة النبوية",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "en": {
       "video_id": "u_tXt-NoZIQ",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "The Friday Sermon Delivered From the Prophet's Mosque [1448-07-16] ( English - الإنجليزية )",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "ur": {
       "video_id": "7_K4nS3wri4",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "خطبۂ جمعہ مسجد النبوي [1448-04-14] ( اردو - الاوردية )",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "id": {
       "video_id": "Wg0KJ3N1lIE",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "Khutbah Jumat dari Masjid Nabawi [1448-07-16] ( Indonesia - الإندونيسية )",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "ms": {
       "video_id": "X6FrlaAxemk",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "Khutbah Jumaat dari Masjid Nabawi [1448-07-16] ( Melayu - الملايوية )",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "tr": {
       "video_id": "9DXERP8UaXs",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "Mescid-i Nebevi’den Cuma Hutbesi [1448-04-14] ( Türkçe - التركية )",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "fr": {
       "video_id": "xf0r2sdhVHQ",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "Sermon du vendredi prononcédepuis la Mosquée Prophétique [1448-07-16] ( Français - الفرنسية)",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "fa": {
       "video_id": "cVAy8M9eCeQ",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "خطبه‌‌ی جمعه از مسجد نبوی [1448-04-14] ( فارسی - الفارسية )",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "bn": {
       "video_id": "wo_Zo34mb78",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "মাসজিদে নববীতে প্রদত্ত জুমুআর খুতবা [1448-04-14] ( বাংলা - البنغالية)",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "hi": {
       "video_id": "",
@@ -119,12 +105,12 @@
     },
     "es": {
       "video_id": "gzSqsZ3UwTQ",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "Sermón del Viernes desde La Noble Mezquita Del Mensajero En Medinah[1448-04-28] (Español-الإسبانية)",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "de": {
       "video_id": "",
@@ -135,240 +121,24 @@
     },
     "ru": {
       "video_id": "3qphAf0xSHA",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "Пятничная проповедь из Мечети Пророка [1448-07-16] ( Русский - الروسية )",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     },
     "zh": {
       "video_id": "b_hDNFDBq0o",
-      "status": "broken",
-      "ok": false,
+      "status": "ok",
+      "ok": true,
       "is_live": false,
       "title": "圣寺主麻演讲 [1448-04-28] ( 中文- الصينية )",
       "author": "Al-haramain Sermons",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)"
+      "reason": "OK"
     }
   },
   "broken": [
-    {
-      "video_id": "tk4BTCX5H7A",
-      "url": "https://www.youtube.com/watch?v=tk4BTCX5H7A",
-      "status": 200,
-      "title": "خطبتي و صلاة الجمعة من المسجد النبوي الشريف بالمدينة المنورة  - 1448/07/09هـ",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "ar",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "خطبتي وصلاة الجمعة من المسجد النبوي الشريف بالمدينة المنورة - 1448/07/09هـ"
-        }
-      ]
-    },
-    {
-      "video_id": "u_tXt-NoZIQ",
-      "url": "https://www.youtube.com/watch?v=u_tXt-NoZIQ",
-      "status": 200,
-      "title": "The Friday Sermon Delivered From the Prophet's Mosque [1448-07-16] ( English - الإنجليزية )",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "en",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "The Friday Sermon Delivered From the Prophet's Mosque [1448-07-16] (English)"
-        }
-      ]
-    },
-    {
-      "video_id": "7_K4nS3wri4",
-      "url": "https://www.youtube.com/watch?v=7_K4nS3wri4",
-      "status": 200,
-      "title": "خطبۂ جمعہ مسجد النبوي [1448-04-14] ( اردو - الاوردية )",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "ur",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "خطبۂ جمعہ مسجد النبوي [1448-04-14] (اردو)"
-        }
-      ]
-    },
-    {
-      "video_id": "Wg0KJ3N1lIE",
-      "url": "https://www.youtube.com/watch?v=Wg0KJ3N1lIE",
-      "status": 200,
-      "title": "Khutbah Jumat dari Masjid Nabawi [1448-07-16] ( Indonesia - الإندونيسية )",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "id",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "Khutbah Jumat dari Masjid Nabawi [1448-07-16] (Bahasa Indonesia)"
-        }
-      ]
-    },
-    {
-      "video_id": "X6FrlaAxemk",
-      "url": "https://www.youtube.com/watch?v=X6FrlaAxemk",
-      "status": 200,
-      "title": "Khutbah Jumaat dari Masjid Nabawi [1448-07-16] ( Melayu - الملايوية )",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "ms",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "Khutbah Jumaat dari Masjid Nabawi [1448-07-16] (Bahasa Melayu)"
-        }
-      ]
-    },
-    {
-      "video_id": "9DXERP8UaXs",
-      "url": "https://www.youtube.com/watch?v=9DXERP8UaXs",
-      "status": 200,
-      "title": "Mescid-i Nebevi’den Cuma Hutbesi [1448-04-14] ( Türkçe - التركية )",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "tr",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "Mescid-i Nebevi'den Cuma Hutbesi [1448-04-14] (Türkçe)"
-        }
-      ]
-    },
-    {
-      "video_id": "xf0r2sdhVHQ",
-      "url": "https://www.youtube.com/watch?v=xf0r2sdhVHQ",
-      "status": 200,
-      "title": "Sermon du vendredi prononcédepuis la Mosquée Prophétique [1448-07-16] ( Français - الفرنسية)",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "fr",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "Sermon du vendredi prononcé depuis la Mosquée Prophétique [1448-07-16] (Français)"
-        }
-      ]
-    },
-    {
-      "video_id": "cVAy8M9eCeQ",
-      "url": "https://www.youtube.com/watch?v=cVAy8M9eCeQ",
-      "status": 200,
-      "title": "خطبه‌‌ی جمعه از مسجد نبوی [1448-04-14] ( فارسی - الفارسية )",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "fa",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "خطبه‌ی جمعه از مسجد نبوی [1448-04-14] (فارسی)"
-        }
-      ]
-    },
-    {
-      "video_id": "wo_Zo34mb78",
-      "url": "https://www.youtube.com/watch?v=wo_Zo34mb78",
-      "status": 200,
-      "title": "মাসজিদে নববীতে প্রদত্ত জুমুআর খুতবা [1448-04-14] ( বাংলা - البنغالية)",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "bn",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "মাসজিদে নববীতে প্রদত্ত জুমুআর খুতবা [1448-04-14] (বাংলা)"
-        }
-      ]
-    },
-    {
-      "video_id": "gzSqsZ3UwTQ",
-      "url": "https://www.youtube.com/watch?v=gzSqsZ3UwTQ",
-      "status": 200,
-      "title": "Sermón del Viernes desde La Noble Mezquita Del Mensajero En Medinah[1448-04-28] (Español-الإسبانية)",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "es",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "Sermón del Viernes desde La Noble Mezquita del Mensajero en Medinah [1448-04-28] (Español)"
-        }
-      ]
-    },
-    {
-      "video_id": "3qphAf0xSHA",
-      "url": "https://www.youtube.com/watch?v=3qphAf0xSHA",
-      "status": 200,
-      "title": "Пятничная проповедь из Мечети Пророка [1448-07-16] ( Русский - الروسية )",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "ru",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "Пятничная проповедь из Мечети Пророка [1448-07-16] (Русский)"
-        }
-      ]
-    },
-    {
-      "video_id": "b_hDNFDBq0o",
-      "url": "https://www.youtube.com/watch?v=b_hDNFDBq0o",
-      "status": 200,
-      "title": "圣寺主麻演讲 [1448-04-28] ( 中文- الصينية )",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "zh",
-          "place": "al-masjid-an-nabawi (Friday Khutbah)",
-          "title": "圣寺主麻演讲 [1448-04-28] (中文)"
-        }
-      ]
-    },
-    {
-      "video_id": "K16Pn5i1wyk",
-      "url": "https://www.youtube.com/watch?v=K16Pn5i1wyk",
-      "status": 200,
-      "title": "خطبتي و صلاة الجمعة من المسجد النبوي الشريف بالمدينة المنورة  - 1448/07/02هـ",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "friday",
-          "lang": "ar",
-          "place": "Friday archive (2026-12-11)",
-          "title": "خطبتي وصلاة الجمعة من المسجد النبوي الشريف بالمدينة المنورة - 1448/07/02هـ"
-        }
-      ]
-    },
-    {
-      "video_id": "VXsIuJrEsMs",
-      "url": "https://www.youtube.com/watch?v=VXsIuJrEsMs",
-      "status": 200,
-      "title": "Bagh e Madina || Khajooron Ka Bagh || Madina Live",
-      "reason": "Unplayable (LOGIN_REQUIRED: يُرجى تسجيل الدخول لتأكيد أنّك لست روبوت دردشة)",
-      "refs": [
-        {
-          "source": "place",
-          "lang": "ur",
-          "place": "ajwa-al-mustazil-farm",
-          "title": "Bagh e Madina || Khajooron Ka Bagh || Madina Live"
-        },
-        {
-          "source": "place",
-          "lang": "ur",
-          "place": "33",
-          "title": "Bagh e Madina || Khajooron Ka Bagh || Madina Live"
-        }
-      ]
-    },
     {
       "video_id": "DoKgqoAqeLI",
       "url": "https://www.youtube.com/watch?v=DoKgqoAqeLI",
