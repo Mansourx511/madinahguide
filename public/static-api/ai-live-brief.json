@@ -1,20 +1,20 @@
 {
   "ok": false,
-  "generated_at": "2026-12-28T17:17:44.230Z",
+  "generated_at": "2026-12-28T17:19:22.788Z",
   "ksa_date": "2026-12-28",
-  "ksa_hm": "20:17",
+  "ksa_hm": "20:19",
   "engine": "smart-rules",
   "error_count": 2,
   "errors": [
     {
       "source": "visitmadinah-events",
       "message": "Events snapshot stale (synced_at=2026-12-10T11:43:50.114Z)",
-      "at": "2026-12-28T17:17:44.230Z"
+      "at": "2026-12-28T17:19:22.788Z"
     },
     {
       "source": "gemini-api",
       "message": "Gemini call failed — fell back to smart-rules engine",
-      "at": "2026-12-28T17:17:44.230Z"
+      "at": "2026-12-28T17:19:22.788Z"
     }
   ],
   "weather": {
@@ -58,8 +58,8 @@
     "khutbah_preacher": null,
     "khutbah_date": null
   },
-  "summary_ar": "الحالة الآن (20:17): 20°م (غائم جزئياً) · 56 فعالية متاحة · 277 رحلة مطار محدّثة · 53 رحلة قطار.",
-  "summary_en": "Now (20:17 KSA): 20°C (Partly cloudy) · 56 active events · 277 flights synced · 53 train trips.",
+  "summary_ar": "الحالة الآن (20:19): 20°م (غائم جزئياً) · 56 فعالية متاحة · 277 رحلة مطار محدّثة · 53 رحلة قطار.",
+  "summary_en": "Now (20:19 KSA): 20°C (Partly cloudy) · 56 active events · 277 flights synced · 53 train trips.",
   "day_order_tip_ar": "رتّب يومك بالبدء في المنطقة المركزية حول المسجد النبوي، ثم جولة المساجد التاريخية (قباء والقبلتين وأُحد)، واختتم المساء بالحدائق والأسواق.",
   "day_order_tip_en": "Start in the central area near Al-Masjid an-Nabawi, visit historic mosques (Quba, Qiblatayn, Uhud), and finish evenings at parks & markets.",
   "alerts_ar": [
