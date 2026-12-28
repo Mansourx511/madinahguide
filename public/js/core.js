@@ -56,7 +56,7 @@ function ensureLazyFeature(name) {
   }
   if (name === 'customMap') {
     return Promise.all([ensureLazyFeature('transport'), ensureLazyFeature('subsites')])
-      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=45')));
+      .then(() => (window.MG_CUSTOM_MAP ? true : loadScriptOnce('/taibah-custom-map.js?v=46')));
   }
   if (name === 'health') {
     return typeof window.renderHealthPage === 'function'
@@ -64,15 +64,15 @@ function ensureLazyFeature(name) {
       : loadScriptOnce('/js/health.js?v=28');
   }
   if (name === 'visitor') {
-    return (typeof window.openVisitorSubmitModal === 'function' && !window.openVisitorSubmitModal.__lazyStub)
+    return typeof window.renderFavoritesPage === 'function'
       ? Promise.resolve(true)
-      : loadScriptOnce('/js/visitor.js?v=28');
+      : loadScriptOnce('/js/visitor.js?v=29');
   }
   return Promise.resolve(true);
 }
 window.ensureLazyFeature = ensureLazyFeature;
 
-// Transparent lazy stubs so inline onclick handlers work seamlessly before heavy scripts download
+// Transparent lazy stub for walkable subsites inline handlers before script downloads
 if (!window.MG_SUBSITES) {
   window.MG_SUBSITES = {
     __lazyStub: true,
@@ -87,17 +87,6 @@ if (!window.MG_SUBSITES) {
       });
     },
   };
-}
-if (typeof window.openVisitorSubmitModal !== 'function') {
-  const stubVisitorModal = function () {
-    ensureLazyFeature('visitor').then(() => {
-      if (typeof window.openVisitorSubmitModal === 'function' && !window.openVisitorSubmitModal.__lazyStub) {
-        window.openVisitorSubmitModal();
-      }
-    });
-  };
-  stubVisitorModal.__lazyStub = true;
-  window.openVisitorSubmitModal = stubVisitorModal;
 }
 
 /* ================= Core Favorites Helpers (needed immediately on Home & Place Cards) ================= */

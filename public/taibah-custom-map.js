@@ -91,7 +91,7 @@
   ]);
 
   const PRESETS = [
-    { id: 'all', icon: '🗺️', ar: 'الكل (التاريخية والنقل)', en: 'All Heritage & Transit', layers: ['places', 'subsites', 'transit', 'visitor', 'festivals', 'heritage'], cats: null },
+    { id: 'all', icon: '🗺️', ar: 'الكل (التاريخية والنقل)', en: 'All Heritage & Transit', layers: ['places', 'subsites', 'transit', 'festivals', 'heritage'], cats: null },
     { id: 'seerah', icon: '🕌', ar: 'السيرة والمساجد', en: 'Seerah & Mosques', layers: ['places', 'subsites', 'heritage'], cats: ['seerah-mosques', 'central-area'] },
     { id: 'heritage', icon: '🏛️', ar: 'المتاحف والمعالم', en: 'Museums & Heritage', layers: ['places', 'subsites', 'heritage'], cats: ['tourist-attractions', 'parks-gardens', 'dates-gifts'] },
     { id: 'transit', icon: '🚌', ar: 'النقل والحافلات', en: 'Transit & Buses', layers: ['transit', 'places'], cats: ['services-other'] },
@@ -102,7 +102,6 @@
     { id: 'places', icon: '🕌', ar: 'المواقع التاريخية', en: 'Historic Sites' },
     { id: 'subsites', icon: '🚶', ar: 'معالم مشياً', en: 'Walkable' },
     { id: 'transit', icon: '🚌', ar: 'النقل', en: 'Transit' },
-    { id: 'visitor', icon: '👀', ar: 'إضافات الزوار', en: 'Visitor Places' },
     { id: 'festivals', icon: '🎉', ar: 'الفعاليات', en: 'Festivals' },
     { id: 'heritage', icon: '🧭', ar: 'النطاقات التراثية', en: 'Heritage Zones' },
   ];
@@ -490,9 +489,8 @@
   /* ================= 2. Unified 6-Layer Data Loader ================= */
   async function collectAllMapItems() {
     const isAr = isArLang();
-    const [placesRes, visitorRes, festRes] = await Promise.all([
+    const [placesRes, festRes] = await Promise.all([
       fetch('/api/places').then((r) => r.json()).catch(() => ({})),
-      fetch('/api/visitor-places').then((r) => r.json()).catch(() => ({})),
       fetch('/api/festivals').then((r) => r.json()).catch(() => ({})),
     ]);
 
@@ -600,34 +598,7 @@
       }
     }
 
-    // Layer 5: Visitor-submitted approved places
-    const visList = Array.isArray(visitorRes && visitorRes.places) ? visitorRes.places : [];
-    for (const v of visList) {
-      let lat = v.latitude != null ? Number(v.latitude) : null;
-      let lng = v.longitude != null ? Number(v.longitude) : null;
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-        const parsed = parseCoordsFromUrl(v.google_maps_url || '');
-        if (parsed) { lat = parsed.lat; lng = parsed.lng; }
-      }
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-      items.push({
-        uid: `visitor:${v.id}`,
-        layer: 'visitor',
-        icon: '👀',
-        color: '#0d9488',
-        cat_label: isAr ? 'مواقع أضافها الزوار' : 'Visitor Place',
-        name_ar: v.place_name || v.name_ar || '',
-        name_en: v.place_name || v.name_en || '',
-        subtitle: v.district || v.suggested_category_text || '',
-        desc: v.description || v.recommendation || '',
-        hours: v.working_hours || '',
-        lat,
-        lng,
-        routeHash: '#/visitor-places',
-      });
-    }
-
-    // Layer 6: Active/Upcoming Festivals with coordinates
+    // Layer 5: Active/Upcoming Festivals with coordinates
     const festList = Array.isArray(festRes && festRes.festivals) ? festRes.festivals : [];
     for (const f of festList) {
       let lat = f.latitude != null ? Number(f.latitude) : null;

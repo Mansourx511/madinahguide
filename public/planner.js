@@ -366,7 +366,40 @@
 
     const st = loadPlannerState();
     const trip = getActiveTrip(st);
-    const activeDay = Number(st.activeDay || 1);
+    const aiPrefs = st.aiPrefs || global.__mgAiPlannerPrefs || { daysCount: 2, focus: 'balanced', mode: 'walk', perDay: 4, note: '', arrivalHub: 'inside' };
+    const aiBrief = await (async () => {
+      if (global.__mgAiLiveBrief && Date.now() - (global.__mgAiLiveBriefTs || 0) < 5 * 60 * 1000) {
+        return global.__mgAiLiveBrief;
+      }
+      try {
+        const r = await fetch('/static-api/ai-live-brief.json');
+        if (!r.ok) return null;
+        const j = await r.json();
+        if (j && j.ok !== undefined) {
+          global.__mgAiLiveBrief = j;
+          global.__mgAiLiveBriefTs = Date.now();
+          return j;
+        }
+      } catch (_) {}
+      return null;
+    })();
+    const showAllDaysOnMap = Boolean(st.showAllDaysOnMap);
+    const visibleDayCount = Number(trip.plannedDays || 3);
+    const visibleDays = [];
+    for (let d = 1; d <= Math.max(1, visibleDayCount); d++) visibleDays.push(d);
+    for (const k of Object.keys(trip.days || {})) {
+      const dn = Number(k);
+      if (dn > visibleDayCount && Array.isArray(trip.days[dn]) && trip.days[dn].length > 0 && !visibleDays.includes(dn)) {
+        visibleDays.push(dn);
+      }
+    }
+    visibleDays.sort((a, b) => a - b);
+    let activeDay = Number(st.activeDay || 1);
+    if (!visibleDays.includes(activeDay)) {
+      activeDay = visibleDays[0] || 1;
+      st.activeDay = activeDay;
+      savePlannerState(st);
+    }
     const dayItems = Array.isArray(trip.days[activeDay]) ? trip.days[activeDay] : [];
 
     // Compute route distance & time
@@ -409,32 +442,46 @@
               <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiTitle') : (isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner')}</h2>
               <div style="font-size:12.5px;color:#4b5563">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiSubtitle') : (isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).')}</div>
             </div>
+            ${aiBrief ? `<span class="badge ${aiBrief.engine === 'gemini-2.0-flash' ? 'badge-gold' : 'badge-green'}" style="font-size:11px">${aiBrief.engine === 'gemini-2.0-flash' ? '✨ Gemini AI' : '🧠 ' + (isAr ? 'مراقب ذكي' : 'Smart Brief')} · ${esc(aiBrief.ksa_hm || '')}</span>` : ''}
           </div>
+          ${aiBrief ? `
+            <div style="margin-bottom:10px;padding:9px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#064e3b;font-size:12.5px;line-height:1.65">
+              <div style="font-weight:700">${esc(isAr ? aiBrief.summary_ar : aiBrief.summary_en)}</div>
+              ${(isAr ? aiBrief.day_order_tip_ar : aiBrief.day_order_tip_en) ? `<div style="margin-top:3px;color:#047857">💡 ${esc(isAr ? aiBrief.day_order_tip_ar : aiBrief.day_order_tip_en)}</div>` : ''}
+              ${Array.isArray(isAr ? aiBrief.alerts_ar : aiBrief.alerts_en) && (isAr ? aiBrief.alerts_ar : aiBrief.alerts_en).length ? `<div style="margin-top:4px;color:#92400e;font-size:12px">⚠️ ${(isAr ? aiBrief.alerts_ar : aiBrief.alerts_en).map(a => esc(a)).join(' · ')}</div>` : ''}
+            </div>
+          ` : ''}
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
-            <select id="aiDaysSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Days">
-              <option value="1">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay1') : (isAr ? 'يوم واحد (1)' : '1 Day')}</option>
-              <option value="2" selected>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay2') : (isAr ? 'يومان (2)' : '2 Days')}</option>
-              <option value="3">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay3') : (isAr ? '3 أيام' : '3 Days')}</option>
+            <select id="aiDaysSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'عدد الأيام' : 'Days')}">
+              <option value="1" ${Number(aiPrefs.daysCount) === 1 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay1') : (isAr ? 'يوم واحد (1)' : '1 Day')}</option>
+              <option value="2" ${Number(aiPrefs.daysCount || 2) === 2 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay2') : (isAr ? 'يومان (2)' : '2 Days')}</option>
+              <option value="3" ${Number(aiPrefs.daysCount) === 3 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay3') : (isAr ? '3 أيام' : '3 Days')}</option>
             </select>
-            <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Focus">
-              <option value="balanced">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptBalanced') : (isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)')}</option>
-              <option value="seerah">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptSeerah') : (isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques')}</option>
-              <option value="heritage">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptHeritage') : (isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage')}</option>
-              <option value="family">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptFamily') : (isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets')}</option>
+            <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'محور الرحلة' : 'Focus')}">
+              <option value="balanced" ${aiPrefs.focus === 'balanced' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptBalanced') : (isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)')}</option>
+              <option value="seerah" ${aiPrefs.focus === 'seerah' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptSeerah') : (isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques')}</option>
+              <option value="heritage" ${aiPrefs.focus === 'heritage' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptHeritage') : (isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage')}</option>
+              <option value="family" ${aiPrefs.focus === 'family' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptFamily') : (isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets')}</option>
             </select>
-            <select id="aiModeSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Transport">
-              <option value="walk">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeWalk') : (isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus')}</option>
-              <option value="bus">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeBus') : (isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus')}</option>
-              <option value="car">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeCar') : (isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)')}</option>
+            <select id="aiModeSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'وسيلة التنقل' : 'Transport')}">
+              <option value="walk" ${aiPrefs.mode === 'walk' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeWalk') : (isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus')}</option>
+              <option value="bus" ${aiPrefs.mode === 'bus' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeBus') : (isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus')}</option>
+              <option value="car" ${aiPrefs.mode === 'car' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeCar') : (isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)')}</option>
             </select>
-            <select id="aiPaceSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Pace">
-              <option value="3">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceRelaxed') : (isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)')}</option>
-              <option value="4" selected>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceBalanced') : (isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)')}</option>
-              <option value="5">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPacePacked') : (isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)')}</option>
+            <select id="aiPaceSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'وتيرة الزيارة' : 'Pace')}">
+              <option value="3" ${Number(aiPrefs.perDay) === 3 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceRelaxed') : (isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)')}</option>
+              <option value="4" ${Number(aiPrefs.perDay || 4) === 4 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceBalanced') : (isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)')}</option>
+              <option value="5" ${Number(aiPrefs.perDay) === 5 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPacePacked') : (isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)')}</option>
+            </select>
+            <select id="aiArrivalHubSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'نقطة بداية الرحلة' : 'Starting point')}">
+              <option value="inside" ${(aiPrefs.arrivalHub || 'inside') === 'inside' ? 'selected' : ''}>${isAr ? '📍 داخل المدينة (قرب الحرم)' : '📍 Central Madinah'}</option>
+              <option value="airport" ${aiPrefs.arrivalHub === 'airport' ? 'selected' : ''}>${isAr ? '✈️ قادِم من مطار المدينة (MED)' : '✈️ Arriving via Airport (MED)'}</option>
+              <option value="train" ${aiPrefs.arrivalHub === 'train' ? 'selected' : ''}>${isAr ? '🚄 قادِم عبر قطار الحرمين' : '🚄 Arriving via Haramain Train'}</option>
             </select>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
+              value="${esc(aiPrefs.note || '')}"
               aria-label="${esc(isAr ? 'تفضيل إضافي للرحلة' : 'Optional trip preference')}"
               placeholder="${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerExtraPlaceholder') : (isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...'))}" />
             <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
@@ -462,7 +509,7 @@
 
             <div id="plannerBuilderPane" style="display:${initialTab === 'suggested' ? 'none' : 'block'}">
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
-                ${[1, 2, 3].map(d => {
+                ${visibleDays.map(d => {
                   const cnt = (trip.days[d] || []).length;
                   return `<button type="button" class="chip ${activeDay === d ? 'active' : ''}" onclick="MG_PLANNER.selectDay(${d})">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDayLabel') : (isAr ? 'اليوم' : 'Day')} ${d} (${cnt})</button>`;
                 }).join('')}
@@ -536,6 +583,7 @@
           </div>
 
           <div class="planner-map-wrap card" style="padding:0;overflow:hidden;min-height:480px;position:relative">
+            ${visibleDays.length > 1 ? `<button type="button" class="btn ${showAllDaysOnMap ? 'btn-green' : 'btn-soft'}" style="position:absolute;top:12px;right:12px;z-index:450;font-size:12px;padding:6px 11px;box-shadow:0 2px 8px rgba(0,0,0,.18)" onclick="MG_PLANNER.toggleShowAllDaysOnMap()">${showAllDaysOnMap ? (isAr ? '🗓️ عرض اليوم الحالي فقط' : '🗓️ Current Day Only') : (isAr ? '🗺️ رسم كل الأيام بألوان' : '🗺️ Show All Days')}</button>` : ''}
             <div id="plannerMap" style="width:100%;height:100%;min-height:480px"></div>
           </div>
         </div>
@@ -556,8 +604,21 @@
       ).addTo(plannerMap);
       plannerMapLayer = L.layerGroup().addTo(plannerMap);
 
-      // Draw active day route polyline
-      if (coordsList.length >= 2) {
+      // Draw route polyline(s): either all planned days color-coded or active day
+      const dayColors = { 1: '#0f3d2e', 2: '#b45309', 3: '#1d4ed8' };
+      if (showAllDaysOnMap) {
+        for (const d of visibleDays) {
+          const pts = (trip.days[d] || []).filter(x => x.latitude != null && x.longitude != null);
+          if (pts.length >= 2) {
+            L.polyline(pts.map(c => [c.latitude, c.longitude]), {
+              color: dayColors[d] || '#c9a227',
+              weight: d === activeDay ? 5 : 3.5,
+              dashArray: d === activeDay ? undefined : '7, 6',
+              opacity: d === activeDay ? 0.95 : 0.72,
+            }).addTo(plannerMapLayer);
+          }
+        }
+      } else if (coordsList.length >= 2) {
         L.polyline(coordsList.map(c => [c.latitude, c.longitude]), {
           color: '#c9a227', weight: 4, dashArray: '8, 6', opacity: 0.9,
         }).addTo(plannerMapLayer);
@@ -708,32 +769,46 @@
               <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiTitle') : (isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner')}</h2>
               <div style="font-size:12.5px;color:#4b5563">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiSubtitle') : (isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).')}</div>
             </div>
+            ${aiBrief ? `<span class="badge ${aiBrief.engine === 'gemini-2.0-flash' ? 'badge-gold' : 'badge-green'}" style="font-size:11px">${aiBrief.engine === 'gemini-2.0-flash' ? '✨ Gemini AI' : '🧠 ' + (isAr ? 'مراقب ذكي' : 'Smart Brief')} · ${esc(aiBrief.ksa_hm || '')}</span>` : ''}
           </div>
+          ${aiBrief ? `
+            <div style="margin-bottom:10px;padding:9px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#064e3b;font-size:12.5px;line-height:1.65">
+              <div style="font-weight:700">${esc(isAr ? aiBrief.summary_ar : aiBrief.summary_en)}</div>
+              ${(isAr ? aiBrief.day_order_tip_ar : aiBrief.day_order_tip_en) ? `<div style="margin-top:3px;color:#047857">💡 ${esc(isAr ? aiBrief.day_order_tip_ar : aiBrief.day_order_tip_en)}</div>` : ''}
+              ${Array.isArray(isAr ? aiBrief.alerts_ar : aiBrief.alerts_en) && (isAr ? aiBrief.alerts_ar : aiBrief.alerts_en).length ? `<div style="margin-top:4px;color:#92400e;font-size:12px">⚠️ ${(isAr ? aiBrief.alerts_ar : aiBrief.alerts_en).map(a => esc(a)).join(' · ')}</div>` : ''}
+            </div>
+          ` : ''}
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
-            <select id="aiDaysSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Days">
-              <option value="1">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay1') : (isAr ? 'يوم واحد (1)' : '1 Day')}</option>
-              <option value="2" selected>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay2') : (isAr ? 'يومان (2)' : '2 Days')}</option>
-              <option value="3">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay3') : (isAr ? '3 أيام' : '3 Days')}</option>
+            <select id="aiDaysSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'عدد الأيام' : 'Days')}">
+              <option value="1" ${Number(aiPrefs.daysCount) === 1 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay1') : (isAr ? 'يوم واحد (1)' : '1 Day')}</option>
+              <option value="2" ${Number(aiPrefs.daysCount || 2) === 2 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay2') : (isAr ? 'يومان (2)' : '2 Days')}</option>
+              <option value="3" ${Number(aiPrefs.daysCount) === 3 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay3') : (isAr ? '3 أيام' : '3 Days')}</option>
             </select>
-            <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Focus">
-              <option value="balanced">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptBalanced') : (isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)')}</option>
-              <option value="seerah">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptSeerah') : (isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques')}</option>
-              <option value="heritage">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptHeritage') : (isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage')}</option>
-              <option value="family">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptFamily') : (isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets')}</option>
+            <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'محور الرحلة' : 'Focus')}">
+              <option value="balanced" ${aiPrefs.focus === 'balanced' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptBalanced') : (isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)')}</option>
+              <option value="seerah" ${aiPrefs.focus === 'seerah' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptSeerah') : (isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques')}</option>
+              <option value="heritage" ${aiPrefs.focus === 'heritage' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptHeritage') : (isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage')}</option>
+              <option value="family" ${aiPrefs.focus === 'family' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptFamily') : (isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets')}</option>
             </select>
-            <select id="aiModeSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Transport">
-              <option value="walk">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeWalk') : (isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus')}</option>
-              <option value="bus">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeBus') : (isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus')}</option>
-              <option value="car">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeCar') : (isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)')}</option>
+            <select id="aiModeSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'وسيلة التنقل' : 'Transport')}">
+              <option value="walk" ${aiPrefs.mode === 'walk' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeWalk') : (isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus')}</option>
+              <option value="bus" ${aiPrefs.mode === 'bus' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeBus') : (isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus')}</option>
+              <option value="car" ${aiPrefs.mode === 'car' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeCar') : (isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)')}</option>
             </select>
-            <select id="aiPaceSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="Pace">
-              <option value="3">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceRelaxed') : (isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)')}</option>
-              <option value="4" selected>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceBalanced') : (isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)')}</option>
-              <option value="5">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPacePacked') : (isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)')}</option>
+            <select id="aiPaceSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'وتيرة الزيارة' : 'Pace')}">
+              <option value="3" ${Number(aiPrefs.perDay) === 3 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceRelaxed') : (isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)')}</option>
+              <option value="4" ${Number(aiPrefs.perDay || 4) === 4 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceBalanced') : (isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)')}</option>
+              <option value="5" ${Number(aiPrefs.perDay) === 5 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPacePacked') : (isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)')}</option>
+            </select>
+            <select id="aiArrivalHubSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'نقطة بداية الرحلة' : 'Starting point')}">
+              <option value="inside" ${(aiPrefs.arrivalHub || 'inside') === 'inside' ? 'selected' : ''}>${isAr ? '📍 داخل المدينة (قرب الحرم)' : '📍 Central Madinah'}</option>
+              <option value="airport" ${aiPrefs.arrivalHub === 'airport' ? 'selected' : ''}>${isAr ? '✈️ قادِم من مطار المدينة (MED)' : '✈️ Arriving via Airport (MED)'}</option>
+              <option value="train" ${aiPrefs.arrivalHub === 'train' ? 'selected' : ''}>${isAr ? '🚄 قادِم عبر قطار الحرمين' : '🚄 Arriving via Haramain Train'}</option>
             </select>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
+              value="${esc(aiPrefs.note || '')}"
               aria-label="${esc(isAr ? 'تفضيل إضافي للرحلة' : 'Optional trip preference')}"
               placeholder="${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerExtraPlaceholder') : (isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...'))}" />
             <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
@@ -906,6 +981,12 @@
         if (btn) { btn.disabled = false; btn.textContent = isAr ? '📥 حفظ الخريطة دون إنترنت' : '📥 Save Offline Map'; }
       }
     },
+    toggleShowAllDaysOnMap() {
+      const st = loadPlannerState();
+      st.showAllDaysOnMap = !st.showAllDaysOnMap;
+      savePlannerState(st);
+      renderPlannerPage();
+    },
     selectDay(d) {
       const st = loadPlannerState();
       st.activeDay = Number(d);
@@ -937,6 +1018,7 @@
       const focus = (document.getElementById('aiFocusSel') || {}).value || 'balanced';
       const mode = (document.getElementById('aiModeSel') || {}).value || 'walk';
       const perDay = Math.min(5, Math.max(3, Number((document.getElementById('aiPaceSel') || {}).value || 4)));
+      const arrivalHub = (document.getElementById('aiArrivalHubSel') || {}).value || 'inside';
       const note = ((document.getElementById('aiPromptInput') || {}).value || '').trim();
 
       if (btn) {
@@ -991,8 +1073,9 @@
           const wantShop = /سوق|أسواق|تسوق|هدايا|مول|shop|market|mall|gift/i.test(nLow);
           const wantMuseum = /متحف|متاحف|معرض|museum/i.test(nLow);
 
+          const wantHotels = /فندق|فنادق|hotel|إقامة|سكن/i.test(nLow);
           const scored = places
-            .filter(p => p && p.slug && p.latitude != null && p.longitude != null)
+            .filter(p => p && p.slug && p.latitude != null && p.longitude != null && (wantHotels || String(p.category_slug || '') !== 'hotels'))
             .map(p => {
               let score = Number(p.avg_rating || p.star_rating || 4.2) * 2;
               const cat = String(p.category_slug || '');
@@ -1092,14 +1175,18 @@
           category_icon: p.category_icon || '📍',
         });
 
+        const aiPrefsObj = { daysCount, focus, mode, perDay, note, arrivalHub };
+        global.__mgAiPlannerPrefs = aiPrefsObj;
+        st.aiPrefs = aiPrefsObj;
+        const tripDaysObj = {};
+        for (let d = 1; d <= daysCount; d++) {
+          tripDaysObj[d] = (selectedDays[d] || []).map(formatStop);
+        }
         st.trips.unshift({
           id: tripId,
           name: tripName,
-          days: {
-            1: (selectedDays[1] || []).map(formatStop),
-            2: (selectedDays[2] || []).map(formatStop),
-            3: (selectedDays[3] || []).map(formatStop),
-          },
+          plannedDays: daysCount,
+          days: tripDaysObj,
         });
         st.activeTripId = tripId;
         st.activeDay = 1;
@@ -1110,10 +1197,23 @@
         for (const row of ((prayersObj && prayersObj.times) || [])) {
           if (row && row.key) prayerMap[row.key] = row.time;
         }
+        const brief = global.__mgAiLiveBrief || null;
+        const heatNoteAr = brief && brief.weather && brief.weather.heat_risk === 'high'
+          ? ' ☀️ تنبيه طقس حار: اجعل الظهيرة للمتاحف والمنطقة المركزية، والأماكن المفتوحة بعد العصر.'
+          : '';
+        const heatNoteEn = brief && brief.weather && brief.weather.heat_risk === 'high'
+          ? ' ☀️ High heat: keep midday for museums/central area and open sites after Asr.'
+          : '';
+        const hubNoteAr = arrivalHub === 'airport'
+          ? ' ✈️ نقطة البداية: مطار الأمير محمد بن عبدالعزيز (MED) ← المنطقة المركزية.'
+          : (arrivalHub === 'train' ? ' 🚄 نقطة البداية: محطة قطار الحرمين بالمدينة ← المنطقة المركزية.' : '');
+        const hubNoteEn = arrivalHub === 'airport'
+          ? ' ✈️ Start from Madinah Airport (MED) → Central Area.'
+          : (arrivalHub === 'train' ? ' 🚄 Start from Haramain Train Station → Central Area.' : '');
         const totalStops = (selectedDays[1] || []).length + (selectedDays[2] || []).length + (selectedDays[3] || []).length;
         global.__mgLastAiSummary = isAr
-          ? `✅ تم توليد خطة ${usedCloudAi ? 'عبر Gemini AI' : 'ذكية مرتبة جغرافياً'} تضم ${totalStops} معالم على ${daysCount} ${daysCount === 1 ? 'يوم' : 'أيام'}. نصيحة التوقيت اليوم: ابدأ صباحاً بعد الشروق (${prayerMap.sunrise || '--:--'})، وخذ استراحة قبل الظهر (${prayerMap.dhuhr || '--:--'})، واستكمل الجولات المسائية بعد العصر (${prayerMap.asr || '--:--'}).`
-          : `✅ Generated a ${usedCloudAi ? 'Gemini AI' : 'geo-optimized smart'} itinerary with ${totalStops} stops across ${daysCount} day(s). Tip: start after Sunrise (${prayerMap.sunrise || '--:--'}), rest around Dhuhr (${prayerMap.dhuhr || '--:--'}), and continue after Asr (${prayerMap.asr || '--:--'}).`;
+          ? `✅ تم توليد خطة ${usedCloudAi ? 'عبر Gemini AI' : 'ذكية مرتبة جغرافياً'} تضم ${totalStops} معالم على ${daysCount} ${daysCount === 1 ? 'يوم' : 'أيام'}. نصيحة التوقيت اليوم: ابدأ صباحاً بعد الشروق (${prayerMap.sunrise || '--:--'})، وخذ استراحة قبل الظهر (${prayerMap.dhuhr || '--:--'})، واستكمل الجولات المسائية بعد العصر (${prayerMap.asr || '--:--'}).${heatNoteAr}${hubNoteAr}`
+          : `✅ Generated a ${usedCloudAi ? 'Gemini AI' : 'geo-optimized smart'} itinerary with ${totalStops} stops across ${daysCount} day(s). Tip: start after Sunrise (${prayerMap.sunrise || '--:--'}), rest around Dhuhr (${prayerMap.dhuhr || '--:--'}), and continue after Asr (${prayerMap.asr || '--:--'}).${heatNoteEn}${hubNoteEn}`;
 
         await renderPlannerPage();
       } finally {

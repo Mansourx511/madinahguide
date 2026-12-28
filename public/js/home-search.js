@@ -291,24 +291,6 @@ async function renderHome(isBackgroundRefresh = false) {
 
       <section id="homeEventsSection" style="margin:26px 0"></section>
 
-      <section id="visitorPlacesSection" style="margin:22px 0">
-        <div class="card" style="background:linear-gradient(135deg,#0f3d2e 0%,#16543f 100%);color:#fff;border:1px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
-          <div style="max-width:640px">
-            <div style="display:inline-block;background:rgba(212,175,55,0.22);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:8px">
-              ${t('communityBadge')}
-            </div>
-            <h2 style="margin:0 0 6px;color:#fff;font-size:22px">${t('visitorPlacesNav')}</h2>
-            <p style="margin:0;color:#e5e7eb;font-size:14px;line-height:1.7">
-              ${t('visitorPlacesDesc')}
-            </p>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button type="button" class="btn btn-gold" onclick="navigateTo('#/visitor-places')">👀 ${t('viewVisitorPlacesBtn')}</button>
-            <button type="button" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.5)" onclick="openVisitorSubmitModal()">✨ ${t('submitDirectlyBtn')}</button>
-          </div>
-        </div>
-      </section>
-
       <section id="mapSection" class="map-showcase-grid">
         <aside class="map-side-card">
           <h3 class="map-side-title">⭐ ${t('editorialPicks')}</h3>

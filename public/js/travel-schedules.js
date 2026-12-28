@@ -18,6 +18,10 @@
       : String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function normalizeAirlineName(s) {
+    return String(s ?? '').replace(/\bALIRLINES\b/gi, 'AIRLINES');
+  }
+
   function isArLang() {
     return typeof currentLang === 'undefined' || currentLang === 'ar';
   }
@@ -183,7 +187,7 @@
           </div>
           <div style="font-size:12px;color:#475569;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <span style="font-weight:800;color:${accent}">${escHtml(f.flight)}</span>
-            <span>· ${escHtml(f.airline)}</span>
+            <span>· ${escHtml(normalizeAirlineName(f.airline))}</span>
             ${gateTxt ? `<span>· ${escHtml(gateTxt)}</span>` : ''}
             ${statusTxt ? `<span class="badge badge-soft" style="font-size:10.5px">${escHtml(statusTxt)}</span>` : ''}
           </div>
@@ -259,14 +263,14 @@
     const nextDepFlight = findNearestFlight(flights, 'DEPARTURE');
     const nextArrFlight = findNearestFlight(flights, 'ARRIVAL');
     const flightsSync = formatSyncBadge(fData && fData.synced_at, isAr);
-    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 3, '', isAr);
+    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 12, '', isAr);
 
     const hDep = (hData && Array.isArray(hData.departures)) ? hData.departures : [];
     const hArr = (hData && Array.isArray(hData.arrivals)) ? hData.arrivals : [];
     const nextDepTrain = findNearestTrain(hDep);
     const nextArrTrain = findNearestTrain(hArr);
     const hhrSync = formatSyncBadge(hData && hData.synced_at, isAr);
-    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 3, hData && hData.serviceDate, isAr);
+    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 12, hData && hData.serviceDate, isAr);
 
     host.innerHTML = `
       <div class="card" style="margin:0;border:1.5px solid #d4af37;background:#fff;padding:16px">
@@ -342,14 +346,14 @@
     const nextDepFlight = findNearestFlight(allFlights, 'DEPARTURE');
     const nextArrFlight = findNearestFlight(allFlights, 'ARRIVAL');
     const flightsSync = formatSyncBadge(fData && fData.synced_at, isAr);
-    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 3, '', isAr);
+    const flightsFresh = evaluateDataFreshness(fData && fData.synced_at, 12, '', isAr);
 
     const departures = (hData && Array.isArray(hData.departures)) ? hData.departures : [];
     const arrivals = (hData && Array.isArray(hData.arrivals)) ? hData.arrivals : [];
     const nextDepTrain = findNearestTrain(departures);
     const nextArrTrain = findNearestTrain(arrivals);
     const hhrSync = formatSyncBadge(hData && hData.synced_at, isAr);
-    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 3, hData && hData.serviceDate, isAr);
+    const hhrFresh = evaluateDataFreshness(hData && hData.synced_at, 12, hData && hData.serviceDate, isAr);
     const stations = (hData && hData.stations) || {
       1: { ar: 'مكة المكرمة', en: 'Makkah' },
       2: { ar: 'جدة - السليمانية', en: 'Jeddah Al-Sulaymaniyah' },
@@ -496,7 +500,7 @@
                       </td>
                       <td style="padding:8px">
                         <div style="font-weight:800;white-space:nowrap">${escHtml(f.flight)}</div>
-                        <div style="font-size:11px;color:#64748b">${escHtml(f.airline)}</div>
+                        <div style="font-size:11px;color:#64748b">${escHtml(normalizeAirlineName(f.airline))}</div>
                       </td>
                       <td style="padding:8px;font-weight:700">${escHtml(city)} ${f.iata ? `<span style="color:#64748b;font-weight:500">(${escHtml(f.iata)})</span>` : ''}</td>
                       <td style="padding:8px">${escHtml(loc)}</td>

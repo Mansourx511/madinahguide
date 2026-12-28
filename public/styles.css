@@ -2305,7 +2305,6 @@ a, button, .cat-card, .place-card, .chip, .ios-tab {
   touch-action: manipulation;
 }
 #homeEventsSection,
-#visitorPlacesSection,
 #mapSection,
 .footer {
   content-visibility: auto;

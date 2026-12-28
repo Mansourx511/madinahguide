@@ -90,7 +90,7 @@ async function syncMadinahFlights() {
       id: String(f.afskey || `${f.airlineIata || ''}${f.flightNumber || ''}-${sched.sortKey}`),
       leg,
       flight: `${f.airlineIata || ''} ${f.flightNumber || ''}`.trim(),
-      airline: decodeHtmlEntities(f.airlineName || f.airlineIata || ''),
+      airline: decodeHtmlEntities(f.airlineName || f.airlineIata || '').replace(/\bALIRLINES\b/gi, 'AIRLINES'),
       airlineIata: String(f.airlineIata || ''),
       category: String(f.categoryCode || 'INTERNATIONAL').toUpperCase(),
       iata: cityObj.iata,

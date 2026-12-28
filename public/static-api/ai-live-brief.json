@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "generated_at": "2026-12-28T16:55:00.000Z",
+  "ksa_date": "2026-12-28",
+  "ksa_hm": "19:55",
+  "engine": "smart-rules",
+  "error_count": 0,
+  "errors": [],
+  "weather": {
+    "ok": false,
+    "temp_c": null,
+    "heat_risk": "low",
+    "outdoor_priority": "any"
+  },
+  "travel": {
+    "flights_count": 0,
+    "flights_synced_at": null,
+    "flights_fresh": false,
+    "hhr_count": 0,
+    "hhr_service_date": null,
+    "hhr_synced_at": null,
+    "hhr_fresh": false
+  },
+  "events": {
+    "active_count": 56,
+    "synced_at": "2026-12-10T11:43:50.114Z",
+    "events_fresh": false,
+    "active_titles": []
+  },
+  "nabawi": {
+    "lessons_today_count": 0,
+    "khutbah_preacher": null,
+    "khutbah_date": null
+  },
+  "summary_ar": "سيُحدَّث هذا الموجز تلقائيًا كل ساعة ببيانات الطقس والمطار والقطار والفعاليات فور تشغيل المهمة المجدولة.",
+  "summary_en": "This brief updates automatically every hour with live weather, airport, train, and events once the scheduled workflow runs.",
+  "day_order_tip_ar": "ابدأ بالمسجد النبوي والمنطقة المركزية، ثم المعالم التاريخية (قباء، القبلتين، أُحد)، واختتم المساء بالحدائق والأسواق.",
+  "day_order_tip_en": "Start near Al-Masjid an-Nabawi, visit historic mosques (Quba, Qiblatayn, Uhud), and finish evenings at parks & markets.",
+  "alerts_ar": [],
+  "alerts_en": []
+}

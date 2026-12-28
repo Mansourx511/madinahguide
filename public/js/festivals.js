@@ -70,12 +70,54 @@ function truncateWords(text, maxLen) {
   return clean.replace(/[\s،,.;:!?]+$/, '') + '…';
 }
 
+function inferEndedFromDateLabel(f) {
+  const txt = `${f.date_label_ar || ''} ${f.date_label_en || ''} ${f.date_label || ''} ${f.schedule_text || ''}`.toLowerCase();
+  if (!txt.trim()) return false;
+  const now = new Date();
+  const curY = now.getFullYear();
+  const curM = now.getMonth() + 1; // 1-12
+  const curD = now.getDate();
+  const months = [
+    [1, /يناير|january|\bjan\b/],
+    [2, /فبراير|february|\bfeb\b/],
+    [3, /مارس|march|\bmar\b/],
+    [4, /أبريل|ابريل|april|\bapr\b/],
+    [5, /مايو|\bmay\b/],
+    [6, /يونيو|june|\bjun\b/],
+    [7, /يوليو|july|\bjul\b/],
+    [8, /أغسطس|اغسطس|august|\baug\b/],
+    [9, /سبتمبر|september|\bsep\b/],
+    [10, /أكتوبر|اكتوبر|october|\boct\b/],
+    [11, /نوفمبر|november|\bnov\b/],
+    [12, /ديسمبر|december|\bdec\b/],
+  ];
+  let mNum = 0;
+  for (const [m, rx] of months) {
+    if (rx.test(txt)) { mNum = m; break; }
+  }
+  if (!mNum) return false;
+  const yearMatch = txt.match(/\b(20\d{2})\b/);
+  const yNum = yearMatch ? Number(yearMatch[1]) : curY;
+  if (yNum < curY) return true;
+  if (yNum > curY) return false;
+  if (mNum < curM) return true;
+  if (mNum > curM) return false;
+  // Same year & month: check day range end (e.g. "9–12 ديسمبر")
+  const rangeMatch = txt.match(/(\d{1,2})\s*[–—\-]\s*(\d{1,2})/);
+  if (rangeMatch) {
+    const endDay = Math.max(Number(rangeMatch[1]), Number(rangeMatch[2]));
+    if (endDay >= 1 && endDay <= 31 && endDay < curD) return true;
+  }
+  return false;
+}
+
 function computeLiveFestivalPhase(f) {
   if (!f) return 'soon';
   const now = Date.now();
   const sTs = f.starts_at ? new Date(f.starts_at).getTime() : NaN;
   const eTs = f.ends_at ? new Date(f.ends_at).getTime() : NaN;
   if (!Number.isNaN(eTs) && now > eTs) return 'ended';
+  if (Number.isNaN(eTs) && inferEndedFromDateLabel(f)) return 'ended';
   if (!Number.isNaN(sTs) && now >= sTs && (Number.isNaN(eTs) || now <= eTs)) return 'started';
   if (!Number.isNaN(sTs) && now < sTs) return 'soon';
   return String(f.festival_phase || 'soon').toLowerCase();
@@ -272,7 +314,7 @@ async function initFestivalAlerts(forceRefresh = false) {
   try {
     const d = await getFestivalsData(forceRefresh);
     if (!d || !d.ok || !Array.isArray(d.festivals)) return;
-    cachedActiveFestivals = d.festivals;
+    cachedActiveFestivals = normalizeActiveFestivals(d.festivals);
     if (cachedActiveFestivals.length === 0) {
       setFestivalBellState(false, 0);
       return;
@@ -576,6 +618,16 @@ async function renderFestivalDetailPage(id) {
       return;
     }
     const f = d.festival;
+    if (computeLiveFestivalPhase(f) === 'ended') {
+      app.innerHTML = `
+        <div class="container" style="padding:32px 0">
+          <div class="card" style="text-align:center;padding:30px">
+            <h3 style="margin:0 0 10px">${isAr ? 'انتهى موعد هذه الفعالية' : 'This event has ended'}</h3>
+            <button type="button" class="btn btn-green" onclick="navigateTo('#/festivals')">← ${isAr ? 'العودة إلى الفعاليات' : 'Back to Events'}</button>
+          </div>
+        </div>`;
+      return;
+    }
     markFestivalsSeen([f]);
     cachedActiveFestivals = cachedActiveFestivals || [];
     if (!cachedActiveFestivals.some(x => x.id === f.id)) cachedActiveFestivals.push(f);

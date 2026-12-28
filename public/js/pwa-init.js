@@ -236,11 +236,9 @@ async function renderRoute() {
   } else if (hash.startsWith('#/festivals/')) {
     const fId = Number(hash.slice(12).split('?')[0]);
     renderFestivalDetailPage(fId);
-  } else if (hash === '#/visitor-places' || hash.startsWith('#/visitor-places?')) {
-    await loadLazy('visitor');
-    if (typeof renderVisitorPlacesPage === 'function') renderVisitorPlacesPage();
-  } else if (hash === '#/add-place' || hash.startsWith('#/add-place?')) {
-    renderHome().then(() => openVisitorSubmitModal());
+  } else if (hash === '#/visitor-places' || hash.startsWith('#/visitor-places?') || hash === '#/add-place' || hash.startsWith('#/add-place?')) {
+    navigateTo('#/');
+    return;
   } else if (hash.startsWith('#/place/')) {
     const slug = decodeURIComponent(hash.slice(8).split('?')[0]);
     await Promise.all([loadLazy('transport'), loadLazy('subsites')]);
@@ -344,40 +342,42 @@ function openInstallGuideModal(platform) {
       title: isAr ? 'تثبيت التطبيق على Android' : 'Install on Android',
       steps: isAr
         ? [
-            '1. افتح الموقع في متصفح <strong>Google Chrome</strong> أو <strong>Edge</strong>.',
-            '2. اضغط على قائمة المتصفح <strong>(⋮)</strong> في الزاوية العلوية.',
-            '3. اختر <strong>«تثبيت التطبيق» (Install app)</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.',
-            '4. أكّد التثبيت ليفتح التطبيق في نافذة مستقلة.'
+            'افتح الموقع في متصفح <bdi dir="ltr"><strong>Google Chrome</strong></bdi> أو <bdi dir="ltr"><strong>Edge</strong></bdi>.',
+            'اضغط على قائمة المتصفح <bdi dir="ltr"><strong>(⋮)</strong></bdi> في أعلى الشاشة.',
+            'اختر <strong>«تثبيت التطبيق»</strong> (<bdi dir="ltr">Install app</bdi>) أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.',
+            'أكّد التثبيت ليفتح «فِجَاج» كتطبيق مستقل.'
           ]
         : [
-            '1. Open in <strong>Chrome</strong> or <strong>Edge</strong>.',
-            '2. Tap the browser menu <strong>(⋮)</strong>.',
-            '3. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.'
+            'Open in <strong>Chrome</strong> or <strong>Edge</strong>.',
+            'Tap the browser menu <strong>(⋮)</strong>.',
+            'Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.',
+            'Confirm installation to launch FIJAJ standalone.'
           ],
     },
     mac: {
       title: isAr ? 'تثبيت التطبيق على Mac' : 'Install on Mac',
       steps: isAr
         ? [
-            '• في <strong>Chrome / Edge</strong>: اضغط أيقونة التثبيت في شريط العنوان أو القائمة ← <strong>تثبيت «فِجَاج»</strong>.',
-            '• في <strong>Safari (macOS Sonoma+)</strong>: من القائمة العلوية اختر <strong>ملف (File) ← إضافة إلى Dock (Add to Dock)</strong>.'
+            'في <bdi dir="ltr"><strong>Chrome / Edge</strong></bdi>: اضغط أيقونة التثبيت في شريط العنوان أو القائمة ثم اختر <strong>تثبيت «فِجَاج»</strong>.',
+            'في <bdi dir="ltr"><strong>Safari (macOS Sonoma+)</strong></bdi>: من القائمة العلوية اختر <strong>ملف</strong> (<bdi dir="ltr">File</bdi>) ثم <strong>إضافة إلى <bdi dir="ltr">Dock</bdi></strong>.'
           ]
         : [
-            '• In <strong>Chrome / Edge</strong>: click the Install icon in the address bar.',
-            '• In <strong>Safari</strong>: click <strong>File → Add to Dock</strong>.'
+            'In <strong>Chrome / Edge</strong>: click the Install icon in the address bar.',
+            'In <strong>Safari</strong>: click <strong>File → Add to Dock</strong>.'
           ],
     },
     windows: {
       title: isAr ? 'تثبيت التطبيق على Windows' : 'Install on Windows',
       steps: isAr
         ? [
-            '1. افتح الموقع في متصفح <strong>Google Chrome</strong> أو <strong>Microsoft Edge</strong>.',
-            '2. اضغط على أيقونة التثبيت <strong>⊕ / 📲</strong> في يمين أو يسار شريط العنوان.',
-            '3. أو من قائمة المتصفح <strong>(⋮) ← حفظ ومشاركة ← تثبيت التطبيق</strong>.'
+            'افتح الموقع في متصفح <bdi dir="ltr"><strong>Google Chrome</strong></bdi> أو <bdi dir="ltr"><strong>Microsoft Edge</strong></bdi>.',
+            'اضغط على أيقونة التثبيت <bdi dir="ltr"><strong>⊕</strong></bdi> داخل شريط العنوان.',
+            'أو افتح قائمة المتصفح <bdi dir="ltr"><strong>(⋮)</strong></bdi> ثم اختر <strong>حفظ ومشاركة ← تثبيت التطبيق</strong>.'
           ]
         : [
-            '1. Open in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>.',
-            '2. Click the Install icon in the address bar, or open menu → <strong>Install app</strong>.'
+            'Open in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>.',
+            'Click the Install icon <strong>⊕</strong> in the address bar.',
+            'Or open menu <strong>(⋮)</strong> → <strong>Save and share → Install app</strong>.'
           ],
     },
   };
@@ -386,13 +386,17 @@ function openInstallGuideModal(platform) {
   modal.id = 'installGuideModal';
   modal.className = 'modal-backdrop';
   modal.innerHTML = `
-    <div class="modal-content" style="max-width:480px;width:100%;padding:24px;border:1px solid #e5dbc7;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div class="modal-content" dir="${isAr ? 'rtl' : 'ltr'}" style="max-width:480px;width:100%;padding:24px;border:1px solid #e5dbc7;text-align:${isAr ? 'right' : 'left'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h3 style="margin:0;color:#0f3d2e">📲 ${info.title}</h3>
-        <button type="button" class="btn btn-soft" onclick="document.getElementById('installGuideModal').remove()">✕</button>
+        <button type="button" class="btn btn-soft" aria-label="${isAr ? 'إغلاق' : 'Close'}" onclick="document.getElementById('installGuideModal').remove()">✕</button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:9px;color:#374151;font-size:14px;line-height:1.7;margin-bottom:16px">
-        ${info.steps.map(s => `<div>${s}</div>`).join('')}
+      <div style="display:flex;flex-direction:column;gap:10px;color:#374151;font-size:14px;line-height:1.75;margin-bottom:18px">
+        ${info.steps.map((s, idx) => `
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <span style="flex:0 0 24px;height:24px;border-radius:50%;background:#0f3d2e;color:#fde68a;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:2px">${idx + 1}</span>
+            <div style="flex:1;min-width:0">${s}</div>
+          </div>`).join('')}
       </div>
       <div style="text-align:end">
         <button type="button" class="btn btn-green" onclick="document.getElementById('installGuideModal').remove()">${isAr ? 'حسنًا' : 'Got it'}</button>
@@ -785,7 +789,7 @@ const runIdleTasks = () => {
   if (typeof navigator === 'undefined' || navigator.onLine !== false) {
     const warmUrls = [
       '/static-api/bundle-details.json?v=39',
-      '/transport-data.js?v=31',
+      '/transport-data.js?v=38',
       '/walkable-subsites.js?v=27',
     ];
     warmUrls.forEach((u, idx) => {
