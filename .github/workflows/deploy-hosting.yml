@@ -9,6 +9,9 @@ on:
       - 'firebase.json'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: fijaj-firebase-hosting-deploy
   cancel-in-progress: false
@@ -23,29 +26,35 @@ jobs:
         with:
           ref: main
 
-      - name: Safety check (public/ file count >= 889)
-        run: |
-          COUNT=$(find public -type f | wc -l)
-          echo "PUBLIC_FILES=$COUNT"
-          if [ "$COUNT" -lt 889 ]; then
-            echo "::error::public/ has fewer than 889 files ($COUNT) — aborting deploy!"
-            exit 1
-          fi
-
-      - name: Check Firebase service account secret
+      - name: Restore offline map assets & check deploy safety
         id: sec
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA }}
         run: |
-          if [ -n "$FB_SA" ]; then
-            echo "has_secret=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_secret=false" >> "$GITHUB_OUTPUT"
+          if [ ! -f public/vector-map/madinah.pmtiles ] || [ ! -d public/offline-tiles ]; then
+            echo "Restoring gitignored offline map assets from GitHub Release 'offline-map-assets'..."
+            if gh release download offline-map-assets --pattern 'offline-map-assets.tar.gz' --dir /tmp --clobber; then
+              tar -xzf /tmp/offline-map-assets.tar.gz -C public
+              rm -f /tmp/offline-map-assets.tar.gz
+            else
+              echo "::warning::Release 'offline-map-assets' not found yet — skipping Firebase Hosting deploy to protect live offline maps."
+            fi
+          fi
+          COUNT=$(find public -type f | wc -l)
+          echo "PUBLIC_FILES=$COUNT"
+          if [ "$COUNT" -lt 889 ] || [ ! -f public/vector-map/madinah.pmtiles ] || [ ! -d public/offline-tiles ]; then
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Skipping Firebase Hosting deploy (public/ files=$COUNT, missing gitignored offline map assets) — upload 'offline-map-assets' release to enable live auto-deploy without losing offline maps."
+          elif [ -z "$FB_SA" ]; then
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA is missing — add it in GitHub Repo Settings -> Secrets -> Actions to enable automatic live deploys."
+          else
+            echo "can_deploy=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Deploy to Firebase Hosting (live)
-        if: steps.sec.outputs.has_secret == 'true'
+        if: steps.sec.outputs.can_deploy == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

@@ -46,26 +46,36 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Safety check & Firebase secret check
+      - name: Restore offline map assets & check deploy safety
         id: sec
         if: steps.commit.outputs.changed == 'true'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA }}
         run: |
-          COUNT=$(find public -type f | wc -l)
-          if [ "$COUNT" -lt 889 ]; then
-            echo "::error::public/ has fewer than 889 files ($COUNT) — aborting deploy!"
-            exit 1
+          if [ ! -f public/vector-map/madinah.pmtiles ] || [ ! -d public/offline-tiles ]; then
+            echo "Restoring gitignored offline map assets from GitHub Release 'offline-map-assets'..."
+            if gh release download offline-map-assets --pattern 'offline-map-assets.tar.gz' --dir /tmp --clobber; then
+              tar -xzf /tmp/offline-map-assets.tar.gz -C public
+              rm -f /tmp/offline-map-assets.tar.gz
+            else
+              echo "::warning::Release 'offline-map-assets' not found yet — skipping Firebase Hosting deploy to protect live offline maps."
+            fi
           fi
-          if [ -n "$FB_SA" ]; then
-            echo "has_secret=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_secret=false" >> "$GITHUB_OUTPUT"
+          COUNT=$(find public -type f | wc -l)
+          echo "PUBLIC_FILES=$COUNT"
+          if [ "$COUNT" -lt 889 ] || [ ! -f public/vector-map/madinah.pmtiles ] || [ ! -d public/offline-tiles ]; then
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Skipping Firebase Hosting deploy (public/ files=$COUNT, missing gitignored offline map assets) — live offline maps stay protected while GitHub data sync succeeded."
+          elif [ -z "$FB_SA" ]; then
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA not set — travel schedules committed to GitHub only."
+          else
+            echo "can_deploy=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Auto-deploy updated travel schedules to Firebase Hosting
-        if: steps.commit.outputs.changed == 'true' && steps.sec.outputs.has_secret == 'true'
+        if: steps.commit.outputs.changed == 'true' && steps.sec.outputs.can_deploy == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
