@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-28T09:50:26.749Z",
+  "checked_at": "2026-12-28T11:40:30.235Z",
   "ksa_date": "2026-12-28",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 16,
-      "synced_at": "2026-12-28T09:50:26.746Z",
+      "synced_at": "2026-12-28T11:40:30.231Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,22 +17,27 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2026-12-28T09:50:22.779Z",
+      "checked_at": "2026-12-28T11:40:28.053Z",
       "pages": {
         "home": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/"
         },
+        "lessons": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
+        },
         "azan": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/azan"
         },
-        "lessons": {
+        "hajj_umrah": {
           "ok": true,
           "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
+          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
         },
         "speeches": {
           "ok": true,
@@ -43,11 +48,6 @@
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/live"
-        },
-        "hajj_umrah": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
         }
       }
     },
