@@ -2,11 +2,13 @@ name: Sync Madinah Airport & Haramain Train Schedules
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    # Off-minute schedule (twice/hour) to avoid GitHub Actions :00 congestion & skipped runs
+    - cron: '11,41 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: fijaj-sync-travel-schedules
@@ -82,3 +84,23 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MADINAH_GUIDE_SA }}
           projectId: madinah-guide-sa
           channelId: live
+
+      - name: Notify admin via GitHub Issue if travel sync fails
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          LABEL="travel-alert"
+          gh label create "$LABEL" --color "d93f0b" --description "Madinah Airport & Haramain Train sync failures" 2>/dev/null || true
+          EXISTING=$(gh issue list --state open --label "$LABEL" --json number --jq '.[0].number // empty')
+          if [ "$JOB_STATUS" = "failure" ]; then
+            BODY="### تنبيه فشل تحديث المطار والقطار في فِجَاج\n\n- **الحالة:** $JOB_STATUS\n- **رابط التشغيل:** https://github.com/Mansourx511/madinahguide/actions/runs/${{ github.run_id }}\n\nيمكن للمدير إعادة التشغيل يدوياً من تبويب Actions."
+            if [ -n "$EXISTING" ]; then
+              gh issue comment "$EXISTING" --body "$(printf '%b' "$BODY")"
+            else
+              gh issue create --title "تنبيه: فشل مزامنة المطار أو قطار الحرمين" --label "$LABEL" --body "$(printf '%b' "$BODY")"
+            fi
+          elif [ "$JOB_STATUS" = "success" ] && [ -n "$EXISTING" ]; then
+            gh issue close "$EXISTING" --comment "✅ عادت مزامنة المطار وقطار الحرمين للعمل بشكل طبيعي."
+          fi
