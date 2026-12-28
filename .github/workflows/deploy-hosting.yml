@@ -26,6 +26,11 @@ jobs:
         with:
           ref: main
 
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Restore offline map assets & check deploy safety
         id: sec
         env:

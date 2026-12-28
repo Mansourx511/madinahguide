@@ -100,11 +100,14 @@ async function checkIfLiveOrUnplayable(videoId) {
     const isLiveNow = /"isLiveNow"\s*:\s*true/.test(html);
     const playMatch = html.match(/"playabilityStatus"\s*:\s*\{\s*"status"\s*:\s*"([A-Z_]+)"/);
     const playStatus = playMatch ? playMatch[1] : '';
-    const isUnplayable = Boolean(playStatus && ['ERROR', 'UNPLAYABLE', 'LOGIN_REQUIRED'].includes(playStatus));
     const reasonMatch = html.match(/"playabilityStatus"[\s\S]{0,240}"reason"\s*:\s*"([^"]+)"/);
     const playReason = reasonMatch ? reasonMatch[1] : '';
+    // Cloud runner IPs (GitHub Actions / Azure) receive LOGIN_REQUIRED bot-checks from YouTube watch pages.
+    // Real deleted/private videos are already caught definitively by official oEmbed (HTTP 404/401/403).
+    const isBotGate = playStatus === 'LOGIN_REQUIRED' || /not a bot|لست روبوت|sign in to confirm|تسجيل الدخول/i.test(playReason);
+    const isUnplayable = Boolean(!isBotGate && playStatus && ['ERROR', 'UNPLAYABLE'].includes(playStatus));
     return {
-      checked: true,
+      checked: !isBotGate,
       isLiveNow,
       unplayable: isUnplayable,
       playStatus,

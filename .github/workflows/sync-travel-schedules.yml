@@ -22,10 +22,10 @@ jobs:
         with:
           ref: main
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Sync Madinah Airport and Haramain Train schedules
         run: node scripts/sync-travel-schedules.mjs
