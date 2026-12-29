@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-28T20:50:08.730Z",
-  "ksa_date": "2026-12-28",
+  "checked_at": "2026-12-29T03:43:04.380Z",
+  "ksa_date": "2026-12-29",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 16,
-      "synced_at": "2026-12-28T20:50:08.727Z",
+      "synced_at": "2026-12-29T03:43:04.377Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,17 +17,12 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2026-12-28T20:50:05.460Z",
+      "checked_at": "2026-12-29T03:43:01.119Z",
       "pages": {
         "home": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/"
-        },
-        "lessons": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
         },
         "azan": {
           "ok": true,
@@ -38,6 +33,11 @@
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/speeches"
+        },
+        "lessons": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
         },
         "hajj_umrah": {
           "ok": true,
@@ -53,15 +53,15 @@
     },
     "madinah_flights": {
       "managed_by": "sync-travel-schedules.yml",
-      "synced_at": "2026-12-28T17:28:43.549Z",
-      "total": 301
+      "synced_at": "2026-12-29T01:15:09.371Z",
+      "total": 307
     },
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
-      "serviceDate": "2026-12-28",
-      "synced_at": "2026-12-28T17:29:53.701Z",
-      "departures": 4,
-      "arrivals": 3
+      "serviceDate": "2026-12-29",
+      "synced_at": "2026-12-29T01:16:38.711Z",
+      "departures": 41,
+      "arrivals": 41
     }
   }
 }
