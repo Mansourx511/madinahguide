@@ -1,44 +1,44 @@
 {
   "ok": false,
-  "generated_at": "2026-12-29T08:37:44.903Z",
+  "generated_at": "2026-12-29T17:28:11.141Z",
   "ksa_date": "2026-12-29",
-  "ksa_hm": "11:37",
+  "ksa_hm": "20:28",
   "engine": "smart-rules",
   "error_count": 2,
   "errors": [
     {
       "source": "visitmadinah-events",
       "message": "Events snapshot stale (synced_at=2026-12-10T11:43:50.114Z)",
-      "at": "2026-12-29T08:37:44.903Z"
+      "at": "2026-12-29T17:28:11.141Z"
     },
     {
       "source": "gemini-api",
       "message": "Gemini call failed — fell back to smart-rules engine",
-      "at": "2026-12-29T08:37:44.903Z"
+      "at": "2026-12-29T17:28:11.141Z"
     }
   ],
   "weather": {
     "ok": true,
-    "temp_c": 22,
-    "apparent_c": 22,
-    "humidity": 38,
-    "wind_kmh": 1,
+    "temp_c": 20,
+    "apparent_c": 17,
+    "humidity": 33,
+    "wind_kmh": 14,
     "max_today_c": 27,
     "min_today_c": 15,
     "rain_prob_pct": 27,
-    "weather_code": 0,
-    "condition_ar": "صافي",
-    "condition_en": "Clear",
+    "weather_code": 3,
+    "condition_ar": "غائم جزئياً",
+    "condition_en": "Partly cloudy",
     "heat_risk": "low",
     "outdoor_priority": "any"
   },
   "travel": {
-    "flights_count": 307,
-    "flights_synced_at": "2026-12-29T01:15:09.371Z",
+    "flights_count": 314,
+    "flights_synced_at": "2026-12-29T17:09:23.543Z",
     "flights_fresh": true,
-    "hhr_count": 82,
+    "hhr_count": 11,
     "hhr_service_date": "2026-12-29",
-    "hhr_synced_at": "2026-12-29T01:16:38.711Z",
+    "hhr_synced_at": "2026-12-29T17:11:18.174Z",
     "hhr_fresh": true
   },
   "events": {
@@ -58,14 +58,14 @@
     "khutbah_preacher": null,
     "khutbah_date": null
   },
-  "summary_ar": "الحالة الآن (11:37): 22°م (صافي) · 56 فعالية متاحة · 307 رحلة مطار محدّثة · 82 رحلة قطار.",
-  "summary_en": "Now (11:37 KSA): 22°C (Clear) · 56 active events · 307 flights synced · 82 train trips.",
+  "summary_ar": "الحالة الآن (20:28): 20°م (غائم جزئياً) · 56 فعالية متاحة · 314 رحلة مطار محدّثة · 11 رحلة قطار.",
+  "summary_en": "Now (20:28 KSA): 20°C (Partly cloudy) · 56 active events · 314 flights synced · 11 train trips.",
   "day_order_tip_ar": "رتّب يومك بالبدء في المنطقة المركزية حول المسجد النبوي، ثم جولة المساجد التاريخية (قباء والقبلتين وأُحد)، واختتم المساء بالحدائق والأسواق.",
   "day_order_tip_en": "Start in the central area near Al-Masjid an-Nabawi, visit historic mosques (Quba, Qiblatayn, Uhud), and finish evenings at parks & markets.",
   "alerts_ar": [
-    "طقس لطيف ومثالي للتجوال (22°م، صافي): مناسب لزيارة المساجد التاريخية والحدائق طوال اليوم."
+    "طقس لطيف ومثالي للتجوال (20°م، غائم جزئياً): مناسب لزيارة المساجد التاريخية والحدائق طوال اليوم."
   ],
   "alerts_en": [
-    "Pleasant weather (22°C, Clear): ideal for historic mosques and outdoor sites all day."
+    "Pleasant weather (20°C, Partly cloudy): ideal for historic mosques and outdoor sites all day."
   ]
 }
