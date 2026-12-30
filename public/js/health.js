@@ -3,6 +3,16 @@
 
 let healthGeoCoords = null;
 
+function isHealthTruly24h(f) {
+  if (!f || !f.is_24_hours) return false;
+  const h = `${f.working_hours_ar || ''} ${f.working_hours_en || ''}`.toLowerCase().trim();
+  if (!h) return true;
+  if (/منتصف الليل|midnight|حتى\s*\d|إلى\s*\d|until\s*\d|\bpm\b|مساء/.test(h) && !/24\s*ساعة|24\s*hours|على مدار الساعة|24\/7/.test(h)) {
+    return false;
+  }
+  return true;
+}
+
 function renderHealthImageOrFallback(f) {
   const name = currentLang === 'ar' ? (f.name_ar || f.name_en) : (f.name_en || f.name_ar);
   if (f.image_url) {
@@ -49,7 +59,7 @@ function renderHealthCard(f) {
 
         <div style="display:flex;flex-wrap:wrap;gap:6px">
           ${f.sub_type === 'hospitals' ? `<span class="badge" style="background:#e0f2fe;color:#0369a1">${ownershipLabel}</span>` : ''}
-          ${f.is_24_hours ? `<span class="badge" style="background:#dcfce7;color:#15803d">🕒 ${t('health24h')}</span>` : ''}
+          ${isHealthTruly24h(f) ? `<span class="badge" style="background:#dcfce7;color:#15803d">🕒 ${t('health24h')}</span>` : ''}
           ${f.has_emergency ? `<span class="badge" style="background:#fee2e2;color:#b91c1c">🚑 ${t('healthEmergency')}</span>` : ''}
           ${f.area ? `<span class="badge">📍 ${esc(f.area)}</span>` : ''}
           ${f.distance_km != null ? `<span class="badge" style="background:#fef3c7;color:#92400e">📏 ${f.distance_km} ${t('kmUnit')}</span>` : ''}
@@ -218,7 +228,7 @@ async function renderHealthDetailPage(slug) {
             <div style="color:var(--muted);font-size:14px;margin-bottom:12px">${esc(subName)}</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
               ${f.sub_type === 'hospitals' ? `<span class="badge" style="background:#e0f2fe;color:#0369a1">${f.ownership === 'government' ? (currentLang === 'ar' ? 'حكومي' : 'Government') : (currentLang === 'ar' ? 'خاص' : 'Private')}</span>` : ''}
-              ${f.is_24_hours ? `<span class="badge" style="background:#dcfce7;color:#15803d">🕒 24h</span>` : ''}
+              ${isHealthTruly24h(f) ? `<span class="badge" style="background:#dcfce7;color:#15803d">🕒 24h</span>` : ''}
               ${f.has_emergency ? `<span class="badge" style="background:#fee2e2;color:#b91c1c">🚑 ${t('healthEmergency')}</span>` : ''}
               ${f.area ? `<span class="badge">📍 ${esc(f.area)}</span>` : ''}
             </div>
