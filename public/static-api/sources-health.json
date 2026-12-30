@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-30T17:41:04.942Z",
-  "ksa_date": "2026-12-30",
+  "checked_at": "2026-12-30T23:39:16.942Z",
+  "ksa_date": "2026-12-31",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 16,
-      "synced_at": "2026-12-30T17:41:04.920Z",
+      "synced_at": "2026-12-30T23:39:16.938Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,13 +17,8 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2026-12-30T17:41:02.320Z",
+      "checked_at": "2026-12-30T23:39:13.558Z",
       "pages": {
-        "lessons": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
-        },
         "azan": {
           "ok": true,
           "status": 200,
@@ -44,6 +39,11 @@
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/live"
         },
+        "lessons": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
+        },
         "hajj_umrah": {
           "ok": true,
           "status": 200,
@@ -59,9 +59,9 @@
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
       "serviceDate": "2026-12-30",
-      "synced_at": "2026-12-30T11:14:12.594Z",
-      "departures": 20,
-      "arrivals": 21
+      "synced_at": "2026-12-30T18:44:00.344Z",
+      "departures": 45,
+      "arrivals": 2
     }
   }
 }

@@ -6,76 +6,9 @@
   "source_name_en": "Presidency of Religious Affairs of the Two Holy Mosques",
   "source_url": "https://prh.gov.sa/ar/almasjed_alnabawi/imem-muadhen-madina",
   "haramain_url": "https://haramain.prh.gov.sa/",
-  "synced_at": "2026-12-30T17:41:04.920Z",
+  "synced_at": "2026-12-30T23:39:16.938Z",
   "days_count": 16,
   "days": {
-    "2026-12-16": {
-      "date": "2026-12-16",
-      "day_of_week": 3,
-      "hijri_ar": "7 رجب 1448 هـ",
-      "prayers": [
-        {
-          "prayer": "preFajr",
-          "datetimestampz": "2026-12-16T01:35:00.000Z",
-          "time_ar": "4:35 ص",
-          "time_en": "4:35 AM",
-          "imam": "",
-          "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
-        },
-        {
-          "prayer": "fajr",
-          "datetimestampz": "2026-12-16T02:35:00.000Z",
-          "time_ar": "5:35 ص",
-          "time_en": "5:35 AM",
-          "imam": "",
-          "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
-        },
-        {
-          "prayer": "dhuhr",
-          "datetimestampz": "2026-12-16T09:17:00.000Z",
-          "time_ar": "12:17 م",
-          "time_en": "12:17 PM",
-          "imam": "",
-          "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
-        },
-        {
-          "prayer": "asr",
-          "datetimestampz": "2026-12-16T12:16:00.000Z",
-          "time_ar": "3:16 م",
-          "time_en": "3:16 PM",
-          "imam": "",
-          "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
-        },
-        {
-          "prayer": "maghrib",
-          "datetimestampz": "2026-12-16T14:36:00.000Z",
-          "time_ar": "5:36 م",
-          "time_en": "5:36 PM",
-          "imam": "",
-          "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
-        },
-        {
-          "prayer": "isha",
-          "datetimestampz": "2026-12-16T16:06:00.000Z",
-          "time_ar": "7:06 م",
-          "time_en": "7:06 PM",
-          "imam": "",
-          "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
-        }
-      ]
-    },
     "2026-12-17": {
       "date": "2026-12-17",
       "day_of_week": 4,
@@ -1094,6 +1027,73 @@
           "datetimestampz": "2027-01-06T16:18:00.000Z",
           "time_ar": "7:18 م",
           "time_en": "7:18 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        }
+      ]
+    },
+    "2027-01-07": {
+      "date": "2027-01-07",
+      "day_of_week": 4,
+      "hijri_ar": "29 رجب 1448 هـ",
+      "prayers": [
+        {
+          "prayer": "preFajr",
+          "datetimestampz": "2027-01-07T01:44:00.000Z",
+          "time_ar": "4:44 ص",
+          "time_en": "4:44 AM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "fajr",
+          "datetimestampz": "2027-01-07T02:44:00.000Z",
+          "time_ar": "5:44 ص",
+          "time_en": "5:44 AM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "dhuhr",
+          "datetimestampz": "2027-01-07T09:28:00.000Z",
+          "time_ar": "12:28 م",
+          "time_en": "12:28 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "asr",
+          "datetimestampz": "2027-01-07T12:28:00.000Z",
+          "time_ar": "3:28 م",
+          "time_en": "3:28 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "maghrib",
+          "datetimestampz": "2027-01-07T14:49:00.000Z",
+          "time_ar": "5:49 م",
+          "time_en": "5:49 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "isha",
+          "datetimestampz": "2027-01-07T16:19:00.000Z",
+          "time_ar": "7:19 م",
+          "time_en": "7:19 PM",
           "imam": "",
           "imam_img": "",
           "muezzin": "",
