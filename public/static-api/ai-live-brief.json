@@ -1,32 +1,37 @@
 {
   "ok": false,
-  "generated_at": "2026-12-30T15:25:03.864Z",
-  "ksa_date": "2026-12-30",
-  "ksa_hm": "18:25",
+  "generated_at": "2026-12-30T21:34:58.651Z",
+  "ksa_date": "2026-12-31",
+  "ksa_hm": "00:34",
   "engine": "smart-rules",
-  "error_count": 2,
+  "error_count": 3,
   "errors": [
+    {
+      "source": "haramain-timetable",
+      "message": "Train timetable stale or empty (serviceDate=2026-12-30, synced_at=2026-12-30T18:44:00.344Z)",
+      "at": "2026-12-30T21:34:58.651Z"
+    },
     {
       "source": "visitmadinah-events",
       "message": "Events snapshot stale (synced_at=2026-12-10T11:43:50.114Z)",
-      "at": "2026-12-30T15:25:03.864Z"
+      "at": "2026-12-30T21:34:58.651Z"
     },
     {
       "source": "gemini-api",
       "message": "Gemini call failed — fell back to smart-rules engine",
-      "at": "2026-12-30T15:25:03.864Z"
+      "at": "2026-12-30T21:34:58.651Z"
     }
   ],
   "weather": {
     "ok": true,
-    "temp_c": 20,
-    "apparent_c": 17,
-    "humidity": 26,
-    "wind_kmh": 8,
-    "max_today_c": 22,
+    "temp_c": 15,
+    "apparent_c": 12,
+    "humidity": 29,
+    "wind_kmh": 4,
+    "max_today_c": 20,
     "min_today_c": 12,
-    "rain_prob_pct": 0,
-    "weather_code": 1,
+    "rain_prob_pct": 27,
+    "weather_code": 3,
     "condition_ar": "غائم جزئياً",
     "condition_en": "Partly cloudy",
     "heat_risk": "low",
@@ -36,10 +41,10 @@
     "flights_count": 310,
     "flights_synced_at": "2026-12-30T11:13:14.517Z",
     "flights_fresh": true,
-    "hhr_count": 41,
+    "hhr_count": 47,
     "hhr_service_date": "2026-12-30",
-    "hhr_synced_at": "2026-12-30T11:14:12.594Z",
-    "hhr_fresh": true
+    "hhr_synced_at": "2026-12-30T18:44:00.344Z",
+    "hhr_fresh": false
   },
   "events": {
     "active_count": 56,
@@ -58,14 +63,16 @@
     "khutbah_preacher": null,
     "khutbah_date": null
   },
-  "summary_ar": "الحالة الآن (18:25): 20°م (غائم جزئياً) · 56 فعالية متاحة · 310 رحلة مطار محدّثة · 41 رحلة قطار.",
-  "summary_en": "Now (18:25 KSA): 20°C (Partly cloudy) · 56 active events · 310 flights synced · 41 train trips.",
+  "summary_ar": "الحالة الآن (00:34): 15°م (غائم جزئياً) · 56 فعالية متاحة · 310 رحلة مطار محدّثة · القطار قيد التحديث.",
+  "summary_en": "Now (00:34 KSA): 15°C (Partly cloudy) · 56 active events · 310 flights synced · Train updating.",
   "day_order_tip_ar": "رتّب يومك بالبدء في المنطقة المركزية حول المسجد النبوي، ثم جولة المساجد التاريخية (قباء والقبلتين وأُحد)، واختتم المساء بالحدائق والأسواق.",
   "day_order_tip_en": "Start in the central area near Al-Masjid an-Nabawi, visit historic mosques (Quba, Qiblatayn, Uhud), and finish evenings at parks & markets.",
   "alerts_ar": [
-    "طقس لطيف ومثالي للتجوال (20°م، غائم جزئياً): مناسب لزيارة المساجد التاريخية والحدائق طوال اليوم."
+    "طقس لطيف ومثالي للتجوال (15°م، غائم جزئياً): مناسب لزيارة المساجد التاريخية والحدائق طوال اليوم.",
+    "بيانات قطار الحرمين متأخرة مؤقتًا — تحقّق من جدول SAR الرسمي قبل المغادرة."
   ],
   "alerts_en": [
-    "Pleasant weather (20°C, Partly cloudy): ideal for historic mosques and outdoor sites all day."
+    "Pleasant weather (15°C, Partly cloudy): ideal for historic mosques and outdoor sites all day.",
+    "Haramain Railway data is temporarily delayed — verify directly on SAR timetable."
   ]
 }
