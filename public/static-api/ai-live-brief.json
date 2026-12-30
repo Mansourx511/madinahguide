@@ -1,25 +1,25 @@
 {
   "ok": false,
-  "generated_at": "2026-12-30T21:34:58.651Z",
+  "generated_at": "2026-12-30T21:36:29.434Z",
   "ksa_date": "2026-12-31",
-  "ksa_hm": "00:34",
+  "ksa_hm": "00:36",
   "engine": "smart-rules",
   "error_count": 3,
   "errors": [
     {
       "source": "haramain-timetable",
       "message": "Train timetable stale or empty (serviceDate=2026-12-30, synced_at=2026-12-30T18:44:00.344Z)",
-      "at": "2026-12-30T21:34:58.651Z"
+      "at": "2026-12-30T21:36:29.434Z"
     },
     {
       "source": "visitmadinah-events",
       "message": "Events snapshot stale (synced_at=2026-12-10T11:43:50.114Z)",
-      "at": "2026-12-30T21:34:58.651Z"
+      "at": "2026-12-30T21:36:29.434Z"
     },
     {
       "source": "gemini-api",
       "message": "Gemini call failed — fell back to smart-rules engine",
-      "at": "2026-12-30T21:34:58.651Z"
+      "at": "2026-12-30T21:36:29.434Z"
     }
   ],
   "weather": {
@@ -63,8 +63,8 @@
     "khutbah_preacher": null,
     "khutbah_date": null
   },
-  "summary_ar": "الحالة الآن (00:34): 15°م (غائم جزئياً) · 56 فعالية متاحة · 310 رحلة مطار محدّثة · القطار قيد التحديث.",
-  "summary_en": "Now (00:34 KSA): 15°C (Partly cloudy) · 56 active events · 310 flights synced · Train updating.",
+  "summary_ar": "الحالة الآن (00:36): 15°م (غائم جزئياً) · 56 فعالية متاحة · 310 رحلة مطار محدّثة · القطار قيد التحديث.",
+  "summary_en": "Now (00:36 KSA): 15°C (Partly cloudy) · 56 active events · 310 flights synced · Train updating.",
   "day_order_tip_ar": "رتّب يومك بالبدء في المنطقة المركزية حول المسجد النبوي، ثم جولة المساجد التاريخية (قباء والقبلتين وأُحد)، واختتم المساء بالحدائق والأسواق.",
   "day_order_tip_en": "Start in the central area near Al-Masjid an-Nabawi, visit historic mosques (Quba, Qiblatayn, Uhud), and finish evenings at parks & markets.",
   "alerts_ar": [
