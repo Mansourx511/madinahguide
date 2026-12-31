@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-31T06:24:01.956Z",
+  "checked_at": "2026-12-31T15:18:40.548Z",
   "ksa_date": "2026-12-31",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 16,
-      "synced_at": "2026-12-31T06:24:01.952Z",
+      "synced_at": "2026-12-31T15:18:40.544Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,37 +17,37 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2026-12-31T06:23:59.036Z",
+      "checked_at": "2026-12-31T15:18:37.505Z",
       "pages": {
         "home": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/"
         },
-        "lessons": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
-        },
-        "speeches": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/speeches"
-        },
         "azan": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/azan"
+        },
+        "live": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/live"
+        },
+        "lessons": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
         },
         "hajj_umrah": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
         },
-        "live": {
+        "speeches": {
           "ok": true,
           "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/live"
+          "url": "https://haramain.prh.gov.sa/ar/speeches"
         }
       }
     },
@@ -59,9 +59,9 @@
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
       "serviceDate": "2026-12-31",
-      "synced_at": "2026-12-31T00:28:52.889Z",
-      "departures": 44,
-      "arrivals": 44
+      "synced_at": "2026-12-31T07:16:15.482Z",
+      "departures": 35,
+      "arrivals": 35
     }
   }
 }
