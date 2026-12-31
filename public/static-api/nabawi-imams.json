@@ -6,7 +6,7 @@
   "source_name_en": "Presidency of Religious Affairs of the Two Holy Mosques",
   "source_url": "https://prh.gov.sa/ar/almasjed_alnabawi/imem-muadhen-madina",
   "haramain_url": "https://haramain.prh.gov.sa/",
-  "synced_at": "2026-12-30T23:39:16.938Z",
+  "synced_at": "2026-12-31T06:24:01.952Z",
   "days_count": 16,
   "days": {
     "2026-12-17": {
@@ -654,18 +654,18 @@
           "time_en": "11:55 AM",
           "imam": "",
           "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
+          "muezzin": "سامي بن محمد ديولي",
+          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740996321294_sami-dayouli.png"
         },
         {
           "prayer": "dhuhr",
           "datetimestampz": "2027-01-01T09:25:00.000Z",
           "time_ar": "12:25 م",
           "time_en": "12:25 PM",
-          "imam": "",
-          "imam_img": "",
-          "muezzin": "",
-          "muezzin_img": ""
+          "imam": "د.حسين بن عبدالعزيز ال الشيخ",
+          "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989518544_housin_ben_abdelaziz.jpg",
+          "muezzin": "مهدي بن يوسف بري",
+          "muezzin_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740996801180_mahdi-bari.png"
         },
         {
           "prayer": "asr",

@@ -1,53 +1,53 @@
 {
-  "checked_at": "2026-12-30T23:39:16.942Z",
+  "checked_at": "2026-12-31T06:24:01.956Z",
   "ksa_date": "2026-12-31",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 16,
-      "synced_at": "2026-12-30T23:39:16.938Z",
+      "synced_at": "2026-12-31T06:24:01.952Z",
       "errors": []
     },
     "nabawi_daily": {
       "ok": true,
       "nextFriStr": "2027-01-01",
-      "khateebPublished": false,
+      "khateebPublished": true,
       "lessonsFresh": false
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2026-12-30T23:39:13.558Z",
+      "checked_at": "2026-12-31T06:23:59.036Z",
       "pages": {
-        "azan": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/azan"
-        },
         "home": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/"
-        },
-        "speeches": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/speeches"
-        },
-        "live": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/live"
         },
         "lessons": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/lessons-list"
         },
+        "speeches": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/speeches"
+        },
+        "azan": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/azan"
+        },
         "hajj_umrah": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
+        },
+        "live": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/live"
         }
       }
     },
@@ -58,10 +58,10 @@
     },
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
-      "serviceDate": "2026-12-30",
-      "synced_at": "2026-12-30T18:44:00.344Z",
-      "departures": 45,
-      "arrivals": 2
+      "serviceDate": "2026-12-31",
+      "synced_at": "2026-12-31T00:28:52.889Z",
+      "departures": 44,
+      "arrivals": 44
     }
   }
 }
