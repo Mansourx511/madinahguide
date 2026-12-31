@@ -763,65 +763,6 @@
           `).join('')}
         </div>
 
-        <div class="card" style="background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%);border:1.5px solid #c9a227;margin-bottom:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-            <div>
-              <h2 style="margin:0;font-size:17px;color:#09271d">✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiTitle') : (isAr ? 'مخطط الرحلة الذكي (بالذكاء الاصطناعي)' : 'AI Smart Trip Planner')}</h2>
-              <div style="font-size:12.5px;color:#4b5563">${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerAiSubtitle') : (isAr ? 'اختر أيامك واهتماماتك وسيرتّب النظام لك مساراً جغرافياً متوازناً حسب مواقيت الصلاة والمسافات (يعمل أونلاين وأوفلاين).' : 'Pick your days & interests and generate a balanced route aligned with prayer times and distances (works online & offline).')}</div>
-            </div>
-            ${aiBrief ? `<span class="badge ${aiBrief.engine === 'gemini-2.0-flash' ? 'badge-gold' : 'badge-green'}" style="font-size:11px">${aiBrief.engine === 'gemini-2.0-flash' ? '✨ Gemini AI' : '🧠 ' + (isAr ? 'مراقب ذكي' : 'Smart Brief')} · ${esc(aiBrief.ksa_hm || '')}</span>` : ''}
-          </div>
-          ${aiBrief ? `
-            <div style="margin-bottom:10px;padding:9px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#064e3b;font-size:12.5px;line-height:1.65">
-              <div style="font-weight:700">${esc(isAr ? aiBrief.summary_ar : aiBrief.summary_en)}</div>
-              ${(isAr ? aiBrief.day_order_tip_ar : aiBrief.day_order_tip_en) ? `<div style="margin-top:3px;color:#047857">💡 ${esc(isAr ? aiBrief.day_order_tip_ar : aiBrief.day_order_tip_en)}</div>` : ''}
-              ${Array.isArray(isAr ? aiBrief.alerts_ar : aiBrief.alerts_en) && (isAr ? aiBrief.alerts_ar : aiBrief.alerts_en).length ? `<div style="margin-top:4px;color:#92400e;font-size:12px">⚠️ ${(isAr ? aiBrief.alerts_ar : aiBrief.alerts_en).map(a => esc(a)).join(' · ')}</div>` : ''}
-            </div>
-          ` : ''}
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
-            <select id="aiDaysSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'عدد الأيام' : 'Days')}">
-              <option value="1" ${Number(aiPrefs.daysCount) === 1 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay1') : (isAr ? 'يوم واحد (1)' : '1 Day')}</option>
-              <option value="2" ${Number(aiPrefs.daysCount || 2) === 2 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay2') : (isAr ? 'يومان (2)' : '2 Days')}</option>
-              <option value="3" ${Number(aiPrefs.daysCount) === 3 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerDay3') : (isAr ? '3 أيام' : '3 Days')}</option>
-            </select>
-            <select id="aiFocusSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'محور الرحلة' : 'Focus')}">
-              <option value="balanced" ${aiPrefs.focus === 'balanced' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptBalanced') : (isAr ? '🌟 متوازن (سيرة + معالم + استراحة)' : '🌟 Balanced (Seerah + Highlights)')}</option>
-              <option value="seerah" ${aiPrefs.focus === 'seerah' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptSeerah') : (isAr ? '🕌 السيرة النبوية والمساجد التاريخية' : '🕌 Seerah & Historic Mosques')}</option>
-              <option value="heritage" ${aiPrefs.focus === 'heritage' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptHeritage') : (isAr ? '🏛️ المتاحف والمعالم التراثية' : '🏛️ Museums & Heritage')}</option>
-              <option value="family" ${aiPrefs.focus === 'family' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerOptFamily') : (isAr ? '👨‍👩‍👧‍👦 عائلات وحدائق وأسواق' : '👨‍👩‍👧‍👦 Family, Parks & Markets')}</option>
-            </select>
-            <select id="aiModeSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'وسيلة التنقل' : 'Transport')}">
-              <option value="walk" ${aiPrefs.mode === 'walk' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeWalk') : (isAr ? '🚶 مشياً + حافلة' : '🚶 Walk + Bus')}</option>
-              <option value="bus" ${aiPrefs.mode === 'bus' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeBus') : (isAr ? '🚌 حافلات المدينة' : '🚌 Madinah Bus')}</option>
-              <option value="car" ${aiPrefs.mode === 'car' ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerModeCar') : (isAr ? '🚗 بالسيارة (شامل المدينة)' : '🚗 By Car (City-wide)')}</option>
-            </select>
-            <select id="aiPaceSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'وتيرة الزيارة' : 'Pace')}">
-              <option value="3" ${Number(aiPrefs.perDay) === 3 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceRelaxed') : (isAr ? '🌿 وتيرة هادئة (3/يوم)' : '🌿 Relaxed (3/day)')}</option>
-              <option value="4" ${Number(aiPrefs.perDay || 4) === 4 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPaceBalanced') : (isAr ? '⚖️ متوازنة (4/يوم)' : '⚖️ Balanced (4/day)')}</option>
-              <option value="5" ${Number(aiPrefs.perDay) === 5 ? 'selected' : ''}>${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerPacePacked') : (isAr ? '⚡ مكثفة (5/يوم)' : '⚡ Packed (5/day)')}</option>
-            </select>
-            <select id="aiArrivalHubSel" class="input" style="font-size:13px;padding:7px 10px" aria-label="${esc(isAr ? 'نقطة بداية الرحلة' : 'Starting point')}">
-              <option value="inside" ${(aiPrefs.arrivalHub || 'inside') === 'inside' ? 'selected' : ''}>${isAr ? '📍 داخل المدينة (قرب الحرم)' : '📍 Central Madinah'}</option>
-              <option value="airport" ${aiPrefs.arrivalHub === 'airport' ? 'selected' : ''}>${isAr ? '✈️ قادِم من مطار المدينة (MED)' : '✈️ Arriving via Airport (MED)'}</option>
-              <option value="train" ${aiPrefs.arrivalHub === 'train' ? 'selected' : ''}>${isAr ? '🚄 قادِم عبر قطار الحرمين' : '🚄 Arriving via Haramain Train'}</option>
-            </select>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <input id="aiPromptInput" type="text" class="input" style="flex:1;min-width:210px;font-size:13px;padding:8px 12px"
-              value="${esc(aiPrefs.note || '')}"
-              aria-label="${esc(isAr ? 'تفضيل إضافي للرحلة' : 'Optional trip preference')}"
-              placeholder="${esc((global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerExtraPlaceholder') : (isAr ? 'تفضيل إضافي (اختياري): مثلاً مع كبار السن، قريب من الحرم، مطاعم، تمور...' : 'Optional preference: e.g., elderly-friendly, near Haram, dates, museums...'))}" />
-            <button type="button" id="aiGenerateBtn" class="btn btn-gold" onclick="MG_PLANNER.generateAiItinerary()">
-              ✨ ${(global.MG_I18N && global.MG_I18N.t) ? global.MG_I18N.t('plannerGenerateBtn') : (isAr ? 'توليد خطة ذكية الآن' : 'Generate Smart Plan')}
-            </button>
-          </div>
-          <div id="aiPlannerSummary" style="margin-top:10px;display:${global.__mgLastAiSummary ? 'block' : 'none'};background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.65">
-            ${global.__mgLastAiSummary ? esc(global.__mgLastAiSummary) : ''}
-          </div>
-        </div>
-
-        <div id="plannerNabawiInfoSlot"></div>
-
         <div class="planner-split-grid">
           <div class="planner-panel card" style="margin:0">
             <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">

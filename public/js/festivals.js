@@ -102,11 +102,16 @@ function inferEndedFromDateLabel(f) {
   if (yNum > curY) return false;
   if (mNum < curM) return true;
   if (mNum > curM) return false;
-  // Same year & month: check day range end (e.g. "9–12 ديسمبر")
+  // Same year & month: check day range end (e.g. "9–12 ديسمبر") or "X أيام في شهر"
   const rangeMatch = txt.match(/(\d{1,2})\s*[–—\-]\s*(\d{1,2})/);
   if (rangeMatch) {
     const endDay = Math.max(Number(rangeMatch[1]), Number(rangeMatch[2]));
     if (endDay >= 1 && endDay <= 31 && endDay < curD) return true;
+  }
+  const daysInMonthMatch = txt.match(/(\d{1,2})\s*(?:أيام|ايام|days?)/);
+  if (daysInMonthMatch) {
+    const daysLen = Number(daysInMonthMatch[1]);
+    if (daysLen >= 1 && curD > (31 - daysLen + 1)) return true;
   }
   return false;
 }

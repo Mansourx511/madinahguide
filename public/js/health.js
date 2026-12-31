@@ -7,7 +7,8 @@ function isHealthTruly24h(f) {
   if (!f || !f.is_24_hours) return false;
   const h = `${f.working_hours_ar || ''} ${f.working_hours_en || ''}`.toLowerCase().trim();
   if (!h) return true;
-  if (/منتصف الليل|midnight|حتى\s*\d|إلى\s*\d|until\s*\d|\bpm\b|مساء/.test(h) && !/24\s*ساعة|24\s*hours|على مدار الساعة|24\/7/.test(h)) {
+  if (/منتصف الليل|midnight/.test(h)) return false;
+  if (/حتى\s*\d|إلى\s*\d|until\s*\d|\bpm\b|مساء/.test(h) && !/24\s*ساعة|24\s*hours|على مدار الساعة|24\/7/.test(h)) {
     return false;
   }
   return true;

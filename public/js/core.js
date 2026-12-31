@@ -61,7 +61,7 @@ function ensureLazyFeature(name) {
   if (name === 'health') {
     return typeof window.renderHealthPage === 'function'
       ? Promise.resolve(true)
-      : loadScriptOnce('/js/health.js?v=29');
+      : loadScriptOnce('/js/health.js?v=30');
   }
   if (name === 'visitor') {
     return typeof window.renderFavoritesPage === 'function'
