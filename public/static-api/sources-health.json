@@ -1,67 +1,67 @@
 {
-  "checked_at": "2027-01-01T02:45:14.417Z",
+  "checked_at": "2027-01-01T11:06:43.312Z",
   "ksa_date": "2027-01-01",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 16,
-      "synced_at": "2027-01-01T02:45:14.413Z",
+      "synced_at": "2027-01-01T11:06:43.308Z",
       "errors": []
     },
     "nabawi_daily": {
       "ok": true,
-      "nextFriStr": "2027-01-01",
-      "khateebPublished": true,
+      "nextFriStr": "2027-01-08",
+      "khateebPublished": false,
       "lessonsFresh": false
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2027-01-01T02:45:11.534Z",
+      "checked_at": "2027-01-01T11:06:40.508Z",
       "pages": {
-        "home": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/"
-        },
         "azan": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/azan"
         },
-        "speeches": {
+        "home": {
           "ok": true,
           "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/speeches"
+          "url": "https://haramain.prh.gov.sa/"
         },
         "lessons": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/lessons-list"
         },
-        "hajj_umrah": {
+        "speeches": {
           "ok": true,
           "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
+          "url": "https://haramain.prh.gov.sa/ar/speeches"
         },
         "live": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/live"
+        },
+        "hajj_umrah": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
         }
       }
     },
     "madinah_flights": {
       "managed_by": "sync-travel-schedules.yml",
-      "synced_at": "2027-01-01T02:40:28.810Z",
-      "total": 292
+      "synced_at": "2027-01-01T10:13:20.797Z",
+      "total": 286
     },
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
       "serviceDate": "2027-01-01",
-      "synced_at": "2027-01-01T02:42:47.800Z",
-      "departures": 43,
-      "arrivals": 43
+      "synced_at": "2027-01-01T10:15:11.453Z",
+      "departures": 28,
+      "arrivals": 29
     }
   }
 }
