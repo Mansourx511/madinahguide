@@ -1,12 +1,12 @@
 {
-  "checked_at": "2027-01-01T11:06:43.312Z",
+  "checked_at": "2027-01-01T18:52:31.657Z",
   "ksa_date": "2027-01-01",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 16,
-      "synced_at": "2027-01-01T11:06:43.308Z",
+      "synced_at": "2027-01-01T18:52:31.653Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,17 +17,17 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2027-01-01T11:06:40.508Z",
+      "checked_at": "2027-01-01T18:52:28.350Z",
       "pages": {
-        "azan": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/azan"
-        },
         "home": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/"
+        },
+        "azan": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/azan"
         },
         "lessons": {
           "ok": true,
@@ -53,15 +53,15 @@
     },
     "madinah_flights": {
       "managed_by": "sync-travel-schedules.yml",
-      "synced_at": "2027-01-01T10:13:20.797Z",
-      "total": 286
+      "synced_at": "2027-01-01T18:28:38.986Z",
+      "total": 324
     },
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
       "serviceDate": "2027-01-01",
-      "synced_at": "2027-01-01T10:15:11.453Z",
-      "departures": 28,
-      "arrivals": 29
+      "synced_at": "2027-01-01T18:29:44.073Z",
+      "departures": 7,
+      "arrivals": 7
     }
   }
 }

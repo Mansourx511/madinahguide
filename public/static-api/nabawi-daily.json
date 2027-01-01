@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updated_at": "2027-01-01T11:06:43.310Z",
+  "updated_at": "2027-01-01T18:52:31.655Z",
   "adhan_source_ar": "حساب أم القرى / رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
   "adhan_source_en": "Umm al-Qura Calculation / Presidency of Religious Affairs",
   "adhan_source_url": "https://haramain.prh.gov.sa/ar/azan",
@@ -16,7 +16,7 @@
     "source_ar": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
     "source_en": "Presidency of Religious Affairs of the Two Holy Mosques",
     "source_url": "https://haramain.prh.gov.sa/ar/speeches",
-    "updated_at": "2027-01-01T11:06:43.310Z"
+    "updated_at": "2027-01-01T18:52:31.655Z"
   },
   "_schema_notes": {
     "lessons_entry_example": {
