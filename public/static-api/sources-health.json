@@ -1,12 +1,12 @@
 {
-  "checked_at": "2027-01-02T07:45:45.471Z",
+  "checked_at": "2027-01-02T12:40:08.007Z",
   "ksa_date": "2027-01-02",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 17,
-      "synced_at": "2027-01-02T07:45:45.467Z",
+      "synced_at": "2027-01-02T12:40:08.004Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,7 +17,7 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2027-01-02T07:45:42.392Z",
+      "checked_at": "2027-01-02T12:40:04.446Z",
       "pages": {
         "home": {
           "ok": true,
@@ -39,15 +39,15 @@
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/speeches"
         },
-        "live": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/live"
-        },
         "hajj_umrah": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
+        },
+        "live": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/live"
         }
       }
     },
