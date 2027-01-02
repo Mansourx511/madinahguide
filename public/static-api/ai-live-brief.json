@@ -1,26 +1,26 @@
 {
   "ok": false,
-  "generated_at": "2027-01-02T14:43:45.737Z",
+  "generated_at": "2027-01-02T15:59:25.285Z",
   "ksa_date": "2027-01-02",
-  "ksa_hm": "17:43",
+  "ksa_hm": "18:59",
   "engine": "smart-rules",
   "error_count": 1,
   "errors": [
     {
       "source": "gemini-api",
       "message": "Gemini call failed — fell back to smart-rules engine",
-      "at": "2027-01-02T14:43:45.737Z"
+      "at": "2027-01-02T15:59:25.285Z"
     }
   ],
   "weather": {
     "ok": true,
-    "temp_c": 24,
-    "apparent_c": 21,
-    "humidity": 35,
-    "wind_kmh": 15,
+    "temp_c": 23,
+    "apparent_c": 20,
+    "humidity": 37,
+    "wind_kmh": 17,
     "max_today_c": 24,
     "min_today_c": 14,
-    "rain_prob_pct": 2,
+    "rain_prob_pct": 4,
     "weather_code": 1,
     "condition_ar": "غائم جزئياً",
     "condition_en": "Partly cloudy",
@@ -53,14 +53,14 @@
     "khutbah_preacher": null,
     "khutbah_date": null
   },
-  "summary_ar": "الحالة الآن (17:43): 24°م (غائم جزئياً) · 63 فعالية متاحة · 348 رحلة مطار محدّثة · 38 رحلة قطار.",
-  "summary_en": "Now (17:43 KSA): 24°C (Partly cloudy) · 63 active events · 348 flights synced · 38 train trips.",
+  "summary_ar": "الحالة الآن (18:59): 23°م (غائم جزئياً) · 63 فعالية متاحة · 348 رحلة مطار محدّثة · 38 رحلة قطار.",
+  "summary_en": "Now (18:59 KSA): 23°C (Partly cloudy) · 63 active events · 348 flights synced · 38 train trips.",
   "day_order_tip_ar": "رتّب يومك بالبدء في المنطقة المركزية حول المسجد النبوي، ثم جولة المساجد التاريخية (قباء والقبلتين وأُحد)، واختتم المساء بالحدائق والأسواق.",
   "day_order_tip_en": "Start in the central area near Al-Masjid an-Nabawi, visit historic mosques (Quba, Qiblatayn, Uhud), and finish evenings at parks & markets.",
   "alerts_ar": [
-    "طقس لطيف ومثالي للتجوال (24°م، غائم جزئياً): مناسب لزيارة المساجد التاريخية والحدائق طوال اليوم."
+    "طقس لطيف ومثالي للتجوال (23°م، غائم جزئياً): مناسب لزيارة المساجد التاريخية والحدائق طوال اليوم."
   ],
   "alerts_en": [
-    "Pleasant weather (24°C, Partly cloudy): ideal for historic mosques and outdoor sites all day."
+    "Pleasant weather (23°C, Partly cloudy): ideal for historic mosques and outdoor sites all day."
   ]
 }
