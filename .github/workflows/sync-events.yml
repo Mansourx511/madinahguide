@@ -37,6 +37,11 @@ jobs:
       - name: Sync Visit Madinah events via headless browser
         run: node scripts/sync-visitmadinah-events-browser.mjs
 
+      - name: Translate events into all 14 languages via Gemini AI
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/translate-events-ai.mjs
+
       - name: Commit & push updated events if changed
         id: commit
         run: |

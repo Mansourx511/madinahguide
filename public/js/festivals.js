@@ -170,17 +170,25 @@ function formatFestivalDateRange(startsAt, endsAt, hasStartTime, hasEndTime, isA
 
 function getFestivalTitle(f, isAr) {
   if (!f) return '';
-  return isAr ? (f.title || f.title_en || '') : (f.title_en || f.title || '');
+  if (isAr) return f.title || f.title_en || '';
+  const lang = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'en';
+  if (lang !== 'en' && f.i18n && f.i18n[lang] && f.i18n[lang].title) return f.i18n[lang].title;
+  return f.title_en || f.title || '';
 }
 
 function getFestivalDesc(f, isAr) {
   if (!f) return '';
-  return isAr ? (f.description || f.description_en || '') : (f.description_en || f.description || '');
+  if (isAr) return f.description || f.description_en || '';
+  const lang = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'en';
+  if (lang !== 'en' && f.i18n && f.i18n[lang] && f.i18n[lang].description) return f.i18n[lang].description;
+  return f.description_en || f.description || '';
 }
 
 function getFestivalScheduleText(f, isAr) {
   if (!f) return '';
   if (isAr && f.date_label_ar) return f.date_label_ar;
+  const lang = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'en';
+  if (!isAr && lang !== 'en' && f.i18n && f.i18n[lang] && f.i18n[lang].date_label) return f.i18n[lang].date_label;
   const rng = formatFestivalDateRange(f.starts_at, f.ends_at, f.has_start_time, f.has_end_time, isAr);
   if (rng) return rng;
   if (!isAr && f.date_label_en) return f.date_label_en;

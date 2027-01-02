@@ -208,6 +208,7 @@ async function main() {
         ends_at: endsAt,
         status: 'published',
         festival_phase: phase,
+        ...(prev.i18n ? { i18n: prev.i18n } : {}),
       });
     }
 
