@@ -1,12 +1,12 @@
 {
-  "checked_at": "2027-01-02T12:40:08.007Z",
+  "checked_at": "2027-01-02T15:21:20.590Z",
   "ksa_date": "2027-01-02",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 17,
-      "synced_at": "2027-01-02T12:40:08.004Z",
+      "synced_at": "2027-01-02T15:21:20.585Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,7 +17,7 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2027-01-02T12:40:04.446Z",
+      "checked_at": "2027-01-02T15:21:17.694Z",
       "pages": {
         "home": {
           "ok": true,
@@ -29,39 +29,39 @@
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/azan"
         },
-        "lessons": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
-        },
         "speeches": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/speeches"
         },
-        "hajj_umrah": {
+        "lessons": {
           "ok": true,
           "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
+          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
         },
         "live": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/live"
+        },
+        "hajj_umrah": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
         }
       }
     },
     "madinah_flights": {
       "managed_by": "sync-travel-schedules.yml",
-      "synced_at": "2027-01-02T05:55:10.118Z",
-      "total": 357
+      "synced_at": "2027-01-02T13:30:04.519Z",
+      "total": 348
     },
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
       "serviceDate": "2027-01-02",
-      "synced_at": "2027-01-02T05:56:21.751Z",
-      "departures": 43,
-      "arrivals": 44
+      "synced_at": "2027-01-02T13:32:07.284Z",
+      "departures": 19,
+      "arrivals": 19
     }
   }
 }
