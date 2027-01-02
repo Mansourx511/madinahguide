@@ -178,8 +178,14 @@ async function main() {
       if (seen.has(key)) continue;
       seen.add(key);
 
-      const startsAt = it.starts_at || it.start_date || it.startDate || prev.starts_at || null;
-      const endsAt = it.ends_at || it.end_date || it.endDate || prev.ends_at || null;
+      const cleanIso = (v) => {
+        if (!v) return null;
+        const d = new Date(v);
+        if (Number.isNaN(d.getTime()) || d.getTime() <= 0 || d.getUTCFullYear() < 2000) return null;
+        return String(v);
+      };
+      const startsAt = cleanIso(it.starts_at || it.start_date || it.startDate || prev.starts_at);
+      const endsAt = cleanIso(it.ends_at || it.end_date || it.endDate || prev.ends_at);
       const phase = computePhase(startsAt, endsAt);
       if (phase === 'ended') continue;
 

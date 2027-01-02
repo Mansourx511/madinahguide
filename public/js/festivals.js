@@ -97,7 +97,9 @@ function inferEndedFromDateLabel(f) {
   }
   if (!mNum) return false;
   const yearMatch = txt.match(/\b(20\d{2})\b/);
-  const yNum = yearMatch ? Number(yearMatch[1]) : curY;
+  let yNum = yearMatch ? Number(yearMatch[1]) : curY;
+  // Handle year rollover: in Jan/Feb, bare "Nov"/"Dec" labels belong to the previous year (e.g. Nov/Dec 2026 seen in Jan 2027)
+  if (!yearMatch && curM <= 2 && mNum >= 11) yNum = curY - 1;
   if (yNum < curY) return true;
   if (yNum > curY) return false;
   if (mNum < curM) return true;
@@ -151,8 +153,9 @@ function formatFestivalDateRange(startsAt, endsAt, hasStartTime, hasEndTime, isA
   try {
     const loc = isAr ? 'ar-SA' : 'en-US';
     const fmt = (iso, withTime) => {
+      if (!iso) return '';
       const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return '';
+      if (Number.isNaN(d.getTime()) || d.getTime() <= 0 || d.getUTCFullYear() < 2000) return '';
       return d.toLocaleString(loc, withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' });
     };
     const sTxt = fmt(startsAt, Boolean(hasStartTime));
