@@ -6,8 +6,8 @@
   "source_name_en": "Presidency of Religious Affairs of the Two Holy Mosques",
   "source_url": "https://prh.gov.sa/ar/almasjed_alnabawi/imem-muadhen-madina",
   "haramain_url": "https://haramain.prh.gov.sa/",
-  "synced_at": "2027-01-01T18:52:31.653Z",
-  "days_count": 16,
+  "synced_at": "2027-01-02T00:44:11.070Z",
+  "days_count": 17,
   "days": {
     "2026-12-24": {
       "date": "2026-12-24",
@@ -562,9 +562,9 @@
       "prayers": [
         {
           "prayer": "preFajr",
-          "datetimestampz": "2027-01-01T01:43:00.000Z",
-          "time_ar": "4:43 ص",
-          "time_en": "4:43 AM",
+          "datetimestampz": "2027-01-01T01:42:00.000Z",
+          "time_ar": "4:42 ص",
+          "time_en": "4:42 AM",
           "imam": "",
           "imam_img": "",
           "muezzin": "مهدي بن يوسف بري",
@@ -572,9 +572,9 @@
         },
         {
           "prayer": "fajr",
-          "datetimestampz": "2027-01-01T02:43:00.000Z",
-          "time_ar": "5:43 ص",
-          "time_en": "5:43 AM",
+          "datetimestampz": "2027-01-01T02:42:00.000Z",
+          "time_ar": "5:42 ص",
+          "time_en": "5:42 AM",
           "imam": "صالح عواد المغامسي",
           "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1772056727926_f547a4c6-eff4-4940-8354-82fc88a63b11.jpeg",
           "muezzin": "عمر بن نبيل سنبل",
@@ -602,9 +602,9 @@
         },
         {
           "prayer": "asr",
-          "datetimestampz": "2027-01-01T12:25:00.000Z",
-          "time_ar": "3:25 م",
-          "time_en": "3:25 PM",
+          "datetimestampz": "2027-01-01T12:24:00.000Z",
+          "time_ar": "3:24 م",
+          "time_en": "3:24 PM",
           "imam": "أ.د.محمد بن أحمد برهجي",
           "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989919128_mohamed_benahmed_borhji.jpg",
           "muezzin": "سامي بن محمد ديولي",
@@ -639,9 +639,9 @@
       "prayers": [
         {
           "prayer": "preFajr",
-          "datetimestampz": "2027-01-02T01:43:00.000Z",
-          "time_ar": "4:43 ص",
-          "time_en": "4:43 AM",
+          "datetimestampz": "2027-01-02T01:42:00.000Z",
+          "time_ar": "4:42 ص",
+          "time_en": "4:42 AM",
           "imam": "",
           "imam_img": "",
           "muezzin": "سامي بن محمد ديولي",
@@ -649,9 +649,9 @@
         },
         {
           "prayer": "fajr",
-          "datetimestampz": "2027-01-02T02:43:00.000Z",
-          "time_ar": "5:43 ص",
-          "time_en": "5:43 AM",
+          "datetimestampz": "2027-01-02T02:42:00.000Z",
+          "time_ar": "5:42 ص",
+          "time_en": "5:42 AM",
           "imam": "صالح عواد المغامسي",
           "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1772056727926_f547a4c6-eff4-4940-8354-82fc88a63b11.jpeg",
           "muezzin": "سعود بن عبدالعزيز بخاري",
@@ -659,9 +659,9 @@
         },
         {
           "prayer": "dhuhr",
-          "datetimestampz": "2027-01-02T09:26:00.000Z",
-          "time_ar": "12:26 م",
-          "time_en": "12:26 PM",
+          "datetimestampz": "2027-01-02T09:25:00.000Z",
+          "time_ar": "12:25 م",
+          "time_en": "12:25 PM",
           "imam": "د.عبدالله بن عبد المحسن القرافي",
           "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740990046565_abdelaalh_alkarafy.jpg",
           "muezzin": "حسن بن عبدالرحمن خاشقجي",
@@ -669,9 +669,9 @@
         },
         {
           "prayer": "asr",
-          "datetimestampz": "2027-01-02T12:26:00.000Z",
-          "time_ar": "3:26 م",
-          "time_en": "3:26 PM",
+          "datetimestampz": "2027-01-02T12:25:00.000Z",
+          "time_ar": "3:25 م",
+          "time_en": "3:25 PM",
           "imam": "أ.د.محمد بن أحمد برهجي",
           "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989919128_mohamed_benahmed_borhji.jpg",
           "muezzin": "أشرف بن محمد عفيفي",
@@ -679,9 +679,9 @@
         },
         {
           "prayer": "maghrib",
-          "datetimestampz": "2027-01-02T14:46:00.000Z",
-          "time_ar": "5:46 م",
-          "time_en": "5:46 PM",
+          "datetimestampz": "2027-01-02T14:45:00.000Z",
+          "time_ar": "5:45 م",
+          "time_en": "5:45 PM",
           "imam": "د.خالد بن سليمان المهنا",
           "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989784122_khaled_bensliman_almhana.jpg",
           "muezzin": "عبدالرحمن بن عبدالإله خاشقجي",
@@ -689,9 +689,9 @@
         },
         {
           "prayer": "isha",
-          "datetimestampz": "2027-01-02T16:16:00.000Z",
-          "time_ar": "7:16 م",
-          "time_en": "7:16 PM",
+          "datetimestampz": "2027-01-02T16:15:00.000Z",
+          "time_ar": "7:15 م",
+          "time_en": "7:15 PM",
           "imam": "د.أحمد بن علي الحذيفي",
           "imam_img": "https://objectstorage.me-jeddah-1.oraclecloud.com/p/RUUVI5I85sQrPbV0OAOPfdcjYHlRthFz9f-0mPQAtGmiSGKhF3jOw_YQKuFTp0-T/n/ax9hrknqoaev/b/prh/o/employee_1740989840495_ahmed_benabderrahmen_houdhayfi.jpg",
           "muezzin": "أحمد بن محمد الأنصاري",
@@ -1104,6 +1104,73 @@
           "datetimestampz": "2027-01-08T16:19:00.000Z",
           "time_ar": "7:19 م",
           "time_en": "7:19 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        }
+      ]
+    },
+    "2027-01-09": {
+      "date": "2027-01-09",
+      "day_of_week": 6,
+      "hijri_ar": "1 شعبان 1448 هـ",
+      "prayers": [
+        {
+          "prayer": "preFajr",
+          "datetimestampz": "2027-01-09T01:44:00.000Z",
+          "time_ar": "4:44 ص",
+          "time_en": "4:44 AM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "fajr",
+          "datetimestampz": "2027-01-09T02:44:00.000Z",
+          "time_ar": "5:44 ص",
+          "time_en": "5:44 AM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "dhuhr",
+          "datetimestampz": "2027-01-09T09:29:00.000Z",
+          "time_ar": "12:29 م",
+          "time_en": "12:29 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "asr",
+          "datetimestampz": "2027-01-09T12:29:00.000Z",
+          "time_ar": "3:29 م",
+          "time_en": "3:29 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "maghrib",
+          "datetimestampz": "2027-01-09T14:50:00.000Z",
+          "time_ar": "5:50 م",
+          "time_en": "5:50 PM",
+          "imam": "",
+          "imam_img": "",
+          "muezzin": "",
+          "muezzin_img": ""
+        },
+        {
+          "prayer": "isha",
+          "datetimestampz": "2027-01-09T16:20:00.000Z",
+          "time_ar": "7:20 م",
+          "time_en": "7:20 PM",
           "imam": "",
           "imam_img": "",
           "muezzin": "",

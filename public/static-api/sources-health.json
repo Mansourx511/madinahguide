@@ -1,12 +1,12 @@
 {
-  "checked_at": "2027-01-01T18:52:31.657Z",
-  "ksa_date": "2027-01-01",
+  "checked_at": "2027-01-02T00:44:11.074Z",
+  "ksa_date": "2027-01-02",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
-      "totalDays": 16,
-      "synced_at": "2027-01-01T18:52:31.653Z",
+      "totalDays": 17,
+      "synced_at": "2027-01-02T00:44:11.070Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,7 +17,7 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2027-01-01T18:52:28.350Z",
+      "checked_at": "2027-01-02T00:44:08.062Z",
       "pages": {
         "home": {
           "ok": true,
@@ -29,39 +29,39 @@
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/azan"
         },
-        "lessons": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
-        },
         "speeches": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/speeches"
+        },
+        "hajj_umrah": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
         },
         "live": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/live"
         },
-        "hajj_umrah": {
+        "lessons": {
           "ok": true,
           "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
+          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
         }
       }
     },
     "madinah_flights": {
       "managed_by": "sync-travel-schedules.yml",
-      "synced_at": "2027-01-01T18:28:38.986Z",
-      "total": 324
+      "synced_at": "2027-01-02T00:04:05.466Z",
+      "total": 355
     },
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
-      "serviceDate": "2027-01-01",
-      "synced_at": "2027-01-01T18:29:44.073Z",
-      "departures": 7,
-      "arrivals": 7
+      "serviceDate": "2027-01-02",
+      "synced_at": "2027-01-02T00:05:04.180Z",
+      "departures": 44,
+      "arrivals": 44
     }
   }
 }
