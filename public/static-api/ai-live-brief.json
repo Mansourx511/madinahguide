@@ -1,56 +1,51 @@
 {
   "ok": false,
-  "generated_at": "2027-01-02T06:54:34.418Z",
+  "generated_at": "2027-01-02T14:43:45.737Z",
   "ksa_date": "2027-01-02",
-  "ksa_hm": "09:54",
+  "ksa_hm": "17:43",
   "engine": "smart-rules",
-  "error_count": 2,
+  "error_count": 1,
   "errors": [
-    {
-      "source": "visitmadinah-events",
-      "message": "Events snapshot stale (synced_at=2026-12-10T11:43:50.114Z)",
-      "at": "2027-01-02T06:54:34.418Z"
-    },
     {
       "source": "gemini-api",
       "message": "Gemini call failed — fell back to smart-rules engine",
-      "at": "2027-01-02T06:54:34.418Z"
+      "at": "2027-01-02T14:43:45.737Z"
     }
   ],
   "weather": {
     "ok": true,
-    "temp_c": 16,
-    "apparent_c": 12,
-    "humidity": 34,
-    "wind_kmh": 16,
-    "max_today_c": 23,
-    "min_today_c": 13,
-    "rain_prob_pct": 0,
-    "weather_code": 0,
-    "condition_ar": "صافي",
-    "condition_en": "Clear",
+    "temp_c": 24,
+    "apparent_c": 21,
+    "humidity": 35,
+    "wind_kmh": 15,
+    "max_today_c": 24,
+    "min_today_c": 14,
+    "rain_prob_pct": 2,
+    "weather_code": 1,
+    "condition_ar": "غائم جزئياً",
+    "condition_en": "Partly cloudy",
     "heat_risk": "low",
     "outdoor_priority": "any"
   },
   "travel": {
-    "flights_count": 357,
-    "flights_synced_at": "2027-01-02T05:55:10.118Z",
+    "flights_count": 348,
+    "flights_synced_at": "2027-01-02T13:30:04.519Z",
     "flights_fresh": true,
-    "hhr_count": 87,
+    "hhr_count": 38,
     "hhr_service_date": "2027-01-02",
-    "hhr_synced_at": "2027-01-02T05:56:21.751Z",
+    "hhr_synced_at": "2027-01-02T13:32:07.284Z",
     "hhr_fresh": true
   },
   "events": {
-    "active_count": 56,
-    "synced_at": "2026-12-10T11:43:50.114Z",
-    "events_fresh": false,
+    "active_count": 63,
+    "synced_at": "2027-01-02T12:24:56.796Z",
+    "events_fresh": true,
     "active_titles": [
-      "Fun Fact Winter at Madinah Arts Center 2026–2027",
+      "The Heritage Yard",
       "Friday Market",
-      "Fun Fact Winter at Khuzama Park",
-      "Sunrise on the Mountain",
-      "Jabal Ayr Bikeathon"
+      "The Craftspeople's Yard",
+      "The Culture Yard",
+      "The Perfumers' Yard"
     ]
   },
   "nabawi": {
@@ -58,14 +53,14 @@
     "khutbah_preacher": null,
     "khutbah_date": null
   },
-  "summary_ar": "الحالة الآن (09:54): 16°م (صافي) · 56 فعالية متاحة · 357 رحلة مطار محدّثة · 87 رحلة قطار.",
-  "summary_en": "Now (09:54 KSA): 16°C (Clear) · 56 active events · 357 flights synced · 87 train trips.",
+  "summary_ar": "الحالة الآن (17:43): 24°م (غائم جزئياً) · 63 فعالية متاحة · 348 رحلة مطار محدّثة · 38 رحلة قطار.",
+  "summary_en": "Now (17:43 KSA): 24°C (Partly cloudy) · 63 active events · 348 flights synced · 38 train trips.",
   "day_order_tip_ar": "رتّب يومك بالبدء في المنطقة المركزية حول المسجد النبوي، ثم جولة المساجد التاريخية (قباء والقبلتين وأُحد)، واختتم المساء بالحدائق والأسواق.",
   "day_order_tip_en": "Start in the central area near Al-Masjid an-Nabawi, visit historic mosques (Quba, Qiblatayn, Uhud), and finish evenings at parks & markets.",
   "alerts_ar": [
-    "طقس لطيف ومثالي للتجوال (16°م، صافي): مناسب لزيارة المساجد التاريخية والحدائق طوال اليوم."
+    "طقس لطيف ومثالي للتجوال (24°م، غائم جزئياً): مناسب لزيارة المساجد التاريخية والحدائق طوال اليوم."
   ],
   "alerts_en": [
-    "Pleasant weather (16°C, Clear): ideal for historic mosques and outdoor sites all day."
+    "Pleasant weather (24°C, Partly cloudy): ideal for historic mosques and outdoor sites all day."
   ]
 }
