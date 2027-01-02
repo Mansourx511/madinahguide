@@ -1,12 +1,12 @@
 {
-  "checked_at": "2027-01-02T00:44:11.074Z",
+  "checked_at": "2027-01-02T07:45:45.471Z",
   "ksa_date": "2027-01-02",
   "sources": {
     "nabawi_imams": {
       "ok": true,
       "fetchedCount": 11,
       "totalDays": 17,
-      "synced_at": "2027-01-02T00:44:11.070Z",
+      "synced_at": "2027-01-02T07:45:45.467Z",
       "errors": []
     },
     "nabawi_daily": {
@@ -17,7 +17,7 @@
     },
     "haramain_platform": {
       "ok": true,
-      "checked_at": "2027-01-02T00:44:08.062Z",
+      "checked_at": "2027-01-02T07:45:42.392Z",
       "pages": {
         "home": {
           "ok": true,
@@ -29,38 +29,38 @@
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/azan"
         },
+        "lessons": {
+          "ok": true,
+          "status": 200,
+          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
+        },
         "speeches": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/speeches"
-        },
-        "hajj_umrah": {
-          "ok": true,
-          "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
         },
         "live": {
           "ok": true,
           "status": 200,
           "url": "https://haramain.prh.gov.sa/ar/live"
         },
-        "lessons": {
+        "hajj_umrah": {
           "ok": true,
           "status": 200,
-          "url": "https://haramain.prh.gov.sa/ar/lessons-list"
+          "url": "https://haramain.prh.gov.sa/ar/hajj-umrah"
         }
       }
     },
     "madinah_flights": {
       "managed_by": "sync-travel-schedules.yml",
-      "synced_at": "2027-01-02T00:04:05.466Z",
-      "total": 355
+      "synced_at": "2027-01-02T05:55:10.118Z",
+      "total": 357
     },
     "haramain_timetable": {
       "managed_by": "sync-travel-schedules.yml",
       "serviceDate": "2027-01-02",
-      "synced_at": "2027-01-02T00:05:04.180Z",
-      "departures": 44,
+      "synced_at": "2027-01-02T05:56:21.751Z",
+      "departures": 43,
       "arrivals": 44
     }
   }
