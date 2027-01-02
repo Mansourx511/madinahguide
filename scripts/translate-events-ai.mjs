@@ -115,8 +115,8 @@ async function main() {
     return;
   }
 
-  // Cap per run so CI stays fast & within free-tier Gemini RPM; remaining events translate on next run
-  const MAX_PER_RUN = Number(process.env.MAX_TRANSLATE_EVENTS || 25);
+  // Translate all pending events automatically in one run with gentle pacing for Gemini free tier
+  const MAX_PER_RUN = Number(process.env.MAX_TRANSLATE_EVENTS || 80);
   const batch = pending.slice(0, MAX_PER_RUN);
   let translatedCount = 0;
   let errorCount = 0;
