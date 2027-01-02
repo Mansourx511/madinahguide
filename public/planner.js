@@ -1015,85 +1015,111 @@
           const wantMuseum = /متحف|متاحف|معرض|museum/i.test(nLow);
 
           const wantHotels = /فندق|فنادق|hotel|إقامة|سكن/i.test(nLow);
-          const scored = places
-            .filter(p => p && p.slug && p.latitude != null && p.longitude != null && (wantHotels || String(p.category_slug || '') !== 'hotels'))
-            .map(p => {
-              let score = Number(p.avg_rating || p.star_rating || 4.2) * 2;
-              const cat = String(p.category_slug || '');
-              const txt = `${p.name_ar || ''} ${p.name_en || ''} ${p.description_ar || ''} ${p.area || ''}`.toLowerCase();
-              const dist = haversineKm(haramLat, haramLng, Number(p.latitude), Number(p.longitude));
+          const eligible = places.filter(p => p && p.slug && p.latitude != null && p.longitude != null && (wantHotels || String(p.category_slug || '') !== 'hotels'));
+          const bySlug = new Map(eligible.map(p => [p.slug, p]));
+          const nabawi = bySlug.get('al-masjid-an-nabawi') || places.find(p => p && p.slug === 'al-masjid-an-nabawi') || null;
+          const quba = bySlug.get('masjid-quba') || places.find(p => p && p.slug === 'masjid-quba') || null;
+          const uhud = bySlug.get('mount-uhud-martyrs') || places.find(p => p && p.slug === 'mount-uhud-martyrs') || null;
 
-              if (p.slug === 'al-masjid-an-nabawi') score += 40;
-              if (p.slug === 'masjid-quba' || p.slug === 'mount-uhud-martyrs') score += 14;
+          const scorePlace = (p, anchorLat, anchorLng) => {
+            let score = Number(p.avg_rating || p.star_rating || 4.2) * 2;
+            const cat = String(p.category_slug || '');
+            const txt = `${p.name_ar || ''} ${p.name_en || ''} ${p.description_ar || ''} ${p.area || ''}`.toLowerCase();
+            const dist = haversineKm(anchorLat, anchorLng, Number(p.latitude), Number(p.longitude));
 
-              if (focus === 'seerah') {
-                if (cat === 'seerah-mosques' || cat === 'central-area') score += 16;
-                if (cat === 'markets' || cat === 'restaurants') score -= 6;
-              } else if (focus === 'heritage') {
-                if (cat === 'tourist-attractions' || cat === 'seerah-mosques') score += 14;
-              } else if (focus === 'family') {
-                if (cat === 'parks-gardens' || cat === 'markets' || cat === 'dates-gifts' || cat === 'restaurants') score += 14;
-              } else {
-                if (cat === 'seerah-mosques' || cat === 'tourist-attractions' || cat === 'parks-gardens') score += 10;
-              }
-
-              if (mode === 'walk') {
-                score += dist <= 2.5 ? 12 : (dist <= 4.5 ? 4 : -10);
-              } else if (mode === 'bus') {
-                score += dist <= 8 ? 6 : -3;
-              }
-
-              if (elderlyOrShort) score += dist <= 2.0 ? 15 : -12;
-              if (wantFood && (cat === 'restaurants' || cat === 'cafes' || cat === 'dates-gifts')) score += 16;
-              if (wantShop && (cat === 'markets' || cat === 'dates-gifts')) score += 16;
-              if (wantMuseum && (/متحف|museum|معرض/i.test(txt) || cat === 'tourist-attractions')) score += 16;
-              if (note && txt.includes(nLow)) score += 18;
-
-              return { p, score, dist };
-            })
-            .sort((a, b) => b.score - a.score);
-
-          // Pick top diverse candidates
-          const picked = [];
-          const catCount = {};
-          const maxPerCat = focus === 'seerah' ? Math.max(4, needTotal) : Math.max(3, Math.ceil(needTotal / 2));
-          for (const item of scored) {
-            if (picked.length >= needTotal) break;
-            const c = item.p.category_slug || 'other';
-            if ((catCount[c] || 0) >= maxPerCat && item.p.slug !== 'al-masjid-an-nabawi') continue;
-            catCount[c] = (catCount[c] || 0) + 1;
-            picked.push(item.p);
-          }
-
-          // Nearest-neighbor geographical ordering starting from Al-Masjid an-Nabawi
-          const ordered = [];
-          const pool = picked.slice();
-          let curLat = haramLat;
-          let curLng = haramLng;
-          const nabIdx = pool.findIndex(x => x.slug === 'al-masjid-an-nabawi');
-          if (nabIdx >= 0) {
-            const first = pool.splice(nabIdx, 1)[0];
-            ordered.push(first);
-            curLat = Number(first.latitude);
-            curLng = Number(first.longitude);
-          }
-          while (pool.length > 0) {
-            let bestI = 0;
-            let bestD = Infinity;
-            for (let i = 0; i < pool.length; i++) {
-              const d = haversineKm(curLat, curLng, Number(pool[i].latitude), Number(pool[i].longitude));
-              if (d < bestD) { bestD = d; bestI = i; }
+            if (focus === 'seerah') {
+              if (cat === 'seerah-mosques' || cat === 'central-area') score += 16;
+              if (cat === 'markets' || cat === 'restaurants') score -= 6;
+            } else if (focus === 'heritage') {
+              if (cat === 'tourist-attractions' || cat === 'seerah-mosques') score += 14;
+            } else if (focus === 'family') {
+              if (cat === 'parks-gardens' || cat === 'markets' || cat === 'dates-gifts' || cat === 'restaurants') score += 14;
+            } else {
+              if (cat === 'seerah-mosques' || cat === 'central-area' || cat === 'tourist-attractions') score += 12;
             }
-            const nxt = pool.splice(bestI, 1)[0];
-            ordered.push(nxt);
-            curLat = Number(nxt.latitude);
-            curLng = Number(nxt.longitude);
-          }
+
+            // Favor proximity to the day's anchor landmark
+            if (dist <= 1.2) score += 22;
+            else if (dist <= 2.5) score += 14;
+            else if (dist <= 4.5) score += 6;
+            else score -= 8;
+
+            if (mode === 'walk' && dist > 3.0) score -= 8;
+            if (elderlyOrShort) score += dist <= 2.0 ? 12 : -10;
+            if (wantFood && (cat === 'restaurants' || cat === 'cafes' || cat === 'dates-gifts')) score += 16;
+            if (wantShop && (cat === 'markets' || cat === 'dates-gifts')) score += 16;
+            if (wantMuseum && (/متحف|museum|معرض/i.test(txt) || cat === 'tourist-attractions')) score += 16;
+            if (note && txt.includes(nLow)) score += 18;
+            return score;
+          };
+
+          const orderFromAnchor = (items, anchor) => {
+            if (!anchor) return items;
+            const pool = items.filter(x => x && x.slug !== anchor.slug);
+            const ordered = [anchor];
+            let curLat = Number(anchor.latitude);
+            let curLng = Number(anchor.longitude);
+            while (pool.length > 0) {
+              let bestI = 0;
+              let bestD = Infinity;
+              for (let i = 0; i < pool.length; i++) {
+                const d = haversineKm(curLat, curLng, Number(pool[i].latitude), Number(pool[i].longitude));
+                if (d < bestD) { bestD = d; bestI = i; }
+              }
+              const nxt = pool.splice(bestI, 1)[0];
+              ordered.push(nxt);
+              curLat = Number(nxt.latitude);
+              curLng = Number(nxt.longitude);
+            }
+            return ordered;
+          };
+
+          const usedSlugs = new Set();
+          const fillDay = (requiredAnchors, scoreAnchor, targetCount, orderAnchor) => {
+            const dayList = [];
+            for (const a of requiredAnchors) {
+              if (a && !usedSlugs.has(a.slug)) {
+                dayList.push(a);
+                usedSlugs.add(a.slug);
+              }
+            }
+            const aLat = scoreAnchor ? Number(scoreAnchor.latitude) : haramLat;
+            const aLng = scoreAnchor ? Number(scoreAnchor.longitude) : haramLng;
+            const candidates = eligible
+              .filter(p => !usedSlugs.has(p.slug))
+              .map(p => ({ p, score: scorePlace(p, aLat, aLng) }))
+              .sort((a, b) => b.score - a.score);
+
+            for (const c of candidates) {
+              if (dayList.length >= targetCount) break;
+              dayList.push(c.p);
+              usedSlugs.add(c.p.slug);
+            }
+            return orderFromAnchor(dayList, orderAnchor || dayList[0]);
+          };
 
           selectedDays = { 1: [], 2: [], 3: [] };
-          for (let i = 0; i < ordered.length; i++) {
-            const dayNum = Math.min(daysCount, Math.floor(i / perDay) + 1);
-            selectedDays[dayNum].push(ordered[i]);
+          // Mandatory core anchors: Al-Masjid an-Nabawi, Masjid Quba, and Sayyid Al-Shuhada (Mount Uhud)
+          if (daysCount === 1) {
+            selectedDays[1] = fillDay([nabawi, quba, uhud], nabawi, Math.max(perDay, 3), nabawi);
+          } else if (daysCount === 2) {
+            // Day 1: Haram & historic mosques/landmarks around it
+            // Day 2: Quba & surrounding sites + Sayyid Al-Shuhada (Uhud)
+            if (quba) usedSlugs.add(quba.slug);
+            if (uhud) usedSlugs.add(uhud.slug);
+            selectedDays[1] = fillDay([nabawi], nabawi, perDay, nabawi);
+            if (quba) usedSlugs.delete(quba.slug);
+            if (uhud) usedSlugs.delete(uhud.slug);
+            selectedDays[2] = fillDay([quba, uhud], quba || uhud, Math.max(perDay, 2), quba || uhud);
+          } else {
+            // 3+ days: Day 1 Haram area, Day 2 Quba area, Day 3 Sayyid Al-Shuhada (Uhud) area
+            if (quba) usedSlugs.add(quba.slug);
+            if (uhud) usedSlugs.add(uhud.slug);
+            selectedDays[1] = fillDay([nabawi], nabawi, perDay, nabawi);
+            if (quba) usedSlugs.delete(quba.slug);
+            selectedDays[2] = fillDay([quba], quba, perDay, quba);
+            if (uhud) usedSlugs.delete(uhud.slug);
+            selectedDays[3] = fillDay([uhud], uhud, perDay, uhud);
           }
         }
 
@@ -1152,9 +1178,11 @@
           ? ' ✈️ Start from Madinah Airport (MED) → Central Area.'
           : (arrivalHub === 'train' ? ' 🚄 Start from Haramain Train Station → Central Area.' : '');
         const totalStops = (selectedDays[1] || []).length + (selectedDays[2] || []).length + (selectedDays[3] || []).length;
+        const mustNoteAr = ' ✅ تم تضمين المعالم الأساسية تلقائياً: المسجد النبوي (اليوم 1)، مسجد قباء، وسيد الشهداء (جبل أُحد).';
+        const mustNoteEn = ' ✅ Core landmarks guaranteed: Al-Masjid an-Nabawi (Day 1), Masjid Quba, and Sayyid Al-Shuhada (Mount Uhud).';
         global.__mgLastAiSummary = isAr
-          ? `✅ تم توليد خطة ${usedCloudAi ? 'عبر Gemini AI' : 'ذكية مرتبة جغرافياً'} تضم ${totalStops} معالم على ${daysCount} ${daysCount === 1 ? 'يوم' : 'أيام'}. نصيحة التوقيت اليوم: ابدأ صباحاً بعد الشروق (${prayerMap.sunrise || '--:--'})، وخذ استراحة قبل الظهر (${prayerMap.dhuhr || '--:--'})، واستكمل الجولات المسائية بعد العصر (${prayerMap.asr || '--:--'}).${heatNoteAr}${hubNoteAr}`
-          : `✅ Generated a ${usedCloudAi ? 'Gemini AI' : 'geo-optimized smart'} itinerary with ${totalStops} stops across ${daysCount} day(s). Tip: start after Sunrise (${prayerMap.sunrise || '--:--'}), rest around Dhuhr (${prayerMap.dhuhr || '--:--'}), and continue after Asr (${prayerMap.asr || '--:--'}).${heatNoteEn}${hubNoteEn}`;
+          ? `✅ تم توليد خطة ${usedCloudAi ? 'عبر Gemini AI' : 'ذكية مرتبة جغرافياً'} تضم ${totalStops} معالم على ${daysCount} ${daysCount === 1 ? 'يوم' : 'أيام'}.${mustNoteAr} نصيحة التوقيت اليوم: ابدأ صباحاً بعد الشروق (${prayerMap.sunrise || '--:--'})، وخذ استراحة قبل الظهر (${prayerMap.dhuhr || '--:--'})، واستكمل الجولات المسائية بعد العصر (${prayerMap.asr || '--:--'}).${heatNoteAr}${hubNoteAr}`
+          : `✅ Generated a ${usedCloudAi ? 'Gemini AI' : 'geo-optimized smart'} itinerary with ${totalStops} stops across ${daysCount} day(s).${mustNoteEn} Tip: start after Sunrise (${prayerMap.sunrise || '--:--'}), rest around Dhuhr (${prayerMap.dhuhr || '--:--'}), and continue after Asr (${prayerMap.asr || '--:--'}).${heatNoteEn}${hubNoteEn}`;
 
         await renderPlannerPage();
       } finally {
